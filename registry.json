@@ -36,6 +36,17 @@
       "readme": "docs/plugins/stellar-cruise.md"
     },
     {
+      "id": "dfsc-stepaudio",
+      "description": "阶跃 StepAudio 语音合成 MCP 服务：文本转语音、音色列表、音色复刻；模型与工具可分别选择 Broker 或独立 API 来源。",
+      "source": {
+        "repository": "7oMB2006/dfsc-stepaudio",
+        "commit": "6efe6b418fe3bcb00525ddc7d678eafd8f4b20a4",
+        "path": "plugins/dfsc-stepaudio"
+      },
+      "license": "MIT",
+      "readme": "docs/plugins/dfsc-stepaudio.md"
+    },
+    {
       "id": "superpowers",
       "description": "Superpowers 核心技能库（15 个技能）：TDD、系统化调试、计划编写与执行、子代理驱动开发、代码审查收发、Git worktree、验证收尾等；部分技能脚本需 bash，可视化伴侣可选依赖 Node.js。",
       "source": {
