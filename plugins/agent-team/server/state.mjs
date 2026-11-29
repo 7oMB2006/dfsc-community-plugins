@@ -3,15 +3,16 @@
  *
  * 职责：按团队分组的状态存储 + 多进程安全的持久化。
  *   - 每个 team 有独立的 signals / presence / messages，互不串扰
- *   - 状态落盘到 <插件目录>/state/teams.json（可用 TEAM_GATE_STATE_FILE 覆盖）
+ *   - 状态落盘在**安装包之外**：优先用宿主启动上下文的 dataDirectory，
+ *     否则退到用户级目录；可用 TEAM_GATE_STATE_FILE 直接指定文件
  *   - 宿主可能为每个会话各起一个 MCP 进程，这些进程共用同一个状态文件：
  *     写入一律经过状态文件锁 + 读-改-写，不同进程不会用旧快照覆盖对方
  *   - 读取走内存缓存，文件变化（其他进程写过）时按 mtime/size 自动重读
  * 本层不感知 MCP 协议，也不含工具逻辑。
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 export const DEFAULT_TEAM = 'default';
 const MAX_SIGNALS = 200;
@@ -25,8 +26,39 @@ const STATE_VERSION = 3;
 
 export function resolveStatePath() {
   if (process.env.TEAM_GATE_STATE_FILE?.trim()) return process.env.TEAM_GATE_STATE_FILE.trim();
-  const here = path.dirname(fileURLToPath(import.meta.url));
-  return path.join(here, '..', 'state', 'teams.json');
+  // 宿主的受信启动上下文给出的包外数据目录优先：同源更新保留实例与数据，
+  // 卸载/校验也不会把它当成包的一部分。
+  const hostDir = launchDataDirectory();
+  if (hostDir) return path.join(hostDir, 'teams.json');
+  // 没有启动上下文（CLI、旧宿主、直接 node 起服务）时退到用户级目录。
+  // 绝不能回落到插件安装目录：那会让运行时状态混进已签名/已校验的包里，
+  // 宿主下一次完整性校验就会失败。
+  return path.join(userStateRoot(), 'teams.json');
+}
+
+/** 读 `dfsc-launch-v1` 上下文里的 dataDirectory；拿不到就返回 null。 */
+function launchDataDirectory() {
+  const raw = process.env.DFSC_LAUNCH_CONTEXT?.trim();
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw);
+    const dir = value?.dataDirectory;
+    if (typeof dir !== 'string' || !dir.trim()) return null;
+    // 只接受绝对路径：相对路径会被解析成「当前工作目录」，等于又落回不可控位置。
+    return path.isAbsolute(dir) ? dir : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 用户级状态根目录；可用 TEAM_GATE_STATE_DIR 覆盖（测试与自建部署用）。 */
+function userStateRoot() {
+  const override = process.env.TEAM_GATE_STATE_DIR?.trim();
+  if (override) return path.resolve(override);
+  const home = process.env.HOME || process.env.USERPROFILE;
+  if (home && path.isAbsolute(home)) return path.join(home, '.stepcode', 'agent', 'team-gate');
+  // 连 HOME 都拿不到时用系统临时目录：仍然在安装包之外。
+  return path.join(os.tmpdir(), 'stepcode-team-gate');
 }
 
 /** 归一化团队标识；非法返回 null。 */

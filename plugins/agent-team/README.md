@@ -16,7 +16,8 @@
 - 工具的实际注册名取决于宿主：插件服务以 `<插件id>__<服务名>` 命名，这里应为
   `agent-team__team-gate__team_wait` 等；以 `/mcp` 列出的名字为准。
 - 技能与命令的生效按宿主提示重载会话。
-- 状态落盘到插件目录的 `state/teams.json`（可用环境变量 `TEAM_GATE_STATE_FILE` 覆盖），重启后恢复进行中的团队状态。
+- 状态落盘在**安装包之外**：优先用宿主启动上下文 `DFSC_LAUNCH_CONTEXT` 给出的包外实例数据目录；没有该上下文时用 `~/.stepcode/agent/team-gate/teams.json`。也可用环境变量 `TEAM_GATE_STATE_FILE` 直接指定文件。重启后恢复进行中的团队状态。
+  早期版本写在插件安装目录的 `state/teams.json`，会让宿主随后的完整性校验失败，现已移出。
 
 ## 两个会话同时使用时的状态归属
 
@@ -55,7 +56,7 @@
 ## 停用与清理
 
 1. 在插件页停用或卸载，重启会话，MCP 进程停止。
-2. 手动删除 `<插件目录>/state/` 整个目录（含 `teams.json` 及可能残留的 `.lock`、`.tmp`、`.corrupt-*`）。
+2. 手动删除状态目录：用宿主包外目录时删该目录下的 `teams.json`；否则删 `~/.stepcode/agent/team-gate/`（含 `teams.json` 及可能残留的 `.lock`、`.tmp`、`.corrupt-*`）。
 3. 若设置过 `TEAM_GATE_STATE_FILE`，删除那个路径。
 4. 卸载**不会**自动删除这些文件——宿主只清理它自己登记的安装资源。
 
@@ -87,6 +88,7 @@ npm run test:agent-team
   对旧实现（无锁、整份覆盖）运行同一测试会在第 1 个场景失败，可复现复审指出的覆盖问题。
 
 - `tests/plugins/agent-team/state-fault-tolerance.mjs`：四种容错场景——写入遇瞬时读错误必须失败且不覆盖、只读遇错误沿用缓存、文件被删后读取为空且可重建、损坏文件备份后从空写入。对修复前的实现跑，第 1 个场景即失败。
+- `tests/plugins/agent-team/state-path-outside-install.mjs`：验证状态文件绝不写进安装包——无上下文时默认路径在插件目录外、宿主 `DFSC_LAUNCH_CONTEXT` 给了 `dataDirectory` 时优先用它、坏 JSON 与相对路径安全回退、真起一次服务回报后安装目录不新增任何文件。对修复前的实现跑，第 1 个场景即失败。
 
 - `tests/plugins/agent-team/agent-tool-boundaries.mjs`：校验 12 个角色的工具白名单，锁住"纯只读角色无写工具/无 shell"与"有 shell 的角色不声称只读"。
 - `tests/plugins/agent-team/mcp-protocol.mjs`：协议层冒烟——`initialize` / 通知不产生响应 / `tools/list` 六个工具与 schema / `tools/call` / 非法 team 与未知工具被拒绝 / 未知方法返回 -32601 / 畸形输入不致命 / stdout 只含 JSON-RPC（日志混入 stdout 会让宿主的解析失败）。

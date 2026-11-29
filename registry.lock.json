@@ -5,7 +5,7 @@
       "id": "agent-team",
       "source": {
         "repository": "Niangaol/agent-team",
-        "commit": "714ba86ffa9c92109cd5af950293fffb49704888",
+        "commit": "90bcce400d112ef342190ff99dfec00483930600",
         "path": "plugins/agent-team"
       },
       "files": [
@@ -125,9 +125,9 @@
         },
         {
           "path": "server/state.mjs",
-          "gitBlobSha": "cab14cf0df48afaaf8195bd9f547fbd6c88a5236",
-          "sha256": "8541a1bbed024d7918e0bb3f6d39f7f04eecaea13bc4317ce1a67c22feb5fb56",
-          "size": 15391
+          "gitBlobSha": "aa70546f1ffe0cf0a3418ee464153657236130f5",
+          "sha256": "5ae5c3b9a6a26d42ab7b45437563122a5338b79c2544acf50bb94f0f5950d744",
+          "size": 16986
         },
         {
           "path": "server/team-gate.mjs",
