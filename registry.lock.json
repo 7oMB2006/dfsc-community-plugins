@@ -156,6 +156,178 @@
       ]
     },
     {
+      "id": "dfsc-stepaudio",
+      "source": {
+        "repository": "7oMB2006/dfsc-stepaudio",
+        "commit": "6efe6b418fe3bcb00525ddc7d678eafd8f4b20a4",
+        "path": "plugins/dfsc-stepaudio"
+      },
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "gitBlobSha": "21107139a89b47a6debf48ad4c340b275d5ac852",
+          "sha256": "eed2db61c88e24e71daa8a4d60ba088e9905c35c1f161fdad382785871263e89",
+          "size": 5766
+        },
+        {
+          "path": "LICENSE",
+          "gitBlobSha": "f3e5c571fd0b9e690644af07f0c30c5da9c0a69d",
+          "sha256": "ca01b68f1eb25ea64790e6ff669a0a2ea1d9d0ff5e80217021ce53b276b8dc35",
+          "size": 1084
+        },
+        {
+          "path": "README.md",
+          "gitBlobSha": "1d25b355f6d17dea74ae18deb07ca1f0f2619645",
+          "sha256": "d6b992b9afe30d04f2aeb79360c6f4d1dacedaa380ab380452867ed565c30a12",
+          "size": 10192
+        },
+        {
+          "path": "UPSTREAM.md",
+          "gitBlobSha": "e769679cfbecd046aaac4dd73d67a5a96e2e60d1",
+          "sha256": "57f2c648e45bf4827b953f81cf519cec7f1d5d050e3d1c05b0e2628d8a576319",
+          "size": 2383
+        },
+        {
+          "path": "data/system-voices.json",
+          "gitBlobSha": "07af841d688962b183a22a1017b3074b181bdfae",
+          "sha256": "56f8303a9430446516bf50e66fc2f92308331d10c1da245ce042ff70858dc162",
+          "size": 9182
+        },
+        {
+          "path": "dfsc.host.json",
+          "gitBlobSha": "5ab2249ba8040d8ebc192b782b09170cff8f488a",
+          "sha256": "2665adaad828baa13949bdfa078efc0e8cdbdb2f8da66c4bb692aff99d0e77e0",
+          "size": 171
+        },
+        {
+          "path": "dfsc.plugin.json",
+          "gitBlobSha": "296aa74c0fd8b45ea2a0d0254867a2d4f8d8e3c1",
+          "sha256": "4300cc68ab049c2d5b7ab8880e6a6df285ea2cda5c5d4b0768b1ebe8040a67d1",
+          "size": 1573
+        },
+        {
+          "path": "dfsc.settings.json",
+          "gitBlobSha": "45cef5d02c0a42a1b8d977b30fe36d7c484c8ad2",
+          "sha256": "483d1bc1b4fa3e7fcd611771e47a3f798231ddcf238df29292027852796a9e07",
+          "size": 2469
+        },
+        {
+          "path": "dist/THIRD_PARTY_LICENSES.txt",
+          "gitBlobSha": "830fb871ef5d90a01ad3f2b0202011d953b4e22e",
+          "sha256": "dfab07a2d3484627e34d8513df7d3e9b96e5feba133d956d852e12657c06ed9e",
+          "size": 9289
+        },
+        {
+          "path": "dist/index.mjs",
+          "gitBlobSha": "ff2926d63d99e8a3b419677f13f0785013006d82",
+          "sha256": "006ad14dad98c98e90e014781ac4c9c094e3c21643a5cbda55b01ec0088c1ec8",
+          "size": 687024
+        },
+        {
+          "path": "docs/acceptance-runbook.md",
+          "gitBlobSha": "947deef0409b255866f2600be620f95dddccdcd1",
+          "sha256": "2cc498b41e89eb6bf26ae17d36e669318177b4611ec3a20766f832dd2ecd4320",
+          "size": 9261
+        },
+        {
+          "path": "docs/dfsc-integration.md",
+          "gitBlobSha": "d491d3314c7b31d33e5a44ea1ba3a30cc41ee9ed",
+          "sha256": "00628446bdc5a3ae9b8e6e68b8c909b0a2abc2b3b1c0beb1aefedb9268f56d33",
+          "size": 10870
+        },
+        {
+          "path": "docs/recipes.md",
+          "gitBlobSha": "900ee6f7debbe8258e3a9e7cdb9f3c527da64b35",
+          "sha256": "30cd8fd71102aa431c8fde4358e2486c08562931f373c10a5abd3eaa148ed0b6",
+          "size": 2570
+        },
+        {
+          "path": "docs/start.md",
+          "gitBlobSha": "458a371d2874bffcb66e8cf8f4841d6ea03f62f2",
+          "sha256": "8be94214431dac66829dc1a78564835585bb86539e15120217a18c7c42fdb262",
+          "size": 1922
+        },
+        {
+          "path": "docs/voices.md",
+          "gitBlobSha": "7d0f5703fc81959519faeb9a3a00781f5a88a0d5",
+          "sha256": "d94b8932be1318b530f335d52b4854f057d676669d4b9b222469096dda57e397",
+          "size": 7578
+        },
+        {
+          "path": "icon.png",
+          "gitBlobSha": "b1eabfc124da040627476a264fc2c6df4a402b0e",
+          "sha256": "73e5bb500d8209b023e3a7bc9096e5786bd4c87d1b66dc2a989a07eba728f6be",
+          "size": 12754
+        },
+        {
+          "path": "provider.example",
+          "gitBlobSha": "0403bebebb8970757c9bf02cad2a3f5b121dfb63",
+          "sha256": "909da0de1eae945590f24d61f6ad2e0f535730549c297884a5b13d0541404ac6",
+          "size": 1172
+        },
+        {
+          "path": "scripts/configure.mjs",
+          "gitBlobSha": "64844df7acd970e8b0659783d2ee7f3fb6d88fce",
+          "sha256": "f77b071fc12a7cdab8aeeca9e97aac90879e09028697196cdb76655bad888dd2",
+          "size": 7686
+        },
+        {
+          "path": "src/lib/env-file.js",
+          "gitBlobSha": "3925836a3fe43de17132450945f23a172a3c5694",
+          "sha256": "bb216d12817d3d12945c390e017a8f1d7e74ec027cd69c22e3eae0503a0aa1b1",
+          "size": 930
+        },
+        {
+          "path": "src/lib/errors.js",
+          "gitBlobSha": "985ddebcf07258861d7c081efb576f140fca9802",
+          "sha256": "312fdd25d860a2f1a479c783fdbd1800eeabc48a2dd46d41076a70c426017632",
+          "size": 1165
+        },
+        {
+          "path": "src/lib/host-client/LICENSE",
+          "gitBlobSha": "5d791c830f566da9e7d6992cacfa32793634e333",
+          "sha256": "d3594a038b481805a356958179e35b52559d4272b6c346eb70a1e74733b33717",
+          "size": 1112
+        },
+        {
+          "path": "src/lib/host-client/README.md",
+          "gitBlobSha": "aa900af51037619b28da81c1008a3c8836153c37",
+          "sha256": "d64fbdd377df9c58bcf8325331cfb8f401c8225ed266b1c039b22a831a8a86cc",
+          "size": 4616
+        },
+        {
+          "path": "src/lib/host-client/client.d.mts",
+          "gitBlobSha": "267f4bebc4fe52ef179343ba23b549b328ac58aa",
+          "sha256": "7f5f392b3e51a83d8940ab53af15741f852764e0ab213055ccf06aae7a83c79c",
+          "size": 789
+        },
+        {
+          "path": "src/lib/host-client/client.mjs",
+          "gitBlobSha": "0b48181462ce6d5e592bdb39250c5075fec8eeae",
+          "sha256": "eb6fbe233de2499e3336902042aca25f47bfbf5fa449c7c8c1abfd9c4b685bae",
+          "size": 4871
+        },
+        {
+          "path": "src/lib/host-client/protocol.d.mts",
+          "gitBlobSha": "22e5ff36a4ff9b38e5da04a50fe93ddb8ab359dc",
+          "sha256": "f8534164c73eb36d07e201e573d4010b59cc5a85c940c98ef8d15fdc2055e4e8",
+          "size": 4284
+        },
+        {
+          "path": "src/lib/host-client/protocol.mjs",
+          "gitBlobSha": "bb5a26509df6d2dfb5b4728c55b2a5196977cc6a",
+          "sha256": "0eaf75a77db9625e54daccf747baa54de83b970063874a439cf3d5894caa120c",
+          "size": 13139
+        },
+        {
+          "path": "step.plugin.json",
+          "gitBlobSha": "40f7f0f01a3814f8206aa983293282f33ab95414",
+          "sha256": "cce0ad90f11f72d8903241493140854d23eb639957656578a8d81dc3404520fd",
+          "size": 644
+        }
+      ]
+    },
+    {
       "id": "hermes-engineering-bridge",
       "source": {
         "repository": "7oMB2006/hermes-engineering-bridge",
@@ -247,10 +419,22 @@
       "id": "stellar-cruise",
       "source": {
         "repository": "7oMB2006/desktop-for-step-code",
-        "commit": "d7b19917a315c00c41cd8a22e2dcfe6d6d5b862e",
+        "commit": "35a6346ec7bcaf14af0541074276fb376fb8e90f",
         "path": "theme-marketplace/plugins/stellar-cruise"
       },
       "files": [
+        {
+          "path": "CHANGELOG.md",
+          "gitBlobSha": "05d76bc3cb0845c3783b2cb754a25ac16596ebe7",
+          "sha256": "403149555e27852ab5414eb37e77ca782c645ecb20a47ce863d317969169500b",
+          "size": 458
+        },
+        {
+          "path": "README.md",
+          "gitBlobSha": "d20c27ade7a72b422326574d8176b4d2a81a54a6",
+          "sha256": "a120b4e9de9bbdb0cf423e39ebdcafbddb6164dbe0cf5419204ac61dafd2759f",
+          "size": 1857
+        },
         {
           "path": "cover.png",
           "gitBlobSha": "13f3adfcccb709b499b600ed26abb5b199900ca7",
@@ -259,9 +443,9 @@
         },
         {
           "path": "dfsc.plugin.json",
-          "gitBlobSha": "01038085077dc13706fb7e23b9c04c9098042ecb",
-          "sha256": "21cf3bfb1946ca535318f6375ea29998b6bb5c5dffdb41d029cd7bd93d0ca2a5",
-          "size": 137
+          "gitBlobSha": "26474fb729ed9b5c4b8d45ac7a134aa1f4792d8e",
+          "sha256": "0a6b6303216b9f8607e5641c3351a0470f7c0126404de17fca6bab1e743a534c",
+          "size": 423
         },
         {
           "path": "dfsc.theme.json",
@@ -283,9 +467,9 @@
         },
         {
           "path": "step.plugin.json",
-          "gitBlobSha": "7c6b787d9997c388d4049e321a3f846ee5287eb5",
-          "sha256": "e378303eed27465a70285fdd6789f3e75eaf96000b731f7283470ba57c14a51e",
-          "size": 353
+          "gitBlobSha": "f44128ae0ee7471f92aad6631d630ae55936a54e",
+          "sha256": "9cc3cc4cd0a2952ae352232c0e0c9a728abc9ff7af5fddd8b6b1a6ac53d4b8c6",
+          "size": 344
         }
       ]
     }
