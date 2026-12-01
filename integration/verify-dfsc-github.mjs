@@ -51,6 +51,19 @@ let application;
 let page;
 let result;
 const pageErrors = [];
+const screenshots = { pluginInstalled: false, githubSettings: false };
+
+async function captureScreenshot(name) {
+  if (!page || page.isClosed()) return false;
+  try {
+    await page.screenshot({ path: join(evidence, name), animations: 'disabled', timeout: 5000 });
+    return true;
+  } catch (error) {
+    console.warn(`Supplemental screenshot ${name} was unavailable (${error?.name ?? 'Error'}).`);
+    return false;
+  }
+}
+
 async function launch() {
   page = undefined;
   application = await electron.launch({ executablePath, env, timeout: 60000 });
@@ -209,7 +222,7 @@ try {
   }
   await install();
   assert.equal((await status()).installed, true);
-  await page.screenshot({ path: join(evidence, 'plugin-installed.png') });
+  screenshots.pluginInstalled = await captureScreenshot('plugin-installed.png');
   await center.getByRole('button', { name: '返回会话', exact: true }).click();
   await page.getByRole('button', { name: '设置', exact: true }).click();
   const settings = page.getByRole('dialog', { name: '设置', exact: true });
@@ -220,7 +233,7 @@ try {
   await page.waitForFunction(async () => !(await window.desktop.githubStatus()).enabled);
   await toggle.click();
   await page.waitForFunction(async () => (await window.desktop.githubStatus()).enabled);
-  await page.screenshot({ path: join(evidence, 'github-settings.png') });
+  screenshots.githubSettings = await captureScreenshot('github-settings.png');
   await closeDesktopFixtureAndWait(application);
   application = undefined;
   assert.deepEqual(await launch(), identity);
@@ -243,11 +256,12 @@ try {
     revision, marketRevision, resourceSource: lock.source, nativeDiscovery: true,
     nativeUiInstallAndUninstall: true, installedBytesMatched: true,
     nativeSettingsToggle: true, settingsPersistedAcrossRestart: true, realGitHubAccount: false,
+    screenshots,
     ...(httpsRevision ? { gitTransport: 'https-canonical', origin, defaultCloneRevision, downloadedRevision }
       : { gitTransport: 'local-file-fixture', canonicalReceiptRequired: true }),
   };
 } catch (error) {
-  if (page && !page.isClosed()) await page.screenshot({ path: join(evidence, 'failure.png') }).catch(() => {});
+  await captureScreenshot('failure.png');
   throw error;
 } finally {
   if (application) await closeDesktopFixtureAndWait(application);
