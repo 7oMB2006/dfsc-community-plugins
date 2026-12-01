@@ -1,5 +1,22 @@
 # 市场验证记录
 
+## GitHub 0.1.0 市场候选
+
+市场包的分发副本只有普通数据文件。静态检查可在 Linux、Windows 或 macOS 运行：
+
+```sh
+python3 scripts/validate-marketplace.py --check
+npm run test:dfsc-github
+```
+
+Windows x64 和 macOS Apple Silicon 分别使用待验收的 DFSC 包，设置 `DFSC_DESKTOP_ROOT` 为配套源码的 `Desktop/` 路径、`DFSC_VERIFY_EXE` 为该包的实际应用可执行文件、`DFSC_VERIFY_REVISION` 为对应完整源码 SHA，再运行：
+
+```sh
+node integration/verify-dfsc-github.mjs
+```
+
+脚本使用一次性用户目录，在原生插件市场两次安装实际市场资源，并校验安装后的文件。第一次的来源为本地 Git，检查相同的包名和文件无法启用宿主能力。第二次在夹具内把来源标记为社区市场 URL，检查宿主状态、设置启停和原生卸载。Git 传输限制为本地文件。结果和截图写入忽略的 `test-results/dfsc-github/`，按平台分别记录。真实 GitHub 账户、发布链路与联网市场下载需单独验收。
+
 ## 星辰巡航主题 0.2.0（2026-11-25）
 
 来源为[资源 PR #274](https://github.com/7oMB2006/desktop-for-step-code/pull/274)，提交
