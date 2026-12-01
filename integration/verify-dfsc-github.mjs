@@ -165,7 +165,7 @@ try {
   const install = async () => {
     await center.getByRole('tab', { name: /^发现/u }).click();
     await center.getByRole('textbox', { name: '搜索插件' }).fill(id);
-    const row = center.locator('.pc-plugin-row').filter({ has: center.getByRole('button', { name: '查看 GitHub 使用说明' }) });
+    const row = center.locator('.pc-plugin-row').filter({ has: page.getByRole('button', { name: '查看 GitHub 使用说明', exact: true }) });
     await row.getByRole('button', { name: '安装', exact: true }).click();
     await page.getByRole('dialog', { name: '安装 GitHub？', exact: true }).getByRole('button', { name: '安装插件', exact: true }).click();
     await center.getByRole('heading', { name: 'GitHub', exact: true, level: 2 }).waitFor();
