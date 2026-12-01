@@ -36,6 +36,17 @@
       "readme": "docs/plugins/stellar-cruise.md"
     },
     {
+      "id": "dfsc-github",
+      "description": "DFSC 项目 GitHub 工作区：连接账号，处理 Issue、PR、检查与 Release。需要包含原生 GitHub 集成的 DFSC 构建。",
+      "source": {
+        "repository": "7oMB2006/desktop-for-step-code",
+        "commit": "50f107ca543d1007556b906fec5a900ee6defcfd",
+        "path": "github-marketplace/plugins/dfsc-github"
+      },
+      "license": "MIT",
+      "readme": "docs/plugins/dfsc-github.md"
+    },
+    {
       "id": "dfsc-stepaudio",
       "description": "阶跃 StepAudio 语音合成 MCP 服务：文本转语音、音色列表、音色复刻；模型与工具可分别选择 Broker 或独立 API 来源。",
       "source": {

@@ -156,6 +156,40 @@
       ]
     },
     {
+      "id": "dfsc-github",
+      "source": {
+        "repository": "7oMB2006/desktop-for-step-code",
+        "commit": "50f107ca543d1007556b906fec5a900ee6defcfd",
+        "path": "github-marketplace/plugins/dfsc-github"
+      },
+      "files": [
+        {
+          "path": "LICENSE",
+          "gitBlobSha": "50dc421a3ca09945a7c658fc52c65d9307ce0d69",
+          "sha256": "5a5cf1065749eba250f2c35bf8f4efe32b2e2a2ac1da667692c49bdd221bc53d",
+          "size": 1091
+        },
+        {
+          "path": "README.md",
+          "gitBlobSha": "59b169fb7f871dbdaabab202773a5968b573cd95",
+          "sha256": "edb8f0c2b82f86a7aa1cd8a2d86c404f492ea82c1cebf45b310034fbb7c6bb2e",
+          "size": 1839
+        },
+        {
+          "path": "dfsc.plugin.json",
+          "gitBlobSha": "1033fbc5e17c3160934a9156c67d10dd3057bd25",
+          "sha256": "e1cb6b9c7e1a6e51c198fb9dd897fcef807d2d1a26719d9024621c020e0eba6f",
+          "size": 977
+        },
+        {
+          "path": "step.plugin.json",
+          "gitBlobSha": "12864391930a53c95c44af494d1a6cff882a07e4",
+          "sha256": "ecbe44c915bd64367ba66b5104358077226f6e28c5d0025de23c81f78108ddfe",
+          "size": 238
+        }
+      ]
+    },
+    {
       "id": "dfsc-stepaudio",
       "source": {
         "repository": "7oMB2006/dfsc-stepaudio",
