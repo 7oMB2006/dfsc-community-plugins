@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { createReadStream } from 'node:fs';
 import { cp, mkdir, mkdtemp as makeEvidenceDirectory, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -38,6 +40,41 @@ const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encodi
 let application;
 let page;
 let result;
+const pageErrors = [];
+async function launch() {
+  page = undefined;
+  application = await electron.launch({ executablePath, env, timeout: 60000 });
+  const identity = await application.evaluate(({ app }) => ({
+    executable: process.execPath, application: app.getAppPath(), userData: app.getPath('userData'), packaged: app.isPackaged,
+    platform: process.platform, arch: process.arch, version: app.getVersion(),
+  }));
+  assert.equal(await realpath(identity.executable), executablePath);
+  assert.equal(await realpath(identity.userData), await realpath(profile));
+  assert.equal(identity.packaged, true);
+
+  const deadline = Date.now() + 60000;
+  while (Date.now() < deadline && !page) {
+    for (const window of application.windows()) {
+      if (await window.evaluate(() => typeof window.desktop?.capabilityCatalog === 'function').catch(() => false)) {
+        page = window; break;
+      }
+    }
+    if (!page) await delay(100);
+  }
+  assert.ok(page, 'The packaged main window did not load');
+  page.setDefaultTimeout(20000);
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.waitForFunction(() => typeof window.desktop.githubStatus === 'function' && document.querySelector('.new-chat')?.disabled === false,
+    undefined, { timeout: 90000 });
+  return identity;
+}
+
+async function sha256(path) {
+  const hash = createHash('sha256');
+  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  return hash.digest('hex');
+}
+
 try {
   await mkdir(join(profile, 'step-runtime'), { recursive: true });
   await writeFile(gitConfig, '');
@@ -63,32 +100,11 @@ try {
   git(localMarket, '-c', 'user.name=GitHub Marketplace Fixture', '-c', 'user.email=fixture@example.invalid',
     'commit', '--quiet', '-m', 'Stage reviewed plugin bytes for local installation');
 
-  application = await electron.launch({ executablePath, env, timeout: 60000 });
-  const identity = await application.evaluate(({ app }) => ({
-    executable: process.execPath, userData: app.getPath('userData'), packaged: app.isPackaged, version: app.getVersion(),
-  }));
-  assert.equal(await realpath(identity.executable), executablePath);
-  assert.equal(await realpath(identity.userData), await realpath(profile));
-  assert.equal(identity.packaged, true);
-
-  const deadline = Date.now() + 60000;
-  while (Date.now() < deadline && !page) {
-    for (const window of application.windows()) {
-      if (await window.evaluate(() => typeof window.desktop?.capabilityCatalog === 'function').catch(() => false)) {
-        page = window; break;
-      }
-    }
-    if (!page) await delay(100);
-  }
-  assert.ok(page, 'The packaged main window did not load');
-  page.setDefaultTimeout(20000);
-  const pageErrors = [];
-  page.on('pageerror', error => pageErrors.push(error.message));
-  await page.waitForFunction(() => typeof window.desktop.githubStatus === 'function' && document.querySelector('.new-chat')?.disabled === false,
-    undefined, { timeout: 90000 });
+  const identity = await launch();
   const catalog = () => page.evaluate(() => window.desktop.capabilityCatalog());
   const status = () => page.evaluate(() => window.desktop.githubStatus());
-  const center = page.getByRole('region', { name: '插件中心', exact: true });
+  const pluginCenter = () => page.getByRole('region', { name: '插件中心', exact: true });
+  const center = pluginCenter();
   const openMarketplace = () => page.getByRole('button', { name: '插件市场', exact: true }).click();
   const initiate = await page.evaluate(() => window.desktop.newIndependentSession());
   await page.evaluate(runtimeId => window.desktop.command('get_commands', undefined, runtimeId), initiate.runtimeId);
@@ -123,6 +139,7 @@ try {
     }
   };
   const uninstall = async () => {
+    const center = pluginCenter();
     await center.getByRole('button', { name: '卸载插件', exact: true }).click();
     const confirmation = page.getByRole('dialog', { name: '卸载插件', exact: true });
     await confirmation.getByRole('button', { name: '卸载插件', exact: true }).click();
@@ -159,19 +176,24 @@ try {
   await toggle.click();
   await page.waitForFunction(async () => (await window.desktop.githubStatus()).enabled);
   await page.screenshot({ path: join(evidence, 'github-settings.png') });
-  await settings.getByRole('button', { name: '关闭', exact: true }).click();
+  await closeDesktopFixtureAndWait(application);
+  application = undefined;
+  assert.deepEqual(await launch(), identity);
+  assert.equal((await status()).installed, true);
+  assert.equal((await status()).enabled, true);
   await openMarketplace();
-  await center.getByRole('tab', { name: /^已安装/u }).click();
-  await center.getByRole('textbox', { name: '搜索插件' }).fill(id);
-  await center.getByRole('button', { name: '查看 GitHub 使用说明' }).click();
+  await pluginCenter().getByRole('tab', { name: /^已安装/u }).click();
+  await pluginCenter().getByRole('textbox', { name: '搜索插件' }).fill(id);
+  await pluginCenter().getByRole('button', { name: '查看 GitHub 使用说明' }).click();
   await uninstall();
   assert.equal((await status()).enabled, false);
   assert.deepEqual((await catalog()).plugins.map(plugin => plugin.id).sort(), baseline);
   assert.deepEqual(pageErrors, []);
-  result = { passed: true, platform: process.platform, arch: process.arch, appVersion: identity.version,
-    executablePath, revision, marketRevision, resourceSource: lock.source, nativeDiscovery: true,
+  result = { passed: true, platform: identity.platform, arch: identity.arch, appVersion: identity.version,
+    executablePath, executableSha256: await sha256(identity.executable), appArchiveSha256: await sha256(identity.application),
+    revision, marketRevision, resourceSource: lock.source, nativeDiscovery: true,
     nativeUiInstallAndUninstall: true, canonicalReceiptRequired: true, installedBytesMatched: true,
-    nativeSettingsToggle: true, realGitHubAccount: false, gitTransport: 'local-file-fixture' };
+    nativeSettingsToggle: true, settingsPersistedAcrossRestart: true, realGitHubAccount: false, gitTransport: 'local-file-fixture' };
 } catch (error) {
   if (page && !page.isClosed()) await page.screenshot({ path: join(evidence, 'failure.png') }).catch(() => {});
   throw error;
