@@ -2,14 +2,14 @@
 
 ## GitHub 0.1.0 市场候选
 
-市场包的分发副本只有普通数据文件。静态检查可在 Linux、Windows 或 macOS 运行：
+市场包的分发副本只有普通数据文件。静态检查可在 Linux、Windows 或 macOS 运行。
 
 ```sh
 python3 scripts/validate-marketplace.py --check
 npm run test:dfsc-github
 ```
 
-Windows x64 和 macOS Apple Silicon 分别使用待验收的 DFSC 包，设置 `DFSC_DESKTOP_ROOT` 为配套源码的 `Desktop/` 路径、`DFSC_VERIFY_EXE` 为该包的实际应用可执行文件、`DFSC_VERIFY_REVISION` 为对应完整源码 SHA，再运行：
+Windows x64 和 macOS Apple Silicon 分别使用待验收的 DFSC 包。设置 `DFSC_DESKTOP_ROOT` 为配套源码的 `Desktop/` 路径、`DFSC_VERIFY_EXE` 为该包的实际应用可执行文件、`DFSC_VERIFY_REVISION` 为对应完整源码 SHA，再运行下方命令。
 
 ```sh
 node integration/verify-dfsc-github.mjs

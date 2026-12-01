@@ -108,6 +108,7 @@ try {
     await row.getByRole('button', { name: '安装', exact: true }).click();
     await page.getByRole('dialog', { name: '安装 GitHub？', exact: true }).getByRole('button', { name: '安装插件', exact: true }).click();
     await center.getByRole('heading', { name: 'GitHub', exact: true, level: 2 }).waitFor();
+    await center.getByRole('tab', { name: '使用说明', exact: true }).click();
     await center.getByText('安装和连接', { exact: true }).waitFor();
     const current = await catalog();
     const plugin = current.plugins.find(item => item.id === id);
@@ -140,6 +141,10 @@ try {
   git(checkout, 'remote', 'set-url', 'origin', canonicalOrigin);
   const changedOrigin = (await catalog()).marketplaces.find(item => item.name === market.name)?.origin;
   assert.equal(changedOrigin, canonicalOrigin);
+  await center.getByRole('button', { name: '返回会话', exact: true }).click();
+  await openMarketplace();
+  await center.getByRole('tab', { name: '市场来源', exact: true }).click();
+  await center.locator('.pc-community-source').getByText('已添加', { exact: true }).waitFor();
   await install();
   assert.equal((await status()).installed, true);
   await page.screenshot({ path: join(evidence, 'plugin-installed.png') });
@@ -148,9 +153,10 @@ try {
   const settings = page.getByRole('dialog', { name: '设置', exact: true });
   await settings.getByRole('button', { name: 'GitHub', exact: true }).click();
   const toggle = settings.getByRole('checkbox', { name: '启用 GitHub 工作区', exact: true });
-  await toggle.uncheck();
+  await toggle.waitFor();
+  if (await toggle.isChecked()) await toggle.click();
   await page.waitForFunction(async () => !(await window.desktop.githubStatus()).enabled);
-  await toggle.check();
+  await toggle.click();
   await page.waitForFunction(async () => (await window.desktop.githubStatus()).enabled);
   await page.screenshot({ path: join(evidence, 'github-settings.png') });
   await settings.getByRole('button', { name: '关闭', exact: true }).click();
