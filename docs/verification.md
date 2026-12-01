@@ -2,6 +2,24 @@
 
 ## GitHub 0.1.0 市场候选
 
+GitHub 资源包依赖 [Desktop for Step Code 配套宿主](https://github.com/7oMB2006/desktop-for-step-code)。当前本体工作分支为 `dot/git-workbench-github`。可用的构建须包含项目 Git 工作台、原生 GitHub 工作区与账户设置。市场登记的资源线固定本体提交 `50f107ca543d1007556b906fec5a900ee6defcfd` 下的 `github-marketplace/plugins/dfsc-github`。市场投稿须写明本体 PR 和对应验收构建。
+
+本体合入后、市场合入前，在一次性非浅克隆中确认登记 SHA 仍是本体仓库 `main` 的祖先。以下示例使用当前资源 SHA。最终以本市场 `registry.json` 中的 SHA 为准。
+
+```sh
+git -C <本体检出目录> fetch --no-tags https://github.com/7oMB2006/desktop-for-step-code.git main && \
+git -C <本体检出目录> merge-base --is-ancestor 50f107ca543d1007556b906fec5a900ee6defcfd FETCH_HEAD
+```
+
+若本体以 squash 或 rebase 合入，或者登记 SHA 只能通过临时分支访问，改用已进入本体 `main` 且包含实际资源目录的完整 SHA。核对资源差异与许可证后更新 `registry.json`。在无 GitHub 令牌的进程中运行市场同步器，从 GitHub 读取固定提交并重建副本、锁文件和原生清单。重新校验、测试并审查生成差异。资源字节有变化时，以新分发副本复验安装。保留如下命令的结果作为来源复核记录。
+
+```sh
+python3 scripts/sync-plugin.py --plugin dfsc-github
+python3 scripts/validate-marketplace.py --check
+```
+
+### 静态校验
+
 市场包的分发副本只有普通数据文件。静态检查可在 Linux、Windows 或 macOS 运行。
 
 ```sh
@@ -9,15 +27,19 @@ python3 scripts/validate-marketplace.py --check
 npm run test:dfsc-github
 ```
 
+### 包内验收
+
 Windows x64 和 macOS Apple Silicon 分别使用待验收的 DFSC 包。设置 `DFSC_DESKTOP_ROOT` 为配套源码的 `Desktop/` 路径、`DFSC_VERIFY_EXE` 为该包的实际应用可执行文件、`DFSC_VERIFY_REVISION` 为对应完整源码 SHA，再运行下方命令。
 
 ```sh
 node integration/verify-dfsc-github.mjs
 ```
 
-脚本使用一次性用户目录，在原生插件市场两次安装实际市场资源，并校验安装后的文件。第一次的来源为本地 Git，检查相同的包名和文件无法启用宿主能力。第二次在夹具内把来源标记为社区市场 URL，检查宿主状态、设置启停、配置重启保留和原生卸载。Git 传输限制为本地文件。
+默认执行本地 Git 夹具。脚本在一次性用户目录两次安装实际市场资源。第一次检查其他本地市场来源不能启用宿主能力。第二次在夹具内把来源标记为社区市场 URL，检查设置启停、重启保留和卸载。Git 传输限制为本地文件，收据标记 `local-file-fixture`。
 
-结果和截图写入忽略的 `test-results/dfsc-github/`。每次运行记录应用实际平台和架构、可执行文件及应用归档 SHA-256、市场提交与资源锁定来源。真实 GitHub 账户、发布链路与联网市场下载需单独验收。
+需要验证实际市场下载时，把**已远端可读取的待审市场完整 SHA**设为 `DFSC_VERIFY_MARKET_HTTPS_SHA`，将运行脚本的市场检出切到该提交，再运行同一命令。脚本通过原生「添加社区市场」从固定公开 HTTPS URL 执行匿名 Git 克隆。默认分支与指定 SHA 不同的情况下，只在一次性档案内从同一 URL 获取指定提交并分离检出。脚本逐字节比对清单、锁文件、下载资源和安装文件，再执行设置、重启和卸载。测试使用临时 Git 配置，禁用凭据助手、认证提示和 HTTPS 重定向。收据标记 `https-canonical`，记录初始克隆和实际安装所用的市场 SHA。
+
+结果和截图写入忽略的 `test-results/dfsc-github/`。每次运行记录应用实际平台和架构、可执行文件及应用归档 SHA-256、市场提交与资源锁定来源。真实 GitHub 账户和发布链路需单独验收。
 
 ## 星辰巡航主题 0.2.0（2026-11-25）
 
