@@ -419,7 +419,7 @@
       "id": "memory-hub",
       "source": {
         "repository": "Niangaol/dfsc-memory-hub",
-        "commit": "6aa7a4bb3611b13fb89afc08f63133cc04db9579",
+        "commit": "338cbca394ea8039733c02ba773d8a1e7d6b2ad1",
         "path": "plugins/memory-hub"
       },
       "files": [
@@ -437,9 +437,9 @@
         },
         {
           "path": "README.md",
-          "gitBlobSha": "307b15dcc40d6e3b8f8f3be4a71072914d08a512",
-          "sha256": "59f60f2922090fac78d07fca65e237eff88e4379d1795a91e4a4dad7f446485c",
-          "size": 9244
+          "gitBlobSha": "bc464aec31df0296a4795f585eb4a006f1afc1c5",
+          "sha256": "214efdbe813e175fa20eb0b07a5a012c2e1480471ad52d9dcfc620cd1313493c",
+          "size": 9971
         },
         {
           "path": "commands/memory.md",
@@ -467,9 +467,9 @@
         },
         {
           "path": "server/digest.mjs",
-          "gitBlobSha": "453f85cf3568be7b0d872c1768f320f8c32cb64a",
-          "sha256": "591189daa1ee333b4262a9c0d60ad86b137a5ef4b6ec742323df385e58eac871",
-          "size": 6495
+          "gitBlobSha": "c2731bb8e7f7e03563a7cad58c8b4dc3b06e85b2",
+          "sha256": "c551a7468bd2502504e27e8e1493e939d9322f321f9c537dac5383d29c82c74a",
+          "size": 7970
         },
         {
           "path": "server/evolve.mjs",
@@ -491,15 +491,15 @@
         },
         {
           "path": "server/project.mjs",
-          "gitBlobSha": "e02590e9660f7a185c853c8ce9a45ab25293d5b8",
-          "sha256": "59fee3d14c8b9c468e9b2e405dffff40c9014f8a1e44da9c69b5df98bf202782",
-          "size": 3779
+          "gitBlobSha": "be49e074948c6743489628011128d5899c112391",
+          "sha256": "381cb4a0f2c5ddc2cbe3ce06267e049aed712052a39a745d09f50f5a28604bf3",
+          "size": 3881
         },
         {
           "path": "server/store.mjs",
-          "gitBlobSha": "873bc6ecd27a56cf4eae49904b5f7c44121035f2",
-          "sha256": "a627f5693a12ec344d95f56a4db1b8734407e64c81ac0623144b4f2d44fd34ad",
-          "size": 23843
+          "gitBlobSha": "9afcb956013e0fdae1eab3e3f73d53696b1749b5",
+          "sha256": "8d3fd70082c4d8b0ef863c46c45bf4c0883eb08279bd272687167d27e7c10213",
+          "size": 25757
         },
         {
           "path": "server/text.mjs",
@@ -509,9 +509,9 @@
         },
         {
           "path": "server/tools.mjs",
-          "gitBlobSha": "1671dd27078046681300766ff46fb248c6e959f9",
-          "sha256": "7ff447cdb01eae6a0b176c09f2cf942c07b84767b0949f248232f3dffaaaeff7",
-          "size": 9599
+          "gitBlobSha": "a26e933a99d951e3c158bfceda72b26600a47e5f",
+          "sha256": "a575d3fda133826acadc7db12eaa910632967461c75b6e1732eeaeeb01013e36",
+          "size": 9673
         },
         {
           "path": "skills/memory-curate/SKILL.md",
