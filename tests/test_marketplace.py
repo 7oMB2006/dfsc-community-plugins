@@ -796,6 +796,81 @@ class MarketplaceTests(unittest.TestCase):
             m.validate(self.root)
 
 
+    # --- 未解决的合并冲突 -----------------------------------------------
+
+    def make_unmerged_path(self, path):
+        """让 `path` 处于真实的未解决合并冲突状态（stage 1/2/3）。"""
+        self.make_git_repo()
+        self.git('checkout', '-q', '-b', 'other')
+        (self.root / path).write_text('theirs\n', encoding='utf-8')
+        self.git('commit', '-qam', 'theirs')
+        self.git('checkout', '-q', 'master')
+        (self.root / path).write_text('ours\n', encoding='utf-8')
+        self.git('commit', '-qam', 'ours')
+        # 合并必然冲突，返回码非零，因此不走 check=True 的 self.git
+        import subprocess
+        subprocess.run(('git', '-C', str(self.root), 'merge', 'other'),
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+    def stages(self, path):
+        rows = self.git('ls-files', '-s', '--', path).stdout.strip().splitlines()
+        return [row.split()[2] for row in rows if row]
+
+    def test_apply_index_modes_refuses_an_unmerged_path(self):
+        """冲突条目不能在改执行位时被压成一条。
+
+        未解决的冲突在同一路径上有三条记录（base/ours/theirs）。按普通路径
+        改写只会留下一条 stage-0 条目，冲突就此消失且回滚也还原不了，
+        所以必须在写入之前停下。
+        """
+        path = 'plugins/alpha-plugin/commands/help.md'
+        self.make_unmerged_path(path)
+        self.assertEqual(self.stages(path), ['1', '2', '3'], '前置条件：确实是冲突态')
+
+        with self.assertRaisesRegex(m.MarketError, 'Unresolved Git conflicts'):
+            m.apply_index_modes(self.root, [{'path': path, 'mode': '100755'}])
+
+        self.assertEqual(self.stages(path), ['1', '2', '3'],
+                         '拒绝之后冲突必须原样保留，不能被压平')
+
+    def test_apply_index_modes_leaves_conflicts_alone_when_the_batch_is_clean(self):
+        """干净路径照常处理，冲突路径只影响它自己。"""
+        conflicted = 'plugins/alpha-plugin/commands/help.md'
+        clean = 'plugins/alpha-plugin/README.md'
+        self.make_unmerged_path(conflicted)
+
+        with self.assertRaisesRegex(m.MarketError, 'Unresolved Git conflicts'):
+            m.apply_index_modes(self.root, [
+                {'path': clean, 'mode': '100755'},
+                {'path': conflicted, 'mode': '100755'},
+            ])
+
+        self.assertEqual(self.stages(conflicted), ['1', '2', '3'])
+        self.assertEqual(self.index_mode(clean), '100644',
+                         '整批被拒时干净路径也不能被改动')
+
+    def test_conflicted_paths_names_only_the_unmerged_subset(self):
+        conflicted = 'plugins/alpha-plugin/commands/help.md'
+        clean = 'plugins/alpha-plugin/README.md'
+        self.make_unmerged_path(conflicted)
+        self.assertEqual(m.conflicted_paths(self.root, [conflicted, clean]), [conflicted])
+        self.assertEqual(m.conflicted_paths(self.root, [clean]), [])
+
+    def test_sync_stops_before_writing_when_a_resource_is_unmerged(self):
+        """sync 遇到冲突资源时整体不动，索引与文件都保持原样。"""
+        path = 'plugins/alpha-plugin/commands/help.md'
+        self.make_unmerged_path(path)
+        data = dict(self.raw['alpha-plugin'])
+        data['commands/help.md'] = b'# Help\n\nrewritten by sync\n'
+        before = self.stages(path)
+
+        with self.assertRaisesRegex(m.MarketError, 'Unresolved Git conflicts'):
+            m.sync(self.root, 'alpha-plugin', fetch=self.api(data))
+
+        self.assertEqual(self.stages(path), before, '冲突条目不能被 sync 压平')
+        self.assertNotEqual((self.root / path).read_bytes(), b'# Help\n\nrewritten by sync\n',
+                            '报错前不应已经把资源写进工作区')
+
     # --- 索引回滚与中文路径 ---------------------------------------------
 
     def test_restore_index_modes_puts_the_previous_bits_back(self):

@@ -267,6 +267,37 @@ def index_entries(root, names):
     return entries
 
 
+def conflicted_paths(root, names):
+    """Return the subset of `names` that has unresolved merge stages.
+
+    A conflicted path has two or three index records (stages 1, 2 and 3) instead
+    of one. Treating it like an ordinary path loses the conflict: the rewrite
+    writes a single stage-0 entry, so ``git status`` reports the file as clean
+    and the user cannot tell a merge was ever in progress. Checks are therefore
+    made before any write.
+
+    Returns an empty list outside a Git work tree, matching :func:`index_entries`.
+    """
+    wanted = set(names)
+    if index_entries(root, wanted or {'__probe__': '100644'}) is None:
+        return []
+    # `ls-files -u` lists only unmerged records, so this stays cheap even in a
+    # large checkout.
+    result = subprocess.run(
+        ['git', '-C', str(root), 'ls-files', '-u', '-z', '--', *sorted(wanted)],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, text=True, encoding='utf-8')
+    found = []
+    for entry in result.stdout.split('\0'):
+        if not entry:
+            continue
+        parts = entry.split(None, 3)
+        if len(parts) == 4:
+            path = parts[3].strip()
+            if path in wanted and path not in found:
+                found.append(path)
+    return sorted(found)
+
+
 def set_index_entries(root, entries):
     """Write mode and blob together, without reading the working copy.
 
@@ -309,6 +340,15 @@ def apply_index_modes(root, rows):
     """
     wanted = {row['path']: source_mode(row.get('mode', '100644')) for row in rows}
     require(wanted, 'Empty resource inventory')
+    # An unresolved merge leaves up to three records per path (base, ours,
+    # theirs). Rewriting such a path collapses it to one stage-0 entry and the
+    # conflict cannot be restored, not even by the rollback below. Refuse
+    # before touching the index: syncing on top of a half-merged checkout is
+    # not something this command can undo.
+    conflicted = conflicted_paths(root, wanted)
+    require(not conflicted,
+            'Unresolved Git conflicts in vendored resources, resolve them first: '
+            + ', '.join(conflicted))
     present = index_entries(root, wanted)
     if present is None:
         # Not a Git work tree (offline fixtures, exported tarball): the lock
