@@ -159,7 +159,7 @@
       "id": "catalyst",
       "source": {
         "repository": "7oMB2006/Catalyst",
-        "commit": "8dca799f945ddab396e627715564ab961a17b47f",
+        "commit": "613ac8aef9754b5cceaa566b8368ddc8058da8d2",
         "path": "plugins/catalyst"
       },
       "files": [
@@ -237,15 +237,15 @@
         },
         {
           "path": "server/runtime.mjs",
-          "gitBlobSha": "98dee6e3adda3c91f5e4f17736dea89cef6c5e03",
-          "sha256": "1f4cf0684c7efd27b98bd20a9c56df5953d14fad75eccf1b9b97fd393796ea2c",
-          "size": 7229
+          "gitBlobSha": "ca16a68f9b29c95209485c0a7365fe58d9199dc6",
+          "sha256": "0a8af0e78cab2982e14b61072280ac479b36d7cbc6938d0551913aa0ab29e415",
+          "size": 7717
         },
         {
           "path": "server/start.mjs",
-          "gitBlobSha": "893f497d703c6577ab8a3fb55af68d902da10336",
-          "sha256": "609097265d5611b9fec990172237294d5d0fa8b85c90150bd6a51970404f20ae",
-          "size": 2056
+          "gitBlobSha": "e5cc63d31c2716ac1bb2c43072656374eacf95f3",
+          "sha256": "17af4259d22409f87ec707b95e6d49a4e7a83f9209410d87ad55ffc6d6e4e739",
+          "size": 1977
         },
         {
           "path": "skills/catalyst-research/SKILL.md",
