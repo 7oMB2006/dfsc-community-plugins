@@ -159,7 +159,7 @@
       "id": "catalyst",
       "source": {
         "repository": "7oMB2006/Catalyst",
-        "commit": "c60ac13a97144530e77172c06b5bdaf94d6c914f",
+        "commit": "8dca799f945ddab396e627715564ab961a17b47f",
         "path": "plugins/catalyst"
       },
       "files": [
@@ -177,9 +177,9 @@
         },
         {
           "path": "README.md",
-          "gitBlobSha": "693eec569a25961798b6ac2b59e830379910fa59",
-          "sha256": "9c55ded41bc4a35bd72f03e9ac585a12a1ee7f88327b9acd4b9be1f106b1ae88",
-          "size": 3693
+          "gitBlobSha": "8c50a3a39ef9e7d3f9cc98a8195c17035504a999",
+          "sha256": "0cf4ac5c7653f288da56c2266b915c1f9259ce7c6a1bd08c3d1e7f0edeac6883",
+          "size": 3893
         },
         {
           "path": "commands/catalyst.md",
@@ -213,9 +213,9 @@
         },
         {
           "path": "icon.png",
-          "gitBlobSha": "f0e3ac93196525512c1815d464734d5e1eead971",
-          "sha256": "4be8fd6d027031e5f9acc4a9d51fc3c32203c103241801f1bb6811804f5aa5be",
-          "size": 54019
+          "gitBlobSha": "befd50ff7f0e69c6f9301b37041e2461ada780ec",
+          "sha256": "edcdb823c8d0b43396f345c753113445af6c7362cf68384f72a5637079caa921",
+          "size": 5350
         },
         {
           "path": "server/DFSC-LICENSE",

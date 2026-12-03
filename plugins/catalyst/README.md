@@ -96,3 +96,6 @@ BVR 条目继续保留，面向 Bilibili 专用场景和已有用户。Catalyst 
 Catalyst 代码与文字采用 MIT 许可证。`server/configuration.mjs` 保留 DFSC 公共
 `json-file-v1` 配置读取器的来源和 MIT 许可，详见包内 `server/UPSTREAM.md` 与
 `server/DFSC-LICENSE`。
+
+`icon.png` 来自 Catalyst Web 设置页顶栏的 `brand-mark` 标识，按插件图标尺寸
+重新栅格化，不使用第三方图片素材。

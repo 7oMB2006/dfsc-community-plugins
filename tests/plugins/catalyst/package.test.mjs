@@ -67,7 +67,7 @@ test('catalyst registry entry is pinned to the reviewed upstream resource', asyn
   assert.ok(entry);
   assert.deepEqual(entry.source, {
     repository: '7oMB2006/Catalyst',
-    commit: 'c60ac13a97144530e77172c06b5bdaf94d6c914f',
+    commit: '8dca799f945ddab396e627715564ab961a17b47f',
     path: 'plugins/catalyst',
   });
   assert.equal(entry.license, 'MIT');

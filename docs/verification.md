@@ -3,10 +3,11 @@
 ## Catalyst 0.1.0-preview.1 收录候选（2026-12-03）
 
 来源为 [Catalyst PR #23](https://github.com/7oMB2006/Catalyst/pull/23)，固定提交
-`c60ac13a97144530e77172c06b5bdaf94d6c914f`，资源目录 `plugins/catalyst`。
+`8dca799f945ddab396e627715564ab961a17b47f`，资源目录 `plugins/catalyst`。
 同步工具从 GitHub 取得固定提交并核对 Git blob，生成 16 个资源文件、来源锁和原生市场条目；
-市场维护说明覆盖安装副本 README，其余资源保持来源字节。资源包共 94,970 字节，
-不含 `node_modules`、`.env`、WebUI、测试、Cookie、会话或运行日志。
+市场维护说明覆盖安装副本 README，其余资源保持来源字节。资源包共 46,448 字节，
+不含 `node_modules`、`.env`、WebUI、测试、Cookie、会话或运行日志。插件图标来自 Catalyst
+Web 设置页顶栏的 `brand-mark` 标识，按 512×512 重新栅格化。
 
 | 检查 | 结果 |
 | --- | --- |

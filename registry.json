@@ -51,7 +51,7 @@
       "description": "Catalyst 跨平台视频与图文研究 MCP：B 站、YouTube、小红书、长视频断点续跑与证据定位；需 Node.js 24+ 和另装 Catalyst 运行时。",
       "source": {
         "repository": "7oMB2006/Catalyst",
-        "commit": "c60ac13a97144530e77172c06b5bdaf94d6c914f",
+        "commit": "8dca799f945ddab396e627715564ab961a17b47f",
         "path": "plugins/catalyst"
       },
       "license": "MIT",
