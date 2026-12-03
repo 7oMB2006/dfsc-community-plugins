@@ -84,7 +84,8 @@ BVR 条目继续保留，面向 Bilibili 专用场景和已有用户。Catalyst 
 
 上游 Catalyst 提交 `613ac8aef9754b5cceaa566b8368ddc8058da8d2` 已通过：
 
-- `npm test`：751 项来源测试，747 通过、4 跳过、0 失败；另有 5 项 DFSC 插件专项测试全部通过。
+- `npm test`：751 项来源测试，747 通过、4 跳过、0 失败；Catalyst 上游另有 5 项 DFSC 插件专项测试全部通过。
+- 市场侧 Catalyst 专项：3 项通过。
 - `npm run typecheck`、`npm run build`、`npm audit` 和 `git diff --check`。
 - 真实编译版 MCP 初始化与 11 个默认工具发现，无模型或平台请求。
 
