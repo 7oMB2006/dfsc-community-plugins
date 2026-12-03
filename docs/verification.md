@@ -1,5 +1,31 @@
 # 市场验证记录
 
+## Catalyst 0.1.0-preview.1 收录候选（2026-12-03）
+
+来源为 [Catalyst PR #23](https://github.com/7oMB2006/Catalyst/pull/23)，固定提交
+`c60ac13a97144530e77172c06b5bdaf94d6c914f`，资源目录 `plugins/catalyst`。
+同步工具从 GitHub 取得固定提交并核对 Git blob，生成 16 个资源文件、来源锁和原生市场条目；
+市场维护说明覆盖安装副本 README，其余资源保持来源字节。资源包共 94,970 字节，
+不含 `node_modules`、`.env`、WebUI、测试、Cookie、会话或运行日志。
+
+| 检查 | 结果 |
+| --- | --- |
+| Catalyst 上游测试 | 751 项：747 通过、4 跳过、0 失败；含 4 项 DFSC 插件专项测试 |
+| Catalyst 类型检查、构建、审计、差异检查 | 全部通过；`npm audit` 为 0 个漏洞 |
+| 编译版 MCP 握手 | 初始化成功，发现 11 个默认工具；未调用平台或模型 |
+| 固定 SHA 同步与市场静态校验 | 通过；5 个市场条目的来源、锁和资源一致 |
+| 市场 Python 单测 | 41 项：40 通过、1 项 Windows 符号链接权限跳过 |
+| 市场 Node 单测 | 50 项：49 通过、1 项 Windows 符号链接权限跳过 |
+| Catalyst 市场专项 | 3 项通过；`test:plugins --all` 仅运行 catalyst，其他条目按无套件跳过 |
+| 展示元数据 | 5 个条目，0 error、0 warning |
+| 主题专项 | 0 error；仅保留 Stellar 既有 v1 提醒 |
+| 文档与空白检查 | `git diff --check` 通过 |
+
+本次验证的是上游源码测试、真实编译版 MCP 握手和市场静态/专项检查。
+**DFSC 原生插件中心安装、真实平台、真实模型、账户计费、macOS/Linux 和长时间运行尚未验证。**
+当前资源不包含 WebUI 或 Broker； Catalyst 本地设置页不是 DFSC 插件界面。
+来源 PR 合并后若提交 SHA 被 squash/rebase 改写，须更新登记、重新同步并复跑验证。
+
 ## 星辰巡航主题 0.2.0（2026-11-25）
 
 来源为[资源 PR #274](https://github.com/7oMB2006/desktop-for-step-code/pull/274)，提交

@@ -156,6 +156,112 @@
       ]
     },
     {
+      "id": "catalyst",
+      "source": {
+        "repository": "7oMB2006/Catalyst",
+        "commit": "c60ac13a97144530e77172c06b5bdaf94d6c914f",
+        "path": "plugins/catalyst"
+      },
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "gitBlobSha": "dc0639063bb646721a72e60d9794a06977dcb3bc",
+          "sha256": "d7ec72a9c31b09d344547066b1a1504c936fa34a43fd9bd3c72303df4fecd26b",
+          "size": 467
+        },
+        {
+          "path": "LICENSE",
+          "gitBlobSha": "ab870b6c28b5342c1cd4ebfdfe8c773f3110b990",
+          "sha256": "12f9d6feebe5f7751401903424874f16f9fa2f33c63f46a898e0e93f09bb7c20",
+          "size": 1065
+        },
+        {
+          "path": "README.md",
+          "gitBlobSha": "693eec569a25961798b6ac2b59e830379910fa59",
+          "sha256": "9c55ded41bc4a35bd72f03e9ac585a12a1ee7f88327b9acd4b9be1f106b1ae88",
+          "size": 3693
+        },
+        {
+          "path": "commands/catalyst.md",
+          "gitBlobSha": "41251ac3684e64f5c18cc3376ad6a5efbe6c2819",
+          "sha256": "4c9d2df1f4907fa35158e9804ba3746cee9ff3a1d459ac118f18db7fa8249c13",
+          "size": 769
+        },
+        {
+          "path": "dfsc.plugin.json",
+          "gitBlobSha": "b34d0ef74eedad0fd5c12c5491fb8187284c156c",
+          "sha256": "8a576851d9519ef2a14ab2c083dfa5c59f3b74f5ff91511ca859da1e168a53ac",
+          "size": 2840
+        },
+        {
+          "path": "dfsc.settings.json",
+          "gitBlobSha": "c401849b15b4b6dc326d992c0284fd522f28697b",
+          "sha256": "a547c16dbf8c3db2abdc0dfcc075c7fe79002ad5685c66851c739f5876d142e1",
+          "size": 3917
+        },
+        {
+          "path": "docs/DFSC.en.md",
+          "gitBlobSha": "7897660bbe2bde731cafd14735062c8605af8ee9",
+          "sha256": "724da28b73961ac64cc6a078990b5d6a6a899e9ac43c3f5f81d92a126c326d84",
+          "size": 3249
+        },
+        {
+          "path": "docs/DFSC.md",
+          "gitBlobSha": "60a0171771c59fe9345d70c80009b91455ce8c58",
+          "sha256": "4f06d32c6294e59916d2193d9d73c726340f3b138c86cf75dae913f5a3809d51",
+          "size": 3173
+        },
+        {
+          "path": "icon.png",
+          "gitBlobSha": "f0e3ac93196525512c1815d464734d5e1eead971",
+          "sha256": "4be8fd6d027031e5f9acc4a9d51fc3c32203c103241801f1bb6811804f5aa5be",
+          "size": 54019
+        },
+        {
+          "path": "server/DFSC-LICENSE",
+          "gitBlobSha": "50dc421a3ca09945a7c658fc52c65d9307ce0d69",
+          "sha256": "5a5cf1065749eba250f2c35bf8f4efe32b2e2a2ac1da667692c49bdd221bc53d",
+          "size": 1091
+        },
+        {
+          "path": "server/UPSTREAM.md",
+          "gitBlobSha": "f146d8179b63b68c485d2044cdee70166596c285",
+          "sha256": "d67c63274d7ca867a331af9edaae0dcc8661d587d95353e4b2c4cd7c965cf75f",
+          "size": 708
+        },
+        {
+          "path": "server/configuration.mjs",
+          "gitBlobSha": "23425b01e1ff3d42f1e3faf8f62b63a65a908146",
+          "sha256": "0228969c84d2b7f8943b41e0b14522b1b20dc2d374ea06ab603cd339a2e65c79",
+          "size": 5619
+        },
+        {
+          "path": "server/runtime.mjs",
+          "gitBlobSha": "98dee6e3adda3c91f5e4f17736dea89cef6c5e03",
+          "sha256": "1f4cf0684c7efd27b98bd20a9c56df5953d14fad75eccf1b9b97fd393796ea2c",
+          "size": 7229
+        },
+        {
+          "path": "server/start.mjs",
+          "gitBlobSha": "893f497d703c6577ab8a3fb55af68d902da10336",
+          "sha256": "609097265d5611b9fec990172237294d5d0fa8b85c90150bd6a51970404f20ae",
+          "size": 2056
+        },
+        {
+          "path": "skills/catalyst-research/SKILL.md",
+          "gitBlobSha": "90b21f1dc1a33cf20fd1e64f9732e721d90d630e",
+          "sha256": "f3f4b075278536041930d6bd27a1f84e252eee266e5c9fb5cd0678c39b80b8e2",
+          "size": 2800
+        },
+        {
+          "path": "step.plugin.json",
+          "gitBlobSha": "2356bf096612c0ca5750c5a5b119be2842e0126e",
+          "sha256": "0342e7207dce64b40c6e67c21799d3045e2284a53863a4050848795fac6f675b",
+          "size": 657
+        }
+      ]
+    },
+    {
       "id": "dfsc-stepaudio",
       "source": {
         "repository": "7oMB2006/dfsc-stepaudio",
