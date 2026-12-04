@@ -1,5 +1,30 @@
 # 市场验证记录
 
+## StepAudio 0.4.0 来源升级（2026-12-04）
+
+来源为 [StepAudio PR #1](https://github.com/7oMB2006/dfsc-stepaudio/pull/1)，已合并到
+`8187b9d10b333a30d461a9f4f4a8cfbc6c912d39`，资源目录 `plugins/dfsc-stepaudio`。
+同步工具从 GitHub 取得固定提交并核对 Git blob，生成 34 个资源文件、来源锁和原生市场条目；
+资源包共 936,167 字节。市场维护说明覆盖安装副本 README，其余资源保持来源字节。
+旧快照部分文件使用 CRLF，本次按固定来源 Git blob 归一为 LF；忽略行尾差异后，
+实质变更为 0.4.0 的 WebUI、本地音色元数据、合成进度和自定义播放器。
+
+| 检查 | 结果 |
+| --- | --- |
+| StepAudio 上游测试 | 88/88 通过 |
+| StepAudio 冒烟与审计 | 冒烟通过；`npm audit` 为 0 个漏洞 |
+| 固定 SHA 同步与市场静态校验 | 通过；5 个市场条目的来源、锁和资源一致 |
+| 市场 Python 单测 | 41 项：40 通过、1 项 Windows 符号链接权限跳过 |
+| 市场 Node 单测 | 50 项：49 通过、1 项 Windows 符号链接权限跳过 |
+| StepAudio 市场专项 | 3/3 通过；`test:plugins --all` 实际运行 StepAudio 与 Catalyst 两套专项 |
+| 展示元数据 | 5 个条目，0 error、0 warning |
+| 主题专项 | 0 error；仅保留 Stellar 既有 v1 提醒 |
+| 文档与空白检查 | `git diff --check` 通过 |
+
+本次验证的是上游源码测试、浏览器假后端闭环和市场静态/专项检查。
+**真实 TTS 生成、DFSC 原生插件中心安装、真实账户计费、macOS/Linux 和长时间运行尚未验证。**
+WebUI 是独立手动进程，不随 MCP 自动启动，也不恢复 DFSC `desktop` 顶栏入口。
+
 ## Catalyst 0.1.0-preview.1 收录候选（2026-12-03）
 
 来源为 [Catalyst PR #23](https://github.com/7oMB2006/Catalyst/pull/23)，固定提交

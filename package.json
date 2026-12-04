@@ -7,6 +7,7 @@
     "test": "node --test tests/plugin-metadata.test.mjs tests/theme-pack.test.mjs tests/run-plugin-tests.test.mjs",
     "test:plugins": "node scripts/run-plugin-tests.mjs",
     "test:catalyst": "node --test tests/plugins/catalyst/package.test.mjs",
+    "test:dfsc-stepaudio": "node --test tests/plugins/stepaudio/package.test.mjs",
     "check:metadata": "node scripts/check-plugin-metadata.mjs",
     "check:themes": "node scripts/check-theme-pack.mjs"
   },
