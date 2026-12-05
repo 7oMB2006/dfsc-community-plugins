@@ -649,9 +649,7 @@ class MarketplaceTests(unittest.TestCase):
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
     def make_git_repo(self):
-        import subprocess
-        subprocess.run(('git', '-C', str(self.root), 'init', '-q'), check=True,
-                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.git('init', '-q', '--initial-branch=fixture-main')
         self.git('config', 'user.email', 'fixture@example.invalid')
         self.git('config', 'user.name', 'Fixture')
         self.git('add', '-A')
@@ -804,13 +802,13 @@ class MarketplaceTests(unittest.TestCase):
         self.git('checkout', '-q', '-b', 'other')
         (self.root / path).write_text('theirs\n', encoding='utf-8')
         self.git('commit', '-qam', 'theirs')
-        self.git('checkout', '-q', 'master')
+        self.git('checkout', '-q', 'fixture-main')
         (self.root / path).write_text('ours\n', encoding='utf-8')
         self.git('commit', '-qam', 'ours')
-        # 合并必然冲突，返回码非零，因此不走 check=True 的 self.git
-        import subprocess
-        subprocess.run(('git', '-C', str(self.root), 'merge', 'other'),
-                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        result = subprocess.run(('git', '-C', str(self.root), 'merge', 'other'),
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(self.stages(path), ['1', '2', '3'])
 
     def stages(self, path):
         rows = self.git('ls-files', '-s', '--', path).stdout.strip().splitlines()
@@ -856,20 +854,86 @@ class MarketplaceTests(unittest.TestCase):
         self.assertEqual(m.conflicted_paths(self.root, [conflicted, clean]), [conflicted])
         self.assertEqual(m.conflicted_paths(self.root, [clean]), [])
 
+    def assert_sync_rejected_before_staging(self, message, **options):
+        before = self.active()
+        registry = (self.root / 'registry.json').read_bytes()
+        index = (self.root / '.git/index').read_bytes()
+        with patch.object(m.tempfile, 'TemporaryDirectory', wraps=tempfile.TemporaryDirectory) as stage, \
+                self.assertRaisesRegex(m.MarketError, message):
+            m.sync(self.root, **options)
+        stage.assert_not_called()
+        self.assertEqual(self.active(), before)
+        self.assertEqual((self.root / 'registry.json').read_bytes(), registry)
+        self.assertEqual((self.root / '.git/index').read_bytes(), index)
+        self.assertFalse((self.root / '.community-sync.lock').exists())
+
     def test_sync_stops_before_writing_when_a_resource_is_unmerged(self):
-        """sync 遇到冲突资源时整体不动，索引与文件都保持原样。"""
         path = 'plugins/alpha-plugin/commands/help.md'
         self.make_unmerged_path(path)
         data = dict(self.raw['alpha-plugin'])
         data['commands/help.md'] = b'# Help\n\nrewritten by sync\n'
-        before = self.stages(path)
+        self.assert_sync_rejected_before_staging(
+            'Unresolved Git conflicts.*' + path, ident='alpha-plugin', fetch=self.api(data))
 
-        with self.assertRaisesRegex(m.MarketError, 'Unresolved Git conflicts'):
-            m.sync(self.root, 'alpha-plugin', fetch=self.api(data))
+    def test_sync_rejects_conflicts_in_resources_removed_by_the_new_version(self):
+        path = 'plugins/alpha-plugin/commands/help.md'
+        self.make_unmerged_path(path)
+        data = dict(self.raw['alpha-plugin'])
+        data['commands/new.md'] = data.pop('commands/help.md')
+        self.assert_sync_rejected_before_staging(
+            'Unresolved Git conflicts.*' + path, ident='alpha-plugin', fetch=self.api(data))
 
-        self.assertEqual(self.stages(path), before, '冲突条目不能被 sync 压平')
-        self.assertNotEqual((self.root / path).read_bytes(), b'# Help\n\nrewritten by sync\n',
-                            '报错前不应已经把资源写进工作区')
+    def test_sync_rejects_conflicts_in_generated_marketplace_metadata(self):
+        path = '.step-plugin/marketplace.json'
+        self.make_unmerged_path(path)
+        self.assert_sync_rejected_before_staging(
+            r'Unresolved Git conflicts.*\.step-plugin/marketplace\.json',
+            ident='alpha-plugin', fetch=self.api())
+
+    def test_retire_rejects_conflicts_in_resources_even_if_worktree_matches(self):
+        path = 'plugins/alpha-plugin/commands/help.md'
+        self.make_unmerged_path(path)
+        (self.root / path).write_bytes(self.raw['alpha-plugin']['commands/help.md'])
+        self.assert_sync_rejected_before_staging(
+            'Unresolved Git conflicts.*' + path, retire='alpha-plugin')
+
+    def test_sync_leaves_conflicts_outside_its_targets_alone(self):
+        path = 'local-notes.txt'
+        (self.root / path).write_bytes(b'Fixture notes\n')
+        self.make_unmerged_path(path)
+        before = (self.root / path).read_bytes()
+
+        result = m.sync(self.root, 'alpha-plugin', fetch=self.api())
+
+        self.assertEqual(result['synchronized'], ['alpha-plugin'])
+        self.assertEqual((self.root / path).read_bytes(), before)
+        self.assertEqual(self.stages(path), ['1', '2', '3'])
+
+    def test_sync_stops_before_staging_when_conflict_query_fails(self):
+        self.make_git_repo()
+        run = subprocess.run
+
+        def fail_conflict_query(argv, **kwargs):
+            if 'ls-files' in argv and '-u' in argv:
+                return subprocess.CompletedProcess(argv, 1, '', 'Synthetic Git index error')
+            return run(argv, **kwargs)
+
+        with patch.object(m.subprocess, 'run', fail_conflict_query):
+            self.assert_sync_rejected_before_staging(
+                'Unable to read unresolved Git conflicts', ident='alpha-plugin', fetch=self.api())
+
+    def test_sync_stops_before_staging_when_checkout_cannot_be_read(self):
+        self.make_git_repo()
+        run = subprocess.run
+
+        def fail_worktree_query(argv, **kwargs):
+            if 'rev-parse' in argv:
+                return subprocess.CompletedProcess(argv, 1, '', 'Synthetic Git worktree error')
+            return run(argv, **kwargs)
+
+        with patch.object(m.subprocess, 'run', fail_worktree_query):
+            self.assert_sync_rejected_before_staging(
+                'Unable to confirm the marketplace Git work tree', ident='alpha-plugin', fetch=self.api())
 
     # --- 索引回滚与中文路径 ---------------------------------------------
 

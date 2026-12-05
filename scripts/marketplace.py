@@ -223,6 +223,21 @@ def index_modes(root, names):
     return None if entries is None else {path: entry['mode'] for path, entry in entries.items()}
 
 
+def is_git_root(root):
+    root = Path(root).resolve()
+    # Git searches parent directories. Do not inspect or stage fixtures into
+    # an enclosing checkout, or mistake a broken checkout for a plain export.
+    if not os.path.lexists(root / '.git'):
+        return False
+    probe = subprocess.run(
+        ['git', '-C', str(root), 'rev-parse', '--show-toplevel'],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, text=True, encoding='utf-8')
+    toplevel = probe.stdout.rstrip('\r\n')
+    require(probe.returncode == 0 and toplevel and Path(toplevel).resolve() == root,
+            'Unable to confirm the marketplace Git work tree')
+    return True
+
+
 def index_entries(root, names):
     """Read mode **and blob** Git records for the given paths.
 
@@ -232,25 +247,8 @@ def index_entries(root, names):
 
     Returns None when `root` is not a Git work tree.
     """
-    probe = subprocess.run(
-        ['git', '-C', str(root), 'rev-parse', '--show-toplevel'],
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, text=True, encoding='utf-8')
-    if probe.returncode != 0:
+    if not is_git_root(root):
         return None
-    # `git -C <dir>` walks upward, so a plain directory nested inside some other
-    # repository would resolve to that outer repo. Only accept the directory that
-    # is itself the repository root: staging paths of a temp fixture into an
-    # unrelated repository is never what a caller wants.
-    try:
-        toplevel = Path(probe.stdout.strip()).resolve()
-    except OSError:
-        return None
-    if toplevel != Path(root).resolve():
-        return None
-    # A work tree needs `.git` of its own; a submodule-like nesting resolves
-    # differently and is not a market checkout either.
-    require((Path(root) / '.git').exists() or (Path(root) / '.git').is_file(),
-            'Git root reported without a .git entry')
     result = subprocess.run(
         ['git', '-C', str(root), 'ls-files', '-s', '-z', '--', *sorted(names)],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, text=True, encoding='utf-8')
@@ -268,34 +266,28 @@ def index_entries(root, names):
 
 
 def conflicted_paths(root, names):
-    """Return the subset of `names` that has unresolved merge stages.
-
-    A conflicted path has two or three index records (stages 1, 2 and 3) instead
-    of one. Treating it like an ordinary path loses the conflict: the rewrite
-    writes a single stage-0 entry, so ``git status`` reports the file as clean
-    and the user cannot tell a merge was ever in progress. Checks are therefore
-    made before any write.
-
-    Returns an empty list outside a Git work tree, matching :func:`index_entries`.
-    """
-    wanted = set(names)
-    if index_entries(root, wanted or {'__probe__': '100644'}) is None:
+    """List unresolved index paths at or under the named files or directories."""
+    pathspecs = [f':(literal,icase){name}' for name in sorted(set(names))]
+    if not pathspecs or not is_git_root(root):
         return []
-    # `ls-files -u` lists only unmerged records, so this stays cheap even in a
-    # large checkout.
     result = subprocess.run(
-        ['git', '-C', str(root), 'ls-files', '-u', '-z', '--', *sorted(wanted)],
+        ['git', '-C', str(root), 'ls-files', '-u', '-z', '--', *pathspecs],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, text=True, encoding='utf-8')
-    found = []
+    require(result.returncode == 0, 'Unable to read unresolved Git conflicts')
+    found = set()
     for entry in result.stdout.split('\0'):
         if not entry:
             continue
-        parts = entry.split(None, 3)
-        if len(parts) == 4:
-            path = parts[3].strip()
-            if path in wanted and path not in found:
-                found.append(path)
+        _, separator, path = entry.partition('\t')
+        require(separator and path, 'Unexpected git ls-files conflict output')
+        found.add(path)
     return sorted(found)
+
+
+def require_conflict_free(root, paths):
+    conflicts = conflicted_paths(root, paths)
+    require(not conflicts, 'Unresolved Git conflicts in synchronization targets; resolve them first: '
+            + ', '.join(conflicts))
 
 
 def set_index_entries(root, entries):
@@ -345,10 +337,7 @@ def apply_index_modes(root, rows):
     # conflict cannot be restored, not even by the rollback below. Refuse
     # before touching the index: syncing on top of a half-merged checkout is
     # not something this command can undo.
-    conflicted = conflicted_paths(root, wanted)
-    require(not conflicted,
-            'Unresolved Git conflicts in vendored resources, resolve them first: '
-            + ', '.join(conflicted))
+    require_conflict_free(root, wanted)
     present = index_entries(root, wanted)
     if present is None:
         # Not a Git work tree (offline fixtures, exported tarball): the lock
@@ -791,6 +780,12 @@ def sync(root, ident=None, source_dir=None, fetch=github_json, retire=None):
         prepared[name] = (files, modes)
     require(set(locks) == {p['id'] for p in config['plugins']}, 'Sync every newly added plugin together before publishing')
     result_lock = {'schemaVersion': 1, 'plugins': [locks[key] for key in sorted(locks)]}
+    metadata = [('registry.lock.json', encoded(result_lock)),
+                ('.step-plugin/marketplace.json', encoded(native_manifest(config)))]
+    targets = ['plugins/' + name for name in prepared]
+    if retire is not None:
+        targets.append('plugins/' + retire)
+        metadata.append(('registry.json', encoded(config)))
     guard = root / '.community-sync.lock'
     try:
         descriptor = os.open(guard, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -798,10 +793,12 @@ def sync(root, ident=None, source_dir=None, fetch=github_json, retire=None):
         raise MarketError('Another synchronization is in progress; inspect .community-sync.lock') from None
     os.close(descriptor)
     try:
+        # Check entire replaced directories, including files omitted by the new version.
+        require_conflict_free(root, targets + [name for name, _ in metadata])
         with tempfile.TemporaryDirectory(prefix='.community-stage-', dir=root) as temporary:
             stage = Path(temporary)
             updates = []
-            for name, (files, modes) in prepared.items():
+            for name, (files, _) in prepared.items():
                 candidate = stage / 'new' / name
                 candidate.mkdir(parents=True)
                 for path, data in files.items():
@@ -809,11 +806,8 @@ def sync(root, ident=None, source_dir=None, fetch=github_json, retire=None):
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_bytes(data)
                 updates.append((plain(root, 'plugins/' + name), candidate))
-            metadata = [('registry.lock.json', encoded(result_lock)),
-                        ('.step-plugin/marketplace.json', encoded(native_manifest(config)))]
             if retire is not None:
                 updates.append((plain(root, 'plugins/' + retire), None))
-                metadata.append(('registry.json', encoded(config)))
             for name, data in metadata:
                 pending = stage / ('metadata-' + str(len(updates)))
                 pending.write_bytes(data)
