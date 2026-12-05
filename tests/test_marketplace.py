@@ -656,12 +656,12 @@ class MarketplaceTests(unittest.TestCase):
         self.git('commit', '-qm', 'fixture baseline')
 
     def index_mode(self, path):
-        line = self.git('ls-files', '-s', '--', path).stdout.strip()
+        line = self.git('--literal-pathspecs', 'ls-files', '-s', '--', path).stdout.strip()
         return line.split(None, 1)[0] if line else None
 
     def staged_bytes(self, path):
         """索引里当前记录的字节（不是工作区里的）。"""
-        entry = self.git('ls-files', '-s', '--', path).stdout.strip()
+        entry = self.git('--literal-pathspecs', 'ls-files', '-s', '--', path).stdout.strip()
         if not entry:
             return None
         sha = entry.split()[1]
@@ -792,6 +792,132 @@ class MarketplaceTests(unittest.TestCase):
         self.git('update-index', '--chmod=-x', '--', 'plugins/alpha-plugin/scripts/run')
         with self.assertRaisesRegex(m.MarketError, 'Vendored executable bit differs'):
             m.validate(self.root)
+
+    def test_offline_sync_uses_locked_modes_and_plain_marketplace_readme(self):
+        for row in self.lock['plugins'][1]['files']:
+            row['mode'] = '100644' if row['path'] == 'step.plugin.json' else '100755'
+        self.save()
+        self.make_git_repo()
+        base = 'plugins/alpha-plugin/'
+        self.git('update-index', '--chmod=+x', '--', base + 'README.md')
+
+        m.sync(self.root, 'alpha-plugin', source_dir=self.root / 'sources/alpha-plugin')
+
+        self.assertEqual(self.index_mode(base + 'README.md'), '100644')
+        self.assertEqual(self.index_mode(base + 'commands/help.md'), '100755')
+        self.assertEqual(self.index_mode(base + 'step.plugin.json'), '100644')
+        self.git('update-index', '--chmod=+x', '--', base + 'README.md')
+        with self.assertRaisesRegex(m.MarketError, 'Vendored executable bit differs.*README'):
+            m.validate(self.root)
+
+    def test_sync_stages_ignored_and_bracketed_paths_without_touching_a_neighbor(self):
+        (self.root / '.gitignore').write_bytes(b'dist/\n')
+        self.make_git_repo()
+        base = 'plugins/alpha-plugin/'
+        neighbor = base + 'commands/item1.md'
+        (self.root / neighbor).write_bytes(b'Staged local draft\n')
+        self.git('add', '--', neighbor)
+        data = dict(self.raw['alpha-plugin'])
+        data.update({
+            'commands/item1.md': b'Reviewed command bytes\n',
+            'commands/item[1].md': b'Another reviewed command\n',
+            'dist/\u4ea7\u7269.txt': b'Reviewed build bytes\r\n',
+        })
+
+        m.sync(self.root, 'alpha-plugin', fetch=self.api(data))
+
+        self.assertEqual(self.staged_bytes(neighbor), b'Staged local draft\n')
+        self.assertEqual(self.staged_bytes(base + 'commands/item[1].md'), data['commands/item[1].md'])
+        self.assertEqual(self.staged_bytes(base + 'dist/\u4ea7\u7269.txt'), data['dist/\u4ea7\u7269.txt'])
+
+    def test_sync_handles_a_resource_list_larger_than_windows_argv(self):
+        self.make_git_repo()
+        data = dict(self.raw['alpha-plugin'])
+        large_inventory = {'assets/package-asset-' + 'a' * 50 + f'-{i:03d}.txt': b'Asset\n' for i in range(500)}
+        data.update(large_inventory)
+        base = 'plugins/alpha-plugin/'
+        self.assertGreater(sum(len(base + path) + 1 for path in data), 32767)
+
+        m.sync(self.root, 'alpha-plugin', fetch=self.api(data))
+
+        modes = m.index_modes(self.root, [base + path for path in large_inventory])
+        self.assertEqual(modes, {base + path: '100644' for path in large_inventory})
+
+    def prepare_layout_change(self):
+        changes = {
+            'assets/icon': 'assets/icon/full.txt',
+            'assets/cover/full.txt': 'assets/cover',
+            'assets/Badge.txt': 'assets/badge.txt',
+        }
+        base = 'plugins/alpha-plugin/'
+        before = dict(self.raw['alpha-plugin'])
+        after = dict(before)
+        for old, new in changes.items():
+            target = self.root / (base + old)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b'Previous resource\n')
+            before[old] = target.read_bytes()
+            after[new] = b'New reviewed resource\n'
+        self.lock['plugins'][1]['files'] = hashes_fixture(before)
+        self.save()
+        self.make_git_repo()
+        self.git('config', 'core.ignoreCase', 'true')
+        return {base + old: base + new for old, new in changes.items()}, after
+
+    def test_sync_replaces_layout_and_restores_it_if_validation_fails(self):
+        changes, data = self.prepare_layout_change()
+        files_before = self.active()
+        index_before = m.index_entries(self.root)
+
+        def check_replacements(root):
+            entries = m.index_entries(root)
+            for old, new in changes.items():
+                self.assertNotIn(old, entries)
+                self.assertIn(new, entries)
+
+        def fail_after_replacements(root):
+            check_replacements(root)
+            raise m.MarketError('Synthetic post-index validation failure')
+
+        with patch.object(m, 'validate', fail_after_replacements), \
+                self.assertRaisesRegex(m.MarketError, 'post-index validation failure'):
+            m.sync(self.root, 'alpha-plugin', fetch=self.api(data))
+
+        self.assertEqual(self.active(), files_before)
+        self.assertEqual(m.index_entries(self.root), index_before)
+        m.sync(self.root, 'alpha-plugin', fetch=self.api(data))
+        check_replacements(self.root)
+
+    def test_sync_preserves_staged_edits_when_a_resource_becomes_a_directory(self):
+        changes, data = self.prepare_layout_change()
+        old = next(iter(changes))
+        (self.root / old).write_bytes(b'Local change staged before sync\n')
+        self.git('add', '--', old)
+        files_before = self.active()
+        index_before = m.index_entries(self.root)
+
+        with self.assertRaisesRegex(m.MarketError, 'Synchronization would replace staged changes'):
+            m.sync(self.root, 'alpha-plugin', fetch=self.api(data))
+
+        self.assertEqual(self.active(), files_before)
+        self.assertEqual(m.index_entries(self.root), index_before)
+
+    def test_sync_does_not_recreate_an_explicitly_staged_deletion(self):
+        self.make_git_repo()
+        path = 'plugins/alpha-plugin/commands/help.md'
+        self.git('rm', '--cached', '--', path)
+        files_before = self.active()
+        same_case = dict(self.raw['alpha-plugin'])
+        renamed = dict(same_case)
+        renamed['commands/HELP.md'] = renamed.pop('commands/help.md')
+
+        for data in (same_case, renamed):
+            with self.subTest(paths=sorted(data)), \
+                    self.assertRaisesRegex(m.MarketError, 'Synchronization would replace staged changes'):
+                m.sync(self.root, 'alpha-plugin', fetch=self.api(data))
+
+            self.assertEqual(self.active(), files_before)
+            self.assertIsNone(self.index_mode(path))
 
 
     # --- 未解决的合并冲突 -----------------------------------------------
@@ -975,8 +1101,8 @@ class MarketplaceTests(unittest.TestCase):
             if '--index-info' in argv and state['calls'] == 0:
                 state['calls'] += 1
                 # 只把第一个文件写进索引，第二个留在 100644：模拟「只应用了一半」
-                payload = kwargs.get('input', '')
-                first = payload.split('\0')[0] + '\0'
+                payload = kwargs['input']
+                first = payload.split(b'\0')[0] + b'\0'
                 return original_run(argv, **{**kwargs, 'input': first})
             if '--index-info' in argv:
                 state['calls'] += 1
@@ -1004,9 +1130,9 @@ class MarketplaceTests(unittest.TestCase):
         original = m.index_entries
         calls = {'n': 0}
 
-        def flaky(root, names):
+        def flaky(root, names=None):
             calls['n'] += 1
-            if calls['n'] == 2:  # 第 1 次读现状，第 2 次是 git add 之后的读回
+            if calls['n'] == 2:  # Fail the read immediately after the index write.
                 raise m.MarketError('Unable to read Git index modes')
             return original(root, names)
 
@@ -1032,10 +1158,10 @@ class MarketplaceTests(unittest.TestCase):
         original = m.index_entries
         calls = {'n': 0}
 
-        def flaky(root, names):
+        def flaky(root, names=None):
             calls['n'] += 1
             if calls['n'] == 2:
-                # git add 已经发生：让工作区内容与暂存内容分叉，
+                # 索引已写入：让工作区内容与暂存内容分叉，
                 # 复刻 `git rm --cached` 会拒绝的那种状态。
                 target.write_text('#!/bin/sh\necho worked-on-later\n', encoding='utf-8')
                 raise m.MarketError('Unable to read Git index modes')
