@@ -747,8 +747,6 @@ def sync(root, ident=None, source_dir=None, fetch=github_json, retire=None):
         safe_name(retire)
         require(ident is None and source_dir is None, '--retire cannot be combined with synchronization options')
         require(any(p['id'] == retire for p in config['plugins']), 'Unknown plugin identifier')
-        # Refuse to remove drifted or unreviewed resources before staging retirement.
-        validate(root)
         config['plugins'] = [p for p in config['plugins'] if p['id'] != retire]
         del locks[retire]
         selected = []
@@ -792,6 +790,9 @@ def sync(root, ident=None, source_dir=None, fetch=github_json, retire=None):
     try:
         # Check entire replaced directories, including files omitted by the new version.
         require_conflict_free(root, targets + [name for name, _ in metadata])
+        if retire is not None:
+            # Refuse to remove drifted or unreviewed resources before staging retirement.
+            validate(root)
         with tempfile.TemporaryDirectory(prefix='.community-stage-', dir=root) as temporary:
             stage = Path(temporary)
             updates = []
