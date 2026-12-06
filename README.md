@@ -59,7 +59,7 @@ Git 来源需要本机可用的 Git。公开 Git 源可直接访问；私有 Git
 | --- | --- | --- | --- |
 | [Hermes x DFSC](docs/plugins/hermes-engineering-bridge.md) | 0.3.0 | 顶栏状态面板、四步连接引导、随包指南与工程证据资源 | 需支持所选协议的 DFSC 构建、Hermes 与独立 companion 0.2.0；通用模式不依赖飞书 |
 | [BVR 视频研究](docs/plugins/bilibili-video-research.md) | 0.2.0 | 视频研究 MCP、技能与 `/bvr` | DFSC 通用宿主 v1、Node.js 24+，另装新版 BVR 本体并选择跟随或独立模式 |
-| [阶跃 StepAudio 语音](#stepaudio-webui) | 0.4.0 | 语音合成、音色查询与复刻 MCP，可选本地 WebUI | Node.js 20+；市场安装包无需 npm 构建 |
+| [阶跃 StepAudio 语音](#stepaudio-webui) | 0.4.0 | 语音合成、音色查询与复刻 MCP | Node.js 20+；此版市场包的可选 WebUI 无法启动 |
 | [Catalyst 跨平台研究](docs/plugins/catalyst.md) | 0.1.0-preview.1 | B 站、YouTube、小红书视频与图文研究 MCP、技能与 `/catalyst` | Node.js 24+、另装 Catalyst 运行时、媒体工具与独立模型配置；不含 WebUI 或 Broker |
 | [星辰巡航](docs/plugins/stellar-cruise.md) | 0.2.0 | 双龙星海动态主题、石墨阅读面板与铅笔细线 | DFSC 1.x；Windows x64 正式版 1.0.0 已验证。安装后在「外观」手动启用 |
 
@@ -77,18 +77,23 @@ BVR 继续在 [7oMB2006/Bilibili-Video-Research](https://github.com/7oMB2006/Bil
 
 ### StepAudio WebUI
 
-WebUI 不随 MCP 自动启动。从市场安装后，在已安装的插件目录（通常为 DFSC 数据目录下的
-`step-runtime/plugins/dfsc-stepaudio`）中运行：
+WebUI 不随 MCP 自动启动。市场 `0.4.0` 随包带有 `dist/webui-server.mjs`，但启动器只认
+`package.json`，市场包没有这个文件；直接运行也会报「无法定位 StepAudio 插件目录」。
+这不影响会话里的 MCP 工具，不需要为此卸载插件、改包内文件或在包内运行 npm。
+
+需要 WebUI 时，可从
+[StepAudio 0.4.0 的固定源码](https://github.com/7oMB2006/dfsc-stepaudio/tree/8187b9d10b333a30d461a9f4f4a8cfbc6c912d39)
+单独运行：
 
 ```sh
-node dist/webui-server.mjs
+npm ci
+npm run build
+npm run webui
 ```
 
-市场包已有构建产物且没有 `package.json`，不需要运行 npm。
-`npm run build` 和 `npm run webui` 只用于安装了依赖的源码仓库。
 WebUI 默认仅监听 `127.0.0.1:8871`，使用本地 token，不向浏览器返回 API Key。
-托管安装的 WebUI 合成需要插件中心保存的独立 API 连接；Broker 跟随授权只能在 DFSC
-会话内使用，不会传给独立 WebUI。
+从源码独立运行需另配 API 连接；DFSC 的 Broker 跟随授权只在会话内使用，不会传给独立
+WebUI。
 
 ## 更新与卸载
 
