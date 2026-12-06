@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { promises as fs } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { createInterface } from 'node:readline';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -17,12 +21,12 @@ async function filesBelow(directory) {
   return output;
 }
 
-test('stepaudio market resource exposes the 0.4.0 MCP and WebUI artifacts', async () => {
+test('stepaudio market resource exposes the 0.4.1 MCP and WebUI artifacts', async () => {
   const manifest = JSON.parse(await fs.readFile(join(plugin, 'step.plugin.json'), 'utf8'));
   const presentation = JSON.parse(await fs.readFile(join(plugin, 'dfsc.plugin.json'), 'utf8'));
   const settings = JSON.parse(await fs.readFile(join(plugin, 'dfsc.settings.json'), 'utf8'));
   assert.equal(manifest.id, 'dfsc-stepaudio');
-  assert.equal(manifest.version, '0.4.0');
+  assert.equal(manifest.version, '0.4.1');
   assert.equal(manifest.mcpServers.stepaudio.command, 'node');
   assert.deepEqual(manifest.mcpServers.stepaudio.args, ['dist/index.mjs']);
   assert.equal(manifest.mcpServers.stepaudio.env.STEPFUN_API_KEY, 'DFSC_INDEPENDENT_PLUGIN');
@@ -37,6 +41,47 @@ test('stepaudio market resource exposes the 0.4.0 MCP and WebUI artifacts', asyn
   await fs.access(join(plugin, 'webui', 'app.js'));
   await fs.access(join(plugin, 'webui', 'style.css'));
   await fs.access(join(plugin, 'docs', 'webui.md'));
+});
+
+test('stepaudio market WebUI starts without a package manifest or npm', async () => {
+  await assert.rejects(fs.stat(join(plugin, 'package.json')), { code: 'ENOENT' });
+  const profile = await fs.mkdtemp(join(tmpdir(), 'dfsc-stepaudio-market-'));
+  try {
+    const child = spawn(process.execPath, ['dist/webui-server.mjs', '--port', '0', '--no-open', '--profile', profile], {
+      cwd: plugin,
+      env: { HOME: profile, USERPROFILE: profile, ...(process.env.SystemRoot && { SystemRoot: process.env.SystemRoot }) },
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: 20000,
+    });
+    const closed = once(child, 'close');
+    const lines = createInterface({ input: child.stdout });
+    let stderr = '';
+    child.stderr.setEncoding('utf8').on('data', (chunk) => { stderr += chunk; });
+    try {
+      const [line] = await Promise.race([
+        once(lines, 'line'),
+        closed.then(([code, signal]) => assert.fail(`Packaged WebUI exited before startup (${code ?? signal}): ${stderr.trim()}`)),
+      ]);
+      const match = /^StepAudio WebUI: (http:\/\/127\.0\.0\.1:\d+\/\?token=([A-Za-z0-9_-]+))$/u.exec(line);
+      assert.ok(match, 'entry prints a tokenized loopback URL');
+      const get = (path, headers) => fetch(new URL(path, match[1]), { headers, signal: AbortSignal.timeout(5000) });
+      const page = await get('/');
+      assert.equal(page.status, 200);
+      assert.match(await page.text(), /StepAudio/u);
+      const denied = await get('/api/status');
+      assert.equal(denied.status, 401);
+      await denied.text();
+      const status = await get('/api/status', { 'x-stepaudio-token': match[2] });
+      assert.equal(status.status, 200);
+      assert.equal((await status.json()).configured, false);
+    } finally {
+      lines.close();
+      child.kill();
+      await closed;
+    }
+  } finally {
+    await fs.rm(profile, { recursive: true, force: true });
+  }
 });
 
 test('stepaudio market resource excludes development and private files', async () => {
@@ -56,7 +101,7 @@ test('stepaudio market resource excludes development and private files', async (
   assert.equal(icon.readUInt32BE(20), 512);
 });
 
-test('stepaudio registry entry is pinned to the reviewed 0.4.0 resource', async () => {
+test('stepaudio registry entry is pinned to the 0.4.1 source commit', async () => {
   const registry = JSON.parse(await fs.readFile(join(root, 'registry.json'), 'utf8'));
   const lock = JSON.parse(await fs.readFile(join(root, 'registry.lock.json'), 'utf8'));
   const entry = registry.plugins.find((item) => item.id === 'dfsc-stepaudio');
@@ -64,7 +109,7 @@ test('stepaudio registry entry is pinned to the reviewed 0.4.0 resource', async 
   assert.ok(entry && locked);
   assert.deepEqual(entry.source, {
     repository: '7oMB2006/dfsc-stepaudio',
-    commit: '8187b9d10b333a30d461a9f4f4a8cfbc6c912d39',
+    commit: '9dc3af31e6cd560dc9c5212da266b4eefa95d670',
     path: 'plugins/dfsc-stepaudio',
   });
   assert.deepEqual(locked.source, entry.source);

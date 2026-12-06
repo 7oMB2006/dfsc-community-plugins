@@ -265,15 +265,15 @@
       "id": "dfsc-stepaudio",
       "source": {
         "repository": "7oMB2006/dfsc-stepaudio",
-        "commit": "8187b9d10b333a30d461a9f4f4a8cfbc6c912d39",
+        "commit": "9dc3af31e6cd560dc9c5212da266b4eefa95d670",
         "path": "plugins/dfsc-stepaudio"
       },
       "files": [
         {
           "path": "CHANGELOG.md",
-          "gitBlobSha": "cc21065bd51695d9945d0c5a08af80ec17707734",
-          "sha256": "44aa717866f973043948a28752bf3d97440d70be736403e25f1e7728885d6b36",
-          "size": 6898
+          "gitBlobSha": "990a56f97be7cdcabef7d9b15cc7968127bd3c2c",
+          "sha256": "a98838c4f36f73402d9739fe8c0b5995081dd24aa5309afdb9bf348431064791",
+          "size": 7277
         },
         {
           "path": "LICENSE",
@@ -283,9 +283,9 @@
         },
         {
           "path": "README.md",
-          "gitBlobSha": "7d9379f840eea900da4be41f45d5e48fb1b8f14f",
-          "sha256": "0ccb133e129eef59512cfd6833674d402505d52717c539902012337e277a48d6",
-          "size": 12096
+          "gitBlobSha": "f0972bab8fae1cbf36264fc7243ebddb14272945",
+          "sha256": "edc3a76e66171f6007688e768a776b9225d877f5447c86392a81ae9bbeb02daf",
+          "size": 12560
         },
         {
           "path": "UPSTREAM.md",
@@ -325,15 +325,15 @@
         },
         {
           "path": "dist/index.mjs",
-          "gitBlobSha": "6f14109249bed49be7f83bb4df0c4b34e7811e8e",
-          "sha256": "cffe09d41d935af15d48f0f286867441327ea36c90edf715edb133f7a51c2a6e",
+          "gitBlobSha": "1629f971c2388f623ec4555f6054f3f2a3ded4d6",
+          "sha256": "2bf6b7b952cb8e90cc0dc3034a61eed0cf824f46e2a6f861b25c776417402354",
           "size": 675772
         },
         {
           "path": "dist/webui-server.mjs",
-          "gitBlobSha": "0ff801328e8db5a2efebe0a55b251c6add4ff1e5",
-          "sha256": "03ac85542b798a7f60775b8551b3827ac2a698e1ac68039b31bf8c7ed4855b81",
-          "size": 70444
+          "gitBlobSha": "947145c1d05152f4f07ad508c5afd449099c3dce",
+          "sha256": "7ff125bca66f7f4d2d08c5222fd69f5916c2aa0a6f4cd24c04167b1dfa124f0b",
+          "size": 70573
         },
         {
           "path": "docs/acceptance-runbook.md",
@@ -343,9 +343,9 @@
         },
         {
           "path": "docs/dfsc-integration.md",
-          "gitBlobSha": "0cd2d675b4763ee4da1ab094201f5432d9eea0a3",
-          "sha256": "93754d8231dc84a280892c0cbb185893730789e6205e952ccccc3365e63f2f1a",
-          "size": 11287
+          "gitBlobSha": "94a821e70e617705c5d61d0ec05a7b249c387ddd",
+          "sha256": "1bd4239ba70258bbb37a6376be64ba99b68ca40894cfd14067aeee52ce42f04d",
+          "size": 11451
         },
         {
           "path": "docs/recipes.md",
@@ -367,9 +367,9 @@
         },
         {
           "path": "docs/webui.md",
-          "gitBlobSha": "f93b903a5ddcceeaafd1abcea14ec722e5e4797d",
-          "sha256": "43be5eae18a94c09c0a51c26ba395ede8385dcbc161ebaeca2b0cbdde8dbbb58",
-          "size": 3704
+          "gitBlobSha": "96bd1f168522e1fd4f60898572678ee5447e81e9",
+          "sha256": "41668b6407a13d77df7507df2b3164884650993132cb1d5d7e8ed9086740aca7",
+          "size": 4365
         },
         {
           "path": "icon.png",
@@ -439,8 +439,8 @@
         },
         {
           "path": "step.plugin.json",
-          "gitBlobSha": "fb0eb1701981366985d5898b897a763b2e1c4087",
-          "sha256": "4897e569b9828be6663d983806f70246f1c95edeeb486d0c0093c7ba4b1df4dc",
+          "gitBlobSha": "02cb22293497981fe5087fb90d5420adab3d9507",
+          "sha256": "d0321d50c11e1c421c5080127d598d78b4fd08f67433b04c5cb36ae25ef4c7a6",
           "size": 664
         },
         {
