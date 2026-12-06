@@ -14,7 +14,7 @@
     {
       "name": "dfsc-stepaudio",
       "source": "./plugins/dfsc-stepaudio",
-      "description": "阶跃 StepAudio 语音合成 MCP 服务：文本转语音、音色列表、音色复刻；模型与工具可分别选择 Broker 或独立 API 来源。"
+      "description": "阶跃 StepAudio 语音合成 MCP 服务：文本转语音、音色列表、音色复刻，并附带可选本地 WebUI 工作台；模型与工具可分别选择 Broker 或独立 API 来源。"
     },
     {
       "name": "hermes-engineering-bridge",
