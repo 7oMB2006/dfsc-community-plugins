@@ -567,15 +567,15 @@
       "id": "memory-hub",
       "source": {
         "repository": "Niangaol/dfsc-memory-hub",
-        "commit": "54aa9096e60798e165ec4fa4597490ca1abba16f",
+        "commit": "f1b59226b85f3ec3c03011d7801b8ca2b9855924",
         "path": "plugins/memory-hub"
       },
       "files": [
         {
           "path": "CHANGELOG.md",
-          "gitBlobSha": "4354f649ff9c38b70713d38e9c14e96ea0991b18",
-          "sha256": "a979d617ac826c46ec78e5d688281a47e66d3e8a78a5bad77ce33ea7a1af3c81",
-          "size": 8469
+          "gitBlobSha": "f43e119788293454df43e306a92152cf0bd6f5f2",
+          "sha256": "085130f6dd44a818b6e1fff505f94ac71efa132b004f77458bda59d4466e0e6e",
+          "size": 9185
         },
         {
           "path": "LICENSE",
@@ -585,8 +585,8 @@
         },
         {
           "path": "README.md",
-          "gitBlobSha": "0820a8c32b087be97ba8c1636c091cea943b2b9c",
-          "sha256": "cd0525dcb4a999e97515a257b00c3d193d781dede5ae7ce57a0763f2b5e69185",
+          "gitBlobSha": "fb0b93240376279bd6431492ce65e63c2fb1616e",
+          "sha256": "291467e78f98bc05ac73c5a2d692e67d9161ce5164d9cdc19131be38a5651eaf",
           "size": 10903
         },
         {
@@ -645,9 +645,9 @@
         },
         {
           "path": "server/store.mjs",
-          "gitBlobSha": "67a31d1a012640559589876983ce1deb9613f3ae",
-          "sha256": "f1866fb917ed8a78f8ab547d22025455fc6c373cb426a933d00823468be25dd4",
-          "size": 27168
+          "gitBlobSha": "2230e6d2675fe3455fd88b86ce1ba12408b5ebae",
+          "sha256": "5500c6c7ad21eb9c4d7396dc1c5c01b96e45b1fca745ba52d2486b11de91d6ea",
+          "size": 27207
         },
         {
           "path": "server/text.mjs",
@@ -675,9 +675,9 @@
         },
         {
           "path": "step.plugin.json",
-          "gitBlobSha": "1a7f275bdebe94a68e6f0a4174358280516f4a26",
-          "sha256": "9474ed81573bfbd95d104317b053b0e1ad0d0a408f8bd666543d657b076db59f",
-          "size": 646
+          "gitBlobSha": "75c5e1b9d7c065bfeefc4ef87b01870a5474e05f",
+          "sha256": "93ad8bd86316c7eac5f12c549257554f5cfead5151212a01cfe2c9f4bc052a1f",
+          "size": 612
         }
       ]
     },

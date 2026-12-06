@@ -6,7 +6,7 @@
   "scripts": {
     "test": "node --test tests/plugin-metadata.test.mjs tests/theme-pack.test.mjs tests/run-plugin-tests.test.mjs",
     "test:plugins": "node scripts/run-plugin-tests.mjs",
-    "test:memory-hub": "node --test tests/plugins/memory-hub/config-sessions.test.mjs tests/plugins/memory-hub/digest.test.mjs tests/plugins/memory-hub/evolve.test.mjs tests/plugins/memory-hub/json-store.test.mjs tests/plugins/memory-hub/plugin-files.test.mjs tests/plugins/memory-hub/project.test.mjs tests/plugins/memory-hub/protocol-robustness.test.mjs tests/plugins/memory-hub/protocol.test.mjs tests/plugins/memory-hub/storage-path.test.mjs tests/plugins/memory-hub/store.test.mjs tests/plugins/memory-hub/text.test.mjs tests/plugins/memory-hub/tools.test.mjs",
+    "test:memory-hub": "node --test tests/plugins/memory-hub/config-sessions.test.mjs tests/plugins/memory-hub/digest.test.mjs tests/plugins/memory-hub/evolve.test.mjs tests/plugins/memory-hub/json-store.test.mjs tests/plugins/memory-hub/plugin-files.test.mjs tests/plugins/memory-hub/project.test.mjs tests/plugins/memory-hub/protocol-robustness.test.mjs tests/plugins/memory-hub/protocol.test.mjs tests/plugins/memory-hub/storage-path.test.mjs tests/plugins/memory-hub/store.test.mjs tests/plugins/memory-hub/text.test.mjs tests/plugins/memory-hub/tools.test.mjs tests/plugins/memory-hub/version-consistency.test.mjs",
     "test:catalyst": "node --test tests/plugins/catalyst/package.test.mjs",
     "test:dfsc-stepaudio": "node --test tests/plugins/stepaudio/package.test.mjs",
     "check:metadata": "node scripts/check-plugin-metadata.mjs",
