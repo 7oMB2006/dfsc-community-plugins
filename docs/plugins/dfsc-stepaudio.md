@@ -1,6 +1,6 @@
 # dfsc-stepaudio（阶跃 StepAudio 语音）
 
-版本 0.4.1。把阶跃 StepAudio TTS 能力接入 DFSC 会话的 MCP 插件，并附带可选的本地 WebUI 工作台。本次修复市场包的 WebUI 启动；MCP、权限和计费路径不变。
+版本 0.4.2。把阶跃 StepAudio TTS 能力接入 DFSC 会话的 MCP 插件，并附带可选的本地 WebUI 工作台。本次接入支持托管 WebUI 的 DFSC 客户端；MCP 工具、模型服务授权和计费不变。
 
 ## 功能
 
@@ -17,9 +17,17 @@
 - 音色库：官方/复刻音色搜索、筛选、试听和带入合成台。
 - 合成台：文本、音色、模型、instruction、语速、音量、格式；分阶段进度与耗时展示。
 - 试听与下载：StepAudio 自定义播放器，支持播放/暂停、拖动进度、时间、静音、音量和键盘操作。
-- 设置页：独立模式连接与默认合成参数；DFSC 托管安装下为只读。
+- 设置页：连接与默认合成参数。从 DFSC 打开时与插件中心共用独立 API 配置；手动启动托管安装的副本时，独立配置为只读。
 
-通过社区市场升级到 `0.4.1` 后，在 DFSC 数据目录下的 `step-runtime/plugins/dfsc-stepaudio`（已安装的插件目录）运行：
+### 从 DFSC 打开
+
+同时更新到支持 `local-ticket-v1` 托管 WebUI 的 DFSC 客户端和本插件 `0.4.2` 后，在「插件中心 → StepAudio」点击「打开 WebUI」。工作台在当前会话的独立插件右栏打开，可通过右侧工具栏的齿轮固定。收起右栏不停止服务；在插件详情的「WebUI」页可改端口、重启或停止。更新或卸载前请先停止服务。
+
+`requirements.dfsc` 声明的是插件的通用兼容范围，不代表范围内每个版本都支持这个按钮。没有按钮的旧客户端可继续使用 MCP，或按下文手动启动。
+
+### 手动启动
+
+在 DFSC 数据目录下的 `step-runtime/plugins/dfsc-stepaudio`（已安装的插件目录）运行：
 
 ```sh
 node dist/webui-server.mjs
@@ -27,7 +35,7 @@ node dist/webui-server.mjs
 
 市场包无需 npm 或重新构建。旧版 `0.4.0` 的启动器依赖市场包未附带的 `package.json`，请更新插件，不要手改已安装资源。WebUI 不随 MCP 自动启动，默认仅监听 `127.0.0.1:8871`。不要分享终端打印的本地 token；API Key 不返回浏览器。
 
-托管安装的设置页只读，WebUI 合成使用插件中心保存的独立 API 配置，不继承 DFSC Broker 跟随授权。仅使用 Broker 的用户仍在 DFSC 对话中合成。
+WebUI 合成使用插件中心保存的独立 API 配置，不继承 DFSC Broker 跟随授权。仅使用 Broker 的用户仍在 DFSC 对话中合成。从 DFSC 打开时可以编辑独立连接和合成默认值；已保存的 Key 不返回页面，更改接口地址或连接模式时需重新输入 Key。
 
 ## 复刻音色本地信息
 
@@ -52,16 +60,16 @@ broker-v018 起支持 `independentTools`：语音合成模型行与插件自有�
 
 ## 依赖与边界
 
-- 运行时仅需 Node.js 20+；市场安装不执行 npm install（自包含 `dist/index.mjs` 与 `dist/webui-server.mjs`，官方 MCP SDK 已打包）。
-- WebUI 是独立手动进程，只监听回环地址；token、私密配置和生成音频位于插件目录外的 profile 中。
+- 市场安装不执行 npm install（自包含 `dist/index.mjs` 与 `dist/webui-server.mjs`，官方 MCP SDK 已打包）。手动启动需要 Node.js 20+，托管 WebUI 由 DFSC 使用自带的 Node.js 启动。
+- WebUI 只监听回环地址，不随 MCP 自动启动。托管时由宿主启动，退出 DFSC 时停止；token、私密配置和生成音频不写入插件包。
 - 使用外部模型服务会上传文本并消耗套餐额度或按量计费；计费按所配置渠道，不随聊天账户切换；市场收录不等于账户或付费授权。
 - 音色复刻按次收费（9.9 元/音色）；参数非法的复刻请求不会产生付费资产。
 - 音色复刻走独立连接。指定 `audio_path` 会读取该本地音频并上传至配置的服务；指定 `file_id` 则使用服务端已有文件，不再次上传本地音频。只提交有权使用并上传的音频。
 - 无遥测。Broker 合成默认输出至宿主数据目录，独立合成默认输出至插件配置的目录；单次 `output_path` 可指定其他文件位置，可能覆盖同名文件。托管安装不允许将输出指向插件包内；默认输出目录不是文件访问边界，插件以当前系统用户权限读写。
-- 不含 DFSC `desktop` 顶栏入口，也未接入 DFSC 右栏。
+- 托管入口使用 `webui` 声明和本机票据协议，不开放 DFSC `desktop` 顶栏入口，不向页面开放宿主 IPC 或 Broker 授权。
 
 ## 验证记录
 
-- 上游 `npm test`：90/90 通过，包含无 `package.json` 的托管安装副本启动回归。
+- 上游 `npm test`：91/91 通过，包含无 `package.json` 的安装副本启动回归。
 - 市场专项测试直接启动随包入口，验证页面和本机 token 鉴权。
 - 未调用真实 TTS，不包含 macOS/Linux 运行验证。
