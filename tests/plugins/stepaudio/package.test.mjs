@@ -21,12 +21,12 @@ async function filesBelow(directory) {
   return output;
 }
 
-test('stepaudio market resource exposes the 0.4.1 MCP and WebUI artifacts', async () => {
+test('stepaudio market resource exposes the 0.4.2 MCP and managed WebUI artifacts', async () => {
   const manifest = JSON.parse(await fs.readFile(join(plugin, 'step.plugin.json'), 'utf8'));
   const presentation = JSON.parse(await fs.readFile(join(plugin, 'dfsc.plugin.json'), 'utf8'));
   const settings = JSON.parse(await fs.readFile(join(plugin, 'dfsc.settings.json'), 'utf8'));
   assert.equal(manifest.id, 'dfsc-stepaudio');
-  assert.equal(manifest.version, '0.4.1');
+  assert.equal(manifest.version, '0.4.2');
   assert.equal(manifest.mcpServers.stepaudio.command, 'node');
   assert.deepEqual(manifest.mcpServers.stepaudio.args, ['dist/index.mjs']);
   assert.equal(manifest.mcpServers.stepaudio.env.STEPFUN_API_KEY, 'DFSC_INDEPENDENT_PLUGIN');
@@ -34,9 +34,19 @@ test('stepaudio market resource exposes the 0.4.1 MCP and WebUI artifacts', asyn
   assert.ok(presentation.categories.includes('audio-video'));
   assert.equal(presentation.requirements.dfsc, '>=1.0.0 <1.1.0');
   assert.equal(Object.hasOwn(presentation, 'desktop'), false);
+  assert.deepEqual(presentation.webui, {
+    port: 8871,
+    guide: 'docs/webui.md',
+    auth: 'local-ticket-v1',
+    managedEntry: 'dist/webui-server.mjs',
+  });
   assert.deepEqual(settings.consumer, { kind: 'json-file-v1', server: 'stepaudio' });
   await fs.access(join(plugin, 'dist', 'index.mjs'));
   await fs.access(join(plugin, 'dist', 'webui-server.mjs'));
+  assert.equal(
+    (await fs.readFile(join(plugin, 'dist', 'webui-settings-v1.txt'), 'utf8')).trim(),
+    'stepaudio-settings-v1',
+  );
   await fs.access(join(plugin, 'webui', 'index.html'));
   await fs.access(join(plugin, 'webui', 'app.js'));
   await fs.access(join(plugin, 'webui', 'style.css'));
@@ -101,7 +111,7 @@ test('stepaudio market resource excludes development and private files', async (
   assert.equal(icon.readUInt32BE(20), 512);
 });
 
-test('stepaudio registry entry is pinned to the 0.4.1 source commit', async () => {
+test('stepaudio registry entry is pinned to the 0.4.2 source commit', async () => {
   const registry = JSON.parse(await fs.readFile(join(root, 'registry.json'), 'utf8'));
   const lock = JSON.parse(await fs.readFile(join(root, 'registry.lock.json'), 'utf8'));
   const entry = registry.plugins.find((item) => item.id === 'dfsc-stepaudio');
@@ -109,11 +119,11 @@ test('stepaudio registry entry is pinned to the 0.4.1 source commit', async () =
   assert.ok(entry && locked);
   assert.deepEqual(entry.source, {
     repository: '7oMB2006/dfsc-stepaudio',
-    commit: '9dc3af31e6cd560dc9c5212da266b4eefa95d670',
+    commit: '26cc2a698c031ffa266d035e705bf368cf316f71',
     path: 'plugins/dfsc-stepaudio',
   });
   assert.deepEqual(locked.source, entry.source);
-  assert.equal(locked.files.length, 34);
+  assert.equal(locked.files.length, 35);
   assert.equal(entry.license, 'MIT');
   assert.equal(entry.readme, 'docs/plugins/dfsc-stepaudio.md');
   await fs.access(join(root, entry.readme));
