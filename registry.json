@@ -56,6 +56,17 @@
       },
       "license": "MIT",
       "readme": "docs/plugins/catalyst.md"
+    },
+    {
+      "id": "agent-team",
+      "description": "十二角色智能体团队（agents/skills/commands）+ team-gate A2A 协作门禁（六个 MCP 工具，按团队分组与多进程安全的状态持久化）；需 Node.js 18+ 运行 stdio MCP server。",
+      "source": {
+        "repository": "Niangaol/agent-team",
+        "commit": "90bcce400d112ef342190ff99dfec00483930600",
+        "path": "plugins/agent-team"
+      },
+      "license": "MIT",
+      "readme": "docs/plugins/agent-team.md"
     }
   ]
 }
