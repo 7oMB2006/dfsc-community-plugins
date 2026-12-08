@@ -56,6 +56,17 @@
       },
       "license": "MIT",
       "readme": "docs/plugins/catalyst.md"
+    },
+    {
+      "id": "memory-hub",
+      "description": "按项目分库的本地长期记忆：retain / recall / reflect / memory_edit 等 MCP 工具，写入自动合并、召回自动强化、长期未用自动归档；纯本地明文 JSON，不联网、不调用模型。",
+      "source": {
+        "repository": "Niangaol/dfsc-memory-hub",
+        "commit": "f1b59226b85f3ec3c03011d7801b8ca2b9855924",
+        "path": "plugins/memory-hub"
+      },
+      "license": "MIT",
+      "readme": "docs/plugins/memory-hub.md"
     }
   ]
 }

@@ -570,6 +570,124 @@
       ]
     },
     {
+      "id": "memory-hub",
+      "source": {
+        "repository": "Niangaol/dfsc-memory-hub",
+        "commit": "f1b59226b85f3ec3c03011d7801b8ca2b9855924",
+        "path": "plugins/memory-hub"
+      },
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "gitBlobSha": "f43e119788293454df43e306a92152cf0bd6f5f2",
+          "sha256": "085130f6dd44a818b6e1fff505f94ac71efa132b004f77458bda59d4466e0e6e",
+          "size": 9185
+        },
+        {
+          "path": "LICENSE",
+          "gitBlobSha": "7ea83cfe0e57ce69b6837e06344082b1a7d4017f",
+          "sha256": "68be18cb24711ae956c4bb417a25a5895cb48495fa6339d782981cc03ad598fc",
+          "size": 1065
+        },
+        {
+          "path": "README.md",
+          "gitBlobSha": "fb0b93240376279bd6431492ce65e63c2fb1616e",
+          "sha256": "291467e78f98bc05ac73c5a2d692e67d9161ce5164d9cdc19131be38a5651eaf",
+          "size": 10903
+        },
+        {
+          "path": "commands/memory.md",
+          "gitBlobSha": "1673a0d06435ded809fa4d8b84ae3f71c4c85326",
+          "sha256": "f95fa9eee4ac5441239940ba526b8d6afde3cfde4ddc2db81d4b90bd2faefdaa",
+          "size": 1800
+        },
+        {
+          "path": "commands/remember.md",
+          "gitBlobSha": "a573db952de039f0575d57ea2c14c4bd90d0a632",
+          "sha256": "97c7d432530f60cf91bfbfb4fe3f97b159c1a9ef828a6412f20a80e16b07c503",
+          "size": 920
+        },
+        {
+          "path": "dfsc.plugin.json",
+          "gitBlobSha": "a8af82328ed15f0d21590381fcba211024e140b0",
+          "sha256": "defd384a3327eb5f2766ff2e1840bfd1d458178a9d34d3d74bcfcf97ee18b2ea",
+          "size": 702
+        },
+        {
+          "path": "icon.png",
+          "gitBlobSha": "9bb6e8ca41cdb99e21863d190459fdda7e8353c9",
+          "sha256": "d05fc0ea1b53bf4183b69c7c35759c161b96ecd216adedf66730080477202d6f",
+          "size": 7860
+        },
+        {
+          "path": "server/digest.mjs",
+          "gitBlobSha": "c2731bb8e7f7e03563a7cad58c8b4dc3b06e85b2",
+          "sha256": "c551a7468bd2502504e27e8e1493e939d9322f321f9c537dac5383d29c82c74a",
+          "size": 7970
+        },
+        {
+          "path": "server/evolve.mjs",
+          "gitBlobSha": "f649cf85823d0cb91805f271d059415aff71dcd6",
+          "sha256": "afe50e76bface8127c8a787e97129e5bec76ef3f1b2fb1ece8f058f4c52b7f1c",
+          "size": 10224
+        },
+        {
+          "path": "server/json-store.mjs",
+          "gitBlobSha": "36a87ff8b69a7e77d94b0338b2009b7c2ccb7f46",
+          "sha256": "cf1cc07eb0efa7df1873553fdaa8c1ef7bcdce94b3d2e0b1c11f455bcea9a4c0",
+          "size": 8201
+        },
+        {
+          "path": "server/memory-hub.mjs",
+          "gitBlobSha": "c8409082f8197e4db308a85376272c04c2dc2ba4",
+          "sha256": "f962bda96e47d2af8cc00af3b2ce8d582e393b805fbbf66b254c12f4ed9d5c98",
+          "size": 6493
+        },
+        {
+          "path": "server/project.mjs",
+          "gitBlobSha": "450045d3cc385ac54ea713eb36857eff97520053",
+          "sha256": "64bb2c69453339b5c97ca8816fb7a1042b688e61f4320b9dc81272246b854a74",
+          "size": 1305
+        },
+        {
+          "path": "server/store.mjs",
+          "gitBlobSha": "2230e6d2675fe3455fd88b86ce1ba12408b5ebae",
+          "sha256": "5500c6c7ad21eb9c4d7396dc1c5c01b96e45b1fca745ba52d2486b11de91d6ea",
+          "size": 27207
+        },
+        {
+          "path": "server/text.mjs",
+          "gitBlobSha": "dbc86d9f7a63bb9653a6bc2649892de8c434e149",
+          "sha256": "c18fcfab740bf88e8f9c0052c2dbe6626d3239e98660cdb1bd60acc145c0348b",
+          "size": 7356
+        },
+        {
+          "path": "server/tools.mjs",
+          "gitBlobSha": "474124cefa2db2a7f6ed450d4aa1954f93bcec8b",
+          "sha256": "935143ec9a9eb442fd897ae40246d9216625df1e98870ab0caf449918c01f74a",
+          "size": 9725
+        },
+        {
+          "path": "skills/memory-curate/SKILL.md",
+          "gitBlobSha": "3a19d7b9e5b901a24001bfdc57212c2a923e3d13",
+          "sha256": "94f4c8ed5c60ac1f0112b0cf3b231211e8e4b060d4da6678f37712a066c0afe3",
+          "size": 5287
+        },
+        {
+          "path": "skills/memory-recall/SKILL.md",
+          "gitBlobSha": "c97c5a0eab5d008a31c72717fc801bf7f0f359fd",
+          "sha256": "b2157c10442c7043aceb14ed347e86d89b5ade339f1454f4d76e50054238e06c",
+          "size": 3720
+        },
+        {
+          "path": "step.plugin.json",
+          "gitBlobSha": "75c5e1b9d7c065bfeefc4ef87b01870a5474e05f",
+          "sha256": "93ad8bd86316c7eac5f12c549257554f5cfead5151212a01cfe2c9f4bc052a1f",
+          "size": 612
+        }
+      ]
+    },
+    {
       "id": "stellar-cruise",
       "source": {
         "repository": "7oMB2006/desktop-for-step-code",
