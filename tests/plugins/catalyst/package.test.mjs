@@ -17,15 +17,15 @@ async function filesBelow(directory) {
   return output;
 }
 
-test('catalyst market resource exposes the bundled preview.2 DFSC integration', async () => {
+test('catalyst market resource exposes the bundled preview.3 DFSC integration', async () => {
   const manifest = JSON.parse(await fs.readFile(join(plugin, 'step.plugin.json'), 'utf8'));
   const presentation = JSON.parse(await fs.readFile(join(plugin, 'dfsc.plugin.json'), 'utf8'));
   const settings = JSON.parse(await fs.readFile(join(plugin, 'dfsc.settings.json'), 'utf8'));
   const host = JSON.parse(await fs.readFile(join(plugin, 'dfsc.host.json'), 'utf8'));
   const runtime = JSON.parse(await fs.readFile(join(plugin, 'runtime', 'package.json'), 'utf8'));
   assert.equal(manifest.id, 'catalyst');
-  assert.equal(manifest.version, '0.1.0-preview.2');
-  assert.equal(runtime.version, manifest.version);
+  assert.equal(manifest.version, '0.1.0-preview.3');
+  assert.equal(runtime.version, '0.1.0-preview.2');
   assert.equal(manifest.mcpServers.research.command, 'node');
   assert.deepEqual(manifest.mcpServers.research.args, ['server/start.mjs']);
   assert.equal(manifest.mcpServers.research.startup_timeout_sec, 120);
@@ -82,7 +82,7 @@ test('catalyst registry entry is pinned to the reviewed upstream resource', asyn
   assert.ok(entry);
   assert.deepEqual(entry.source, {
     repository: '7oMB2006/Catalyst',
-    commit: 'e183feff860b6e0ff9f3feb0538777626bdf1fbe',
+    commit: 'f313466115af4c903facc07d0ce8b194a2910d0a',
     path: 'plugins/catalyst',
   });
   assert.equal(entry.license, 'MIT');
