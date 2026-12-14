@@ -159,15 +159,15 @@
       "id": "catalyst",
       "source": {
         "repository": "7oMB2006/Catalyst",
-        "commit": "e183feff860b6e0ff9f3feb0538777626bdf1fbe",
+        "commit": "f313466115af4c903facc07d0ce8b194a2910d0a",
         "path": "plugins/catalyst"
       },
       "files": [
         {
           "path": "CHANGELOG.md",
-          "gitBlobSha": "a31f8dea1cc64dae2fd8cbb7c8535cfa83a97946",
-          "sha256": "f534048e29a3d6ee71152136a6c7f30454150b35b3d6c0f2987a515b0048553f",
-          "size": 1321
+          "gitBlobSha": "e98ce3d5bc1572396f5221dfe024576aa9c0e26c",
+          "sha256": "12d21f3c9e0a1cdc39f5fff7f2009890a95fa02c581cdbbf701a9689ab5d215e",
+          "size": 1497
         },
         {
           "path": "LICENSE",
@@ -177,9 +177,9 @@
         },
         {
           "path": "README.md",
-          "gitBlobSha": "04269f4242beb9161972bca5a876fbc86a0a6035",
-          "sha256": "4123529fa4d28649f77c657ae28d0eb2690927f03fd5482cfa3d625a4b45a30a",
-          "size": 3929
+          "gitBlobSha": "4bc958e2a2599220b229f0c7b2510507b3a22007",
+          "sha256": "7a4249b6b00b3a2f2de5ba5c57ae6c1412575b30fef8d5517158587756a88636",
+          "size": 3883
         },
         {
           "path": "commands/catalyst.md",
@@ -219,15 +219,15 @@
         },
         {
           "path": "docs/DFSC.en.md",
-          "gitBlobSha": "0ac842ae88374eaeb54c3954f2ce98157b0687a7",
-          "sha256": "ec15c6d7581104cd7c9bbaf77e31861c6200738296fcd73fe6a308c67312a93a",
-          "size": 3261
+          "gitBlobSha": "e9e74080f9e81c5d2fa613f8cc069fcfd09cadec",
+          "sha256": "0bcc06e2f7d0fe2f3ac8d37f6c2fc7c4380032224aaac94bc71debe7f9b3748b",
+          "size": 3247
         },
         {
           "path": "docs/DFSC.md",
-          "gitBlobSha": "f158b9f62865b1b7fdbcbd3b6e421ab80a8dbac5",
-          "sha256": "063090e8a9f11eb1e86e3c8621f45ee694e51f1d8e54bbe8b838511751968ea0",
-          "size": 3187
+          "gitBlobSha": "ddadd190a3b5ab7158879ef27e91058f460c579c",
+          "sha256": "66a410115cebc6f2e4c43e739b1a550c78bec2f5db745df06fcc21562e9a6879",
+          "size": 3174
         },
         {
           "path": "docs/WEBUI.md",
@@ -1179,8 +1179,8 @@
         },
         {
           "path": "step.plugin.json",
-          "gitBlobSha": "ff3b8b0e63d7a97acbb5817ba81d094293c8d401",
-          "sha256": "32ac25997efe6dadbbe1203dd7381cd29f349c2e40f31af3818a9b13f2e4caca",
+          "gitBlobSha": "336f2d5e44cf1439e7ae9bfa790d3583a59bb575",
+          "sha256": "b272a1b0c2f44fbfb4d34c8b33dbd8e7b8a1ac2b6f618459ff34635c2bc69856",
           "size": 607
         }
       ]
