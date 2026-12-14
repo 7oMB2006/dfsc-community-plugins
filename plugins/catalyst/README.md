@@ -80,14 +80,15 @@ BVR 条目继续保留，面向 Bilibili 专用场景和已有用户。Catalyst 
 
 ## 验证范围
 
-上游 Catalyst 提交 `600a5852be7b703e719ca52b7db4236be664bb82` 已通过：
+上游 Catalyst 提交 `e183feff860b6e0ff9f3feb0538777626bdf1fbe` 已通过：
 
 - `npm run typecheck`、`npm run build` 和 `git diff --check`。
-- `npm test`：756 项来源测试，752 通过、4 跳过、0 失败；DFSC 插件专项 6/6 通过。
-- `npm pack --dry-run`：224 个文件。
-- DFSC market staging：16.89 MiB，包内无 `.env`、Cookie、会话或日志。
+- `npm test`：757 项来源测试，753 通过、4 跳过、0 失败；DFSC 插件专项 6/6 通过。
+- `npm pack --dry-run`：227 个文件。
+- DFSC market staging：16.90 MiB，包内无 `.env`、Cookie、会话或日志。
 - staged runtime 的真实 stdio MCP 初始化与 11 个默认工具发现。
 - Playwright 桌面与 390px 窄屏设置页验收，无横向溢出。
+- DFSC 1.0.5 frontend host SDK 适配：账户模型面板、Agent 交接与托管页只读设置通过合成宿主验收。
 
 市场静态校验、固定 SHA 同步和来源锁另行验证。本次更新**未验证**真实 DFSC
 市场升级/回滚、真实 Provider、真实平台登录、账户计费、macOS/Linux 和长时间运行，

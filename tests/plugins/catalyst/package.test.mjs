@@ -35,6 +35,8 @@ test('catalyst market resource exposes the bundled preview.2 DFSC integration', 
   assert.deepEqual(presentation.categories, ['research', 'audio-video']);
   assert.equal(presentation.requirements.dfsc, '>=1.0.0 <1.1.0');
   assert.equal(presentation.webui.auth, 'local-ticket-v1');
+  assert.equal(presentation.webui.settingsFields, undefined);
+  assert.deepEqual(presentation.webui.host, { version: 1, permissions: ['account.models', 'agent.frontend', 'agent.task'] });
   assert.equal(presentation.webui.managedEntry, 'dist/catalyst-webui.mjs');
   assert.equal(settings.modelConnection, undefined);
   assert.deepEqual(settings.consumer, { kind: 'json-file-v1', server: 'research' });
@@ -44,6 +46,11 @@ test('catalyst market resource exposes the bundled preview.2 DFSC integration', 
   await fs.access(join(plugin, presentation.webui.guide));
   await fs.access(join(plugin, 'runtime', 'dist', 'index.js'));
   await fs.access(join(plugin, 'runtime', 'node_modules', 'playwright-core', 'package.json'));
+  await fs.access(join(plugin, 'runtime', 'web', 'setup', 'dfsc-frontend.mjs'));
+  await fs.access(join(plugin, 'runtime', 'web', 'setup', 'dfsc-host.js'));
+  const launcher = await fs.readFile(join(plugin, presentation.webui.managedEntry), 'utf8');
+  assert.ok(launcher.includes('dfscReaderConfiguration'));
+  assert.ok(!launcher.includes('init.settings !== protocol'));
   await fs.access(join(plugin, 'skills', 'catalyst-research', 'SKILL.md'));
   await fs.access(join(plugin, 'commands', 'catalyst.md'));
   await fs.access(join(plugin, 'server', 'host-client', 'protocol.mjs'));
@@ -75,7 +82,7 @@ test('catalyst registry entry is pinned to the reviewed upstream resource', asyn
   assert.ok(entry);
   assert.deepEqual(entry.source, {
     repository: '7oMB2006/Catalyst',
-    commit: '600a5852be7b703e719ca52b7db4236be664bb82',
+    commit: 'e183feff860b6e0ff9f3feb0538777626bdf1fbe',
     path: 'plugins/catalyst',
   });
   assert.equal(entry.license, 'MIT');
