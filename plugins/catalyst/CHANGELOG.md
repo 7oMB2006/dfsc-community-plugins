@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-preview.4
+
+- 修复 DFSC 更新后旧 binding 仍处于撤销状态时，Catalyst WebUI 无法启动的问题。
+- WebUI 启动身份改用 `ConfigurationReader.installation()` 校验当前安装 receipt，不再要求旧设置 binding 有效。
+- 设置 binding 不可用时降级为只读未配置页面，账户模型与 Agent 面板仍可使用。
+- 统一 Catalyst、MCP 与插件运行时版本为 `0.1.0-preview.4`。
+
 ## 0.1.0-preview.3
 
 - 递增 DFSC 插件包版本，让已安装旧版 `0.1.0-preview.2` 的客户端能发现托管 WebUI 兼容性修复。内置 Catalyst runtime 不变。

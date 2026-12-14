@@ -17,15 +17,15 @@ async function filesBelow(directory) {
   return output;
 }
 
-test('catalyst market resource exposes the bundled preview.3 DFSC integration', async () => {
+test('catalyst market resource exposes the bundled preview.4 DFSC integration', async () => {
   const manifest = JSON.parse(await fs.readFile(join(plugin, 'step.plugin.json'), 'utf8'));
   const presentation = JSON.parse(await fs.readFile(join(plugin, 'dfsc.plugin.json'), 'utf8'));
   const settings = JSON.parse(await fs.readFile(join(plugin, 'dfsc.settings.json'), 'utf8'));
   const host = JSON.parse(await fs.readFile(join(plugin, 'dfsc.host.json'), 'utf8'));
   const runtime = JSON.parse(await fs.readFile(join(plugin, 'runtime', 'package.json'), 'utf8'));
   assert.equal(manifest.id, 'catalyst');
-  assert.equal(manifest.version, '0.1.0-preview.3');
-  assert.equal(runtime.version, '0.1.0-preview.2');
+  assert.equal(manifest.version, '0.1.0-preview.4');
+  assert.equal(runtime.version, '0.1.0-preview.4');
   assert.equal(manifest.mcpServers.research.command, 'node');
   assert.deepEqual(manifest.mcpServers.research.args, ['server/start.mjs']);
   assert.equal(manifest.mcpServers.research.startup_timeout_sec, 120);
@@ -50,6 +50,8 @@ test('catalyst market resource exposes the bundled preview.3 DFSC integration', 
   await fs.access(join(plugin, 'runtime', 'web', 'setup', 'dfsc-host.js'));
   const launcher = await fs.readFile(join(plugin, presentation.webui.managedEntry), 'utf8');
   assert.ok(launcher.includes('dfscReaderConfiguration'));
+  assert.ok(launcher.includes('configurationReader.installation()'));
+  assert.ok(launcher.includes('readSettings'));
   assert.ok(!launcher.includes('init.settings !== protocol'));
   await fs.access(join(plugin, 'skills', 'catalyst-research', 'SKILL.md'));
   await fs.access(join(plugin, 'commands', 'catalyst.md'));
@@ -82,7 +84,7 @@ test('catalyst registry entry is pinned to the reviewed upstream resource', asyn
   assert.ok(entry);
   assert.deepEqual(entry.source, {
     repository: '7oMB2006/Catalyst',
-    commit: 'f313466115af4c903facc07d0ce8b194a2910d0a',
+    commit: '78831eb6f1e2cd6b3e301443e27081bbccbd7ee2',
     path: 'plugins/catalyst',
   });
   assert.equal(entry.license, 'MIT');
