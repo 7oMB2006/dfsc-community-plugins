@@ -339,6 +339,10 @@ npm run test:plugins -- --base <变更前的完整提交 SHA>
 python3 scripts/sync-plugin.py --plugin example-plugin --source-dir /absolute/path/to/plugin-directory
 ```
 
+在 Git 工作树中，同步会按校验过的原始字节和执行位暂存新增资源，包括命中忽略规则的发布产物。
+已暂存的同路径内容不会被工作区内容顶掉；如果新路径会覆盖旧布局的暂存改动，同步会报错。
+提交前分别检查 `git diff` 和 `git diff --cached`，确认并暂存剩余的资源与清单改动。
+
 锁定记录描述上游原始文件；本市场维护的 README 单独保存在 `docs/plugins/`。不要直接修改生成目录来绕过来源审核，也不要手工修改哈希以让未经核对的内容通过。
 
 ## 更新与撤下

@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import shutil
 import stat
+import subprocess
 import tempfile
 import urllib.error
 import urllib.parse
@@ -165,6 +166,9 @@ def lockfile(root):
             require(isinstance(row.get('gitBlobSha'), str) and HEX40.fullmatch(row['gitBlobSha']), 'Invalid Git blob SHA')
             require(isinstance(row.get('sha256'), str) and HEX64.fullmatch(row['sha256']), 'Invalid SHA256')
             require(type(row.get('size')) is int and 0 <= row['size'] <= MAX_FILE, 'Invalid resource size')
+            require(row.get('mode', '100644') in ('100644', '100755'), 'Invalid resource mode')
+            if row.get('mode') == '100644':
+                del row['mode']
             total += row['size']
         require(total <= MAX_TOTAL, 'Plugin exceeds the resource size limit')
         portable_paths([row['path'] for row in rows])
@@ -181,8 +185,265 @@ def git_blob(data):
     return hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
 
 
-def record(name, data):
-    return {'path': name, 'gitBlobSha': git_blob(data), 'sha256': hashlib.sha256(data).hexdigest(), 'size': len(data)}
+def record(name, data, mode='100644'):
+    """Describe one vendored file.
+
+    `mode` is only recorded for executables. Ordinary files keep the historical
+    four-field shape so existing locks stay byte-identical, and an absent mode
+    is treated as 100644 everywhere else.
+    """
+    row = {'path': name, 'gitBlobSha': git_blob(data), 'sha256': hashlib.sha256(data).hexdigest(),
+           'size': len(data)}
+    if source_mode(mode) == '100755':
+        row['mode'] = '100755'
+    return row
+
+
+def source_mode(mode):
+    """Normalize a Git tree mode to the two states we track."""
+    require(mode in ('100644', '100755'), 'Unsupported Git blob mode: ' + repr(mode))
+    return mode
+
+
+def executable_paths(rows):
+    """Paths a lock records as executable."""
+    return {row['path'] for row in rows if row.get('mode') == '100755'}
+
+
+def index_modes(root, names):
+    """Read the executable bit Git currently records for the given paths.
+
+    Returns None when `root` is not a Git work tree (offline fixtures, tests,
+    an exported tarball). Callers treat None as "modes are not verifiable here"
+    instead of failing: the file bytes are still fully hash-verified.
+
+    On Windows Git defaults to core.fileMode=false, where `chmod` on a working
+    copy file does not change what Git stores. The only reliable signal is the
+    index itself, so compare against `git ls-files -s` rather than st_mode.
+    """
+    entries = index_entries(root, names)
+    return None if entries is None else {path: entry['mode'] for path, entry in entries.items()}
+
+
+def is_git_root(root):
+    root = Path(root).resolve()
+    # Git searches parent directories. Do not inspect or stage fixtures into
+    # an enclosing checkout, or mistake a broken checkout for a plain export.
+    if not os.path.lexists(root / '.git'):
+        return False
+    probe = subprocess.run(
+        ['git', '-C', str(root), 'rev-parse', '--show-toplevel'],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, text=True, encoding='utf-8')
+    toplevel = probe.stdout.rstrip('\r\n')
+    require(probe.returncode == 0 and toplevel and Path(toplevel).resolve() == root,
+            'Unable to confirm the marketplace Git work tree')
+    return True
+
+
+def index_entries(root, names=None):
+    """Read exact stage-0 mode/blob pairs, or None outside a Git work tree."""
+    if not is_git_root(root):
+        return None
+    # Pathspecs are patterns, and a package can exceed Windows' argv limit.
+    # Read the index once and match pathnames exactly, without Git pathspecs.
+    selected = None if names is None else set(names)
+    result = subprocess.run(
+        ['git', '-C', str(root), 'ls-files', '-s', '-z'],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    require(result.returncode == 0, 'Unable to read Git index modes')
+    entries = {}
+    for entry in result.stdout.decode('utf-8', 'surrogateescape').split('\0'):
+        if not entry:
+            continue
+        header, separator, path = entry.partition('\t')
+        fields = header.split()
+        require(separator and path and len(fields) == 3, 'Unexpected git ls-files output')
+        if fields[2] == '0' and (selected is None or path in selected):
+            entries[path] = {'mode': fields[0], 'sha': fields[1]}
+    return entries
+
+
+def path_parents(path):
+    while '/' in path:
+        path = path.rpartition('/')[0]
+        yield path
+
+
+def overlapping_paths(paths, targets):
+    """Find case-insensitive matches, ancestors and descendants of the targets."""
+    folded = {target.casefold() for target in targets}
+    parents = {parent for target in folded for parent in path_parents(target)}
+    return {path for path in paths
+            if path.casefold() in folded or path.casefold() in parents
+            or not folded.isdisjoint(path_parents(path.casefold()))}
+
+
+def conflicted_paths(root, names):
+    """List unresolved index paths overlapping synchronization targets."""
+    if not names or not is_git_root(root):
+        return []
+    result = subprocess.run(
+        ['git', '-C', str(root), 'ls-files', '-u', '-z'],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    require(result.returncode == 0, 'Unable to read unresolved Git conflicts')
+    found = set()
+    for entry in result.stdout.decode('utf-8', 'surrogateescape').split('\0'):
+        if not entry:
+            continue
+        _, separator, path = entry.partition('\t')
+        require(separator and path, 'Unexpected git ls-files conflict output')
+        found.add(path)
+    return sorted(overlapping_paths(found, names))
+
+
+def require_conflict_free(root, paths):
+    conflicts = conflicted_paths(root, paths)
+    require(not conflicts, 'Unresolved Git conflicts in synchronization targets; resolve them first: '
+            + ', '.join(conflicts))
+
+
+def set_index_entries(root, entries, remove=()):
+    """Remove old names and write exact mode/blob pairs in a single Git batch."""
+    payload = ''.join(f"0 {'0' * 40} 0\t{path}\0" for path in sorted(remove))
+    payload += ''.join(
+        f"{entry['mode']} {entry['sha']} 0\t{path}\0"
+        for path, entry in sorted(entries.items())
+    )
+    result = subprocess.run(
+        ['git', '-C', str(root), 'update-index', '-z', '--index-info'],
+        input=payload.encode('utf-8', 'surrogateescape'),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    require(result.returncode == 0, 'Unable to write Git index entries')
+
+
+def hash_new_resources(root, names):
+    # Paths have already passed relative(), which excludes newlines and quotes.
+    # Do not evaluate ignore rules, pathspecs, clean filters or line ending rules.
+    result = subprocess.run(
+        ['git', '-C', str(root), 'hash-object', '-w', '--no-filters', '--stdin-paths'],
+        input=''.join(path + '\n' for path in names).encode('utf-8'),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    hashes = result.stdout.splitlines()
+    require(result.returncode == 0 and len(hashes) == len(names)
+            and all(re.fullmatch(b'[0-9a-f]{40}', sha) for sha in hashes),
+            'Unable to hash new vendored resources')
+    return {path: sha.decode('ascii') for path, sha in zip(names, hashes)}
+
+
+def require_no_staged_changes(root, names):
+    result = subprocess.run(
+        ['git', '-C', str(root), 'diff', '--cached', '--no-ext-diff', '--no-renames', '--name-only', '-z'],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    require(result.returncode == 0, 'Unable to check staged resource changes')
+    folded = {path.casefold() for path in names}
+    changed = sorted(path for path in result.stdout.decode('utf-8', 'surrogateescape').split('\0')
+                     if path.casefold() in folded)
+    require(not changed, 'Synchronization would replace staged changes; handle them first: '
+            + ', '.join(changed))
+
+
+def apply_index_modes(root, rows):
+    """Make Git record the reviewed executable bit for every staged path.
+
+    Returns ``{'previous': {path: {'mode', 'sha'}}, 'added': [path, ...],
+    'worktree': {path: st_mode}}``:
+
+    - ``previous`` keeps the mode *and* blob each path had, so a caller that
+      fails later can restore the index with :func:`restore_index_modes`;
+    - ``added`` lists paths this call introduced to the index (they had no
+      entry before), so the caller can unstage them again on rollback;
+    - ``worktree`` keeps the working-copy permission bits this call changed.
+
+    Returns empty maps when nothing changed, or when `root` is not a Git work
+    tree.
+    """
+    wanted = {row['path']: source_mode(row.get('mode', '100644')) for row in rows}
+    require(wanted, 'Empty resource inventory')
+    # An unresolved merge leaves up to three records per path (base, ours,
+    # theirs). Rewriting such a path collapses it to one stage-0 entry and the
+    # conflict cannot be restored, not even by the rollback below. Refuse
+    # before touching the index: syncing on top of a half-merged checkout is
+    # not something this command can undo.
+    require_conflict_free(root, wanted)
+    present = index_entries(root)
+    if present is None:
+        # Not a Git work tree (offline fixtures, exported tarball): the lock
+        # still records the modes, but there is no index to set them in.
+        return {'previous': {}, 'added': [], 'worktree': {}}
+    added = sorted(wanted.keys() - present.keys())
+    obsolete = overlapping_paths(present.keys() - wanted.keys(), added)
+    if added:
+        # Git cannot hold an old file and a new child at the same time. Keep
+        # clean old entries for rollback without discarding edits or deletions.
+        require_no_staged_changes(root, obsolete | set(added))
+    changed = {path for path in wanted.keys() & present.keys() if present[path]['mode'] != wanted[path]}
+    previous = {path: present[path] for path in obsolete | changed}
+    updates = {path: {'mode': wanted[path], 'sha': present[path]['sha']} for path in changed}
+    if added:
+        updates.update({path: {'mode': wanted[path], 'sha': sha}
+                        for path, sha in hash_new_resources(root, added).items()})
+    worktree = {}
+    try:
+        if updates:
+            set_index_entries(root, updates, remove=obsolete)
+            current = index_entries(root, wanted.keys() | obsolete)
+            expected = {path: updates[path] if path in updates else present[path] for path in wanted}
+            require(current == expected, 'Git index entries still differ from the reviewed lock')
+        # Also set the working-copy bit: on Linux/macOS Git derives the mode from
+        # the file system, so a later plain `git add` would silently drop an
+        # executable bit that only ever existed in the index. Windows has no
+        # such bit (core.fileMode=false), so it is left alone there.
+        if os.name != 'nt':
+            for path in sorted(wanted):
+                target = Path(root) / path
+                if not target.exists() or target.is_symlink():
+                    continue
+                current_mode = target.stat().st_mode
+                desired = (current_mode | 0o111) if wanted[path] == '100755' else (current_mode & ~0o111)
+                if desired != current_mode:
+                    worktree[path] = current_mode
+                    os.chmod(target, desired)
+    except Exception:
+        # A partially applied batch must not be left behind.
+        restore_index_modes(root, {'previous': previous, 'added': added, 'worktree': worktree})
+        raise
+    return {'previous': previous, 'added': added, 'worktree': worktree}
+
+
+def restore_index_modes(root, restore):
+    """Undo an :func:`apply_index_modes` call.
+
+    Every half matters:
+
+    - modes are put back to their previous values, so a half-updated index does
+      not keep claiming executable bits for files that were rolled back;
+    - the previous blobs go back with them, because the entry is rewritten as a
+      whole and a half-restored index would otherwise keep the rolled-back
+      content staged;
+    - working-copy permission bits return to what they were;
+    - paths this call newly staged are unstaged again, so a failed sync does not
+      leave a phantom entry for a file that no longer exists.
+
+    Errors are raised rather than swallowed: a half-restored index must be
+    visible, not silent.
+    """
+    previous = dict(restore.get('previous') or {})
+    added = list(restore.get('added') or [])
+    worktree = dict(restore.get('worktree') or {})
+    if not previous and not added and not worktree:
+        return []
+    require(is_git_root(root),
+            'Cannot restore Git index modes outside a Git work tree')
+    if previous or added:
+        # New paths must be removed before a former parent or child can be added back.
+        set_index_entries(root, previous, remove=added)
+        current = index_entries(root, previous.keys() | set(added))
+        require(current == previous, 'Git index entries were not fully restored')
+    for path, mode in sorted(worktree.items()):
+        target = Path(root) / path
+        if target.exists():
+            os.chmod(target, mode)
+    return sorted(previous) + sorted(added) + sorted(worktree)
 
 
 def inventory(directory):
@@ -208,7 +469,8 @@ def inventory(directory):
 def verify_locked(files, rows):
     require(set(files) == {r['path'] for r in rows}, 'Resource inventory differs from the reviewed lock')
     for row in rows:
-        require(record(row['path'], files[row['path']]) == row, 'Resource hash mismatch: ' + row['path'])
+        require(record(row['path'], files[row['path']], row.get('mode', '100644')) == row,
+                'Resource hash mismatch: ' + row['path'])
 
 
 def plugin_classification(files):
@@ -369,6 +631,7 @@ def validate(root):
     directory = plain(root, 'plugins')
     present = {p.name for p in directory.iterdir()} if directory.is_dir() else set()
     require(present == set(declarations), 'Vendored plugin inventory differs from the registry')
+    wanted_modes = {}
     for ident, item in declarations.items():
         locked_item = locks[ident]
         require(locked_item['source'] == item['source'], 'Locked source differs: ' + ident)
@@ -379,8 +642,18 @@ def validate(root):
         require(set(files) == expected, 'Unexpected or missing vendored resource: ' + ident)
         for row in locked_item['files']:
             if row['path'] != 'README.md':
-                require(record(row['path'], files[row['path']]) == row, 'Vendored resource drift: ' + row['path'])
+                require(record(row['path'], files[row['path']], row.get('mode', '100644')) == row,
+                        'Vendored resource drift: ' + row['path'])
+                wanted_modes['plugins/' + ident + '/' + row['path']] = row.get('mode', '100644')
+        wanted_modes['plugins/' + ident + '/README.md'] = '100644'
         plugin_manifest(files, ident)
+    # The executable bit is part of the reviewed package: a vendored plugin must
+    # carry exactly the modes its lock records, not whatever the copy defaulted to.
+    modes = index_modes(root, wanted_modes)
+    if modes is not None:
+        for path, mode in sorted(wanted_modes.items()):
+            require(modes.get(path) == mode,
+                    'Vendored executable bit differs from the reviewed lock: ' + path)
     require(read_json(root, '.step-plugin/marketplace.json') == native_manifest(config), 'Native marketplace manifest is out of date')
     return {'valid': True, 'marketplace': config['marketplaceName'], 'plugins': sorted(declarations)}
 
@@ -430,6 +703,7 @@ def fetch_source(item, fetch=github_json):
     require(isinstance(tree, dict) and tree.get('sha') == tree_sha and tree.get('truncated') is False
             and isinstance(tree.get('tree'), list), 'Incomplete GitHub source tree')
     files = {}
+    modes = {}
     base = src['path'] + '/'
     for entry in tree['tree']:
         require(isinstance(entry, dict), 'Invalid GitHub tree entry')
@@ -441,7 +715,8 @@ def fetch_source(item, fetch=github_json):
             relative(path[len(base):])
             continue
         name = relative(path[len(base):])
-        require(entry.get('type') == 'blob' and entry.get('mode') in ('100644', '100755'), 'Source contains a link or unsupported Git object')
+        mode = source_mode(entry.get('mode'))
+        require(entry.get('type') == 'blob', 'Source contains a link or unsupported Git object')
         require(name.casefold() not in {p.casefold() for p in files}, 'Duplicate or case-colliding source file')
         sha = entry.get('sha')
         require(isinstance(sha, str) and HEX40.fullmatch(sha), 'Invalid source blob SHA')
@@ -456,10 +731,11 @@ def fetch_source(item, fetch=github_json):
             raise MarketError('Invalid base64 source blob') from None
         require(len(data) == entry['size'] and git_blob(data) == sha, 'Source Git blob hash mismatch')
         files[name] = data
+        modes[name] = mode
         require(len(files) <= MAX_FILES and sum(map(len, files.values())) <= MAX_TOTAL, 'Source exceeds the plugin size limit')
     portable_paths(files)
     plugin_manifest(files, item['id'])
-    return files
+    return files, modes
 
 
 def sync(root, ident=None, source_dir=None, fetch=github_json, retire=None):
@@ -471,8 +747,6 @@ def sync(root, ident=None, source_dir=None, fetch=github_json, retire=None):
         safe_name(retire)
         require(ident is None and source_dir is None, '--retire cannot be combined with synchronization options')
         require(any(p['id'] == retire for p in config['plugins']), 'Unknown plugin identifier')
-        # Refuse to remove drifted or unreviewed resources before staging retirement.
-        validate(root)
         config['plugins'] = [p for p in config['plugins'] if p['id'] != retire]
         del locks[retire]
         selected = []
@@ -489,15 +763,24 @@ def sync(root, ident=None, source_dir=None, fetch=github_json, retire=None):
             require(locked and locked['source'] == item['source'], 'Offline sync requires a matching reviewed source lock')
             files = inventory(Path(source_dir))
             verify_locked(files, locked['files'])
+            modes = {row['path']: row.get('mode', '100644') for row in locked['files']}
         else:
-            files = fetch_source(item, fetch)
+            files, modes = fetch_source(item, fetch)
         locks[name] = {'id': name, 'source': copy.deepcopy(item['source']),
-                       'files': [record(path, data) for path, data in sorted(files.items())]}
+                       'files': [record(path, data, modes.get(path, '100644'))
+                                 for path, data in sorted(files.items())]}
         files['README.md'] = plain(root, item['readme']).read_bytes()
+        modes['README.md'] = '100644'
         plugin_manifest(files, name)
-        prepared[name] = files
+        prepared[name] = (files, modes)
     require(set(locks) == {p['id'] for p in config['plugins']}, 'Sync every newly added plugin together before publishing')
     result_lock = {'schemaVersion': 1, 'plugins': [locks[key] for key in sorted(locks)]}
+    metadata = [('registry.lock.json', encoded(result_lock)),
+                ('.step-plugin/marketplace.json', encoded(native_manifest(config)))]
+    targets = ['plugins/' + name for name in prepared]
+    if retire is not None:
+        targets.append('plugins/' + retire)
+        metadata.append(('registry.json', encoded(config)))
     guard = root / '.community-sync.lock'
     try:
         descriptor = os.open(guard, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -505,10 +788,15 @@ def sync(root, ident=None, source_dir=None, fetch=github_json, retire=None):
         raise MarketError('Another synchronization is in progress; inspect .community-sync.lock') from None
     os.close(descriptor)
     try:
+        # Check entire replaced directories, including files omitted by the new version.
+        require_conflict_free(root, targets + [name for name, _ in metadata])
+        if retire is not None:
+            # Refuse to remove drifted or unreviewed resources before staging retirement.
+            validate(root)
         with tempfile.TemporaryDirectory(prefix='.community-stage-', dir=root) as temporary:
             stage = Path(temporary)
             updates = []
-            for name, files in prepared.items():
+            for name, (files, _) in prepared.items():
                 candidate = stage / 'new' / name
                 candidate.mkdir(parents=True)
                 for path, data in files.items():
@@ -516,16 +804,14 @@ def sync(root, ident=None, source_dir=None, fetch=github_json, retire=None):
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_bytes(data)
                 updates.append((plain(root, 'plugins/' + name), candidate))
-            metadata = [('registry.lock.json', encoded(result_lock)),
-                        ('.step-plugin/marketplace.json', encoded(native_manifest(config)))]
             if retire is not None:
                 updates.append((plain(root, 'plugins/' + retire), None))
-                metadata.append(('registry.json', encoded(config)))
             for name, data in metadata:
                 pending = stage / ('metadata-' + str(len(updates)))
                 pending.write_bytes(data)
                 updates.append((plain(root, name), pending))
             changed = []
+            index_before = {'previous': {}, 'added': []}
             try:
                 for index, (active, pending) in enumerate(updates):
                     active.parent.mkdir(parents=True, exist_ok=True)
@@ -536,15 +822,41 @@ def sync(root, ident=None, source_dir=None, fetch=github_json, retire=None):
                     changed.append((active, backup, had_previous))
                     if pending is not None:
                         pending.replace(active)
+                # Files are in place: record the reviewed executable bits in the
+                # index before validating, so a Windows checkout (where chmod
+                # cannot express the bit) still publishes the same package.
+                rows = [{'path': 'plugins/' + name + '/' + path, 'mode': mode}
+                        for name, (_, file_modes) in prepared.items()
+                        for path, mode in file_modes.items()]
+                if rows:
+                    index_before = apply_index_modes(root, rows)
                 outcome = validate(root)
             except Exception:
-                for active, backup, had_previous in reversed(changed):
-                    if active.is_dir():
-                        shutil.rmtree(active)
-                    elif active.exists():
-                        active.unlink()
-                    if had_previous:
-                        backup.replace(active)
+                # Roll the index back first: the files below are about to be
+                # restored from their backups, so the index must not keep
+                # claiming modes for a package that no longer exists.
+                #
+                # A failing index restore must not skip the file restore: that
+                # would leave half-swapped packages behind while reporting only
+                # the index error. Both failures are surfaced, index first.
+                index_error = None
+                try:
+                    restore_index_modes(root, index_before)
+                except Exception as error:  # noqa: BLE001 - surfaced below
+                    index_error = error
+                finally:
+                    for active, backup, had_previous in reversed(changed):
+                        if active.is_dir():
+                            shutil.rmtree(active)
+                        elif active.exists():
+                            active.unlink()
+                        if had_previous:
+                            backup.replace(active)
+                if index_error is not None:
+                    raise MarketError(
+                        'Synchronization failed and the Git index could not be restored '
+                        f'({index_error}); the files themselves were restored from backup.'
+                    ) from index_error
                 raise
     finally:
         guard.unlink()
