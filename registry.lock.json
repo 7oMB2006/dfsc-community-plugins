@@ -159,15 +159,15 @@
       "id": "catalyst",
       "source": {
         "repository": "7oMB2006/Catalyst",
-        "commit": "613ac8aef9754b5cceaa566b8368ddc8058da8d2",
+        "commit": "19bedc76883b1abd8b65126494603aca1a0cf93d",
         "path": "plugins/catalyst"
       },
       "files": [
         {
           "path": "CHANGELOG.md",
-          "gitBlobSha": "dc0639063bb646721a72e60d9794a06977dcb3bc",
-          "sha256": "d7ec72a9c31b09d344547066b1a1504c936fa34a43fd9bd3c72303df4fecd26b",
-          "size": 467
+          "gitBlobSha": "028998d23f8b7006f9bbf718220e16564904b04e",
+          "sha256": "08b718d7d5a042b35365c152d57f376392f04f273e5693c24fc788ab5f6e24ba",
+          "size": 1148
         },
         {
           "path": "LICENSE",
@@ -177,9 +177,9 @@
         },
         {
           "path": "README.md",
-          "gitBlobSha": "8c50a3a39ef9e7d3f9cc98a8195c17035504a999",
-          "sha256": "0cf4ac5c7653f288da56c2266b915c1f9259ce7c6a1bd08c3d1e7f0edeac6883",
-          "size": 3893
+          "gitBlobSha": "a0d54f6ff898f0f08ba56474f20e8a18e1dab6ee",
+          "sha256": "2dfab410bd19dcb00ef552ec5aab201defcce4d7b2b77eb08224928a0fc01f88",
+          "size": 3861
         },
         {
           "path": "commands/catalyst.md",
@@ -188,34 +188,916 @@
           "size": 769
         },
         {
+          "path": "dfsc.host.json",
+          "gitBlobSha": "822e44af26de94c7eae44b860e3dcb50af1ec2a3",
+          "sha256": "626972f6d5d3d091bfa8b825ebf3b33182e87108bb0e67263526eabc8334a902",
+          "size": 302
+        },
+        {
           "path": "dfsc.plugin.json",
-          "gitBlobSha": "b34d0ef74eedad0fd5c12c5491fb8187284c156c",
-          "sha256": "8a576851d9519ef2a14ab2c083dfa5c59f3b74f5ff91511ca859da1e168a53ac",
-          "size": 2840
+          "gitBlobSha": "49a675694e4cd0969d270ea89cf5bf05ad7ed75b",
+          "sha256": "8c56fd0021bc31c93f582d1816513c812761d73b6d0b87cc73deea9a997943f5",
+          "size": 2858
+        },
+        {
+          "path": "dfsc.release.json",
+          "gitBlobSha": "46a0eeaf90afd23b799bdd01b7b702eb00e816af",
+          "sha256": "d380b8d90cc543ddd7f8b5d5958a13692af9556d6c14cdab0b6fe172b29a92e7",
+          "size": 275
         },
         {
           "path": "dfsc.settings.json",
-          "gitBlobSha": "c401849b15b4b6dc326d992c0284fd522f28697b",
-          "sha256": "a547c16dbf8c3db2abdc0dfcc075c7fe79002ad5685c66851c739f5876d142e1",
-          "size": 3917
+          "gitBlobSha": "1da728636c532e57a4a82fce5b1c4ad1a1da8ff6",
+          "sha256": "fb5cd1dea5103d577e7219a36fa3e56ca6f64438c3eb0dab5912c926b805da43",
+          "size": 3883
+        },
+        {
+          "path": "dist/catalyst-webui.mjs",
+          "gitBlobSha": "e99ff5ae593c5391f54eaa8d79cfaffca1910b2a",
+          "sha256": "458984681d214ad5d28d2b2ae0bfd95ee761c026777ca67fe76d1b526df19e1d",
+          "size": 2630
         },
         {
           "path": "docs/DFSC.en.md",
-          "gitBlobSha": "7897660bbe2bde731cafd14735062c8605af8ee9",
-          "sha256": "724da28b73961ac64cc6a078990b5d6a6a899e9ac43c3f5f81d92a126c326d84",
-          "size": 3249
+          "gitBlobSha": "0ac842ae88374eaeb54c3954f2ce98157b0687a7",
+          "sha256": "ec15c6d7581104cd7c9bbaf77e31861c6200738296fcd73fe6a308c67312a93a",
+          "size": 3261
         },
         {
           "path": "docs/DFSC.md",
-          "gitBlobSha": "60a0171771c59fe9345d70c80009b91455ce8c58",
-          "sha256": "4f06d32c6294e59916d2193d9d73c726340f3b138c86cf75dae913f5a3809d51",
-          "size": 3173
+          "gitBlobSha": "f158b9f62865b1b7fdbcbd3b6e421ab80a8dbac5",
+          "sha256": "063090e8a9f11eb1e86e3c8621f45ee694e51f1d8e54bbe8b838511751968ea0",
+          "size": 3187
+        },
+        {
+          "path": "docs/WEBUI.md",
+          "gitBlobSha": "9f78161883fd4d0534b237a34de6b0410183eed4",
+          "sha256": "60eb11e1b8aa5d6fa2cf183803e7e2ce38fc6d7e12e41498aa7493c2095a9f9c",
+          "size": 2407
         },
         {
           "path": "icon.png",
           "gitBlobSha": "befd50ff7f0e69c6f9301b37041e2461ada780ec",
           "sha256": "edcdb823c8d0b43396f345c753113445af6c7362cf68384f72a5637079caa921",
           "size": 5350
+        },
+        {
+          "path": "runtime/LICENSE",
+          "gitBlobSha": "ab870b6c28b5342c1cd4ebfdfe8c773f3110b990",
+          "sha256": "12f9d6feebe5f7751401903424874f16f9fa2f33c63f46a898e0e93f09bb7c20",
+          "size": 1065
+        },
+        {
+          "path": "runtime/THIRD_PARTY_NOTICES.txt",
+          "gitBlobSha": "5958467621861f299a25c4b514f61b3c47f8d2d0",
+          "sha256": "446c0180063c6819a6b8480d57ad297850ca9c7f1f32256d1314baf8d22b38ef",
+          "size": 101935
+        },
+        {
+          "path": "runtime/dist/chunk-2OCJT5IM.js",
+          "gitBlobSha": "5e1c45b897d30b1225d345d0becef40af3a7161b",
+          "sha256": "8ef482df188fd7ed7e91997ae7560c42f3b87939c135d66dbe5599efe60604a4",
+          "size": 205087
+        },
+        {
+          "path": "runtime/dist/chunk-2OCJT5IM.js.LEGAL.txt",
+          "gitBlobSha": "54eb078548cc12825cc2197e8f7744a15999a9ad",
+          "sha256": "497aa7c7040d7dcd47cda03bc9480e9a7384a1bc2a3156c9b1f3b8ec5ad36715",
+          "size": 656
+        },
+        {
+          "path": "runtime/dist/chunk-7OMEJN5D.js",
+          "gitBlobSha": "914e64ec44612f6e0f8f1c6b0d000dcd44e04855",
+          "sha256": "329c34295ce67d2989d4029826366f886d4c89de5e6da11725818dc6ab76ce61",
+          "size": 1918
+        },
+        {
+          "path": "runtime/dist/chunk-HBPME6QH.js",
+          "gitBlobSha": "3814011aa29d486a1c4a8a0d5ef54d61fe20c317",
+          "sha256": "179203c203cb6beeb74a758168f76b05aa154ea48cc841ce55984a4e32817121",
+          "size": 3403
+        },
+        {
+          "path": "runtime/dist/chunk-IIMKEEBR.js",
+          "gitBlobSha": "76d1ed89c16e5c3c8d550fafa8636742414da487",
+          "sha256": "c9b2b18b9c3830380dac263928fc4e1c6636277aa87e4821f0bc067cc2a286d3",
+          "size": 1474270
+        },
+        {
+          "path": "runtime/dist/chunk-IIMKEEBR.js.LEGAL.txt",
+          "gitBlobSha": "ec8ce3461a68288673746ab7d92498e47c78ebcb",
+          "sha256": "9575d55b516ec864b655073090a4c8076d02ca3218dc35e052dceb607ea22939",
+          "size": 644
+        },
+        {
+          "path": "runtime/dist/chunk-LF7BDYGK.js",
+          "gitBlobSha": "f42aab1210267e5eba4a6ae5573f45c47e89399a",
+          "sha256": "c17ba0492a6784ea14d52113d9bef579ed2016c136b6188c9848f095194e618b",
+          "size": 11898
+        },
+        {
+          "path": "runtime/dist/chunk-MM6YNFLU.js",
+          "gitBlobSha": "63af98ef5987682457720214f491fc32def99a90",
+          "sha256": "ff06c20af3b7df1c736bb471041bb10a260e233bea61f2132fb1bd28ccfeb065",
+          "size": 2262
+        },
+        {
+          "path": "runtime/dist/config-AAL35EPD.js",
+          "gitBlobSha": "b86f8b180fcd99aa344deb1309da17f3dcc61acd",
+          "sha256": "bbfa0b6488060921a59edfd124556f13b1dd4f8a09f226f50081b50c50b2cac7",
+          "size": 212
+        },
+        {
+          "path": "runtime/dist/dfsc-model-routing.js",
+          "gitBlobSha": "641eea4d45757114c03330aea81a721256266bf7",
+          "sha256": "cab4581bd12e0ff7582ef984738d70f7ee3a3cda39309e101fd5c9a93149d435",
+          "size": 483
+        },
+        {
+          "path": "runtime/dist/dist-SZDKLOM6.js",
+          "gitBlobSha": "71edef04e031b58372c3f8526a9d997b3a16340a",
+          "sha256": "5f91a30263e8314726796f301a597c39f4b82dae8dc86039aa4553752dbf6406",
+          "size": 36327
+        },
+        {
+          "path": "runtime/dist/index.js",
+          "gitBlobSha": "03c0734716e3f81bffbd2b3654c68cdf6da96ed8",
+          "sha256": "0ad60707bb1aa879259aabcbe5e4ddc8b12dee9650fd35dc35743afa29e78724",
+          "size": 1633671
+        },
+        {
+          "path": "runtime/dist/multipart-parser-DD76S3HR.js",
+          "gitBlobSha": "7073ca72d7608a24d5e9fbb81a42c9c8e1035203",
+          "sha256": "1a6aa423e6b12b5ffedad86a85fc44f081698240930e5d8ab685497c715a1e1d",
+          "size": 11516
+        },
+        {
+          "path": "runtime/dist/setup/dfsc.js",
+          "gitBlobSha": "c0749b59084782694092859292efaf6e8a400d49",
+          "sha256": "9b32adec15c728aa55064d67c8f5869aa8dc0b281de076c840b78e1f8545b983",
+          "size": 47498
+        },
+        {
+          "path": "runtime/dist/src-6JQEMCY6.js",
+          "gitBlobSha": "d9027e65fb3903b72aa787b65563e8cb19c31dfc",
+          "sha256": "0542db6612cfc00c2816cb518ebec4f74a2f07841ce9aa58ea661b2be7bcf177",
+          "size": 46307
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/LICENSE",
+          "gitBlobSha": "4ace03ddb607e2b81b92c584c8d3630e8a333b1e",
+          "sha256": "7fab1461b41970ff376f1c9303a637076bfaaeb71cd12dd3a1c44aaf59a1a2b9",
+          "size": 11399
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/NOTICE",
+          "gitBlobSha": "814ec1696f7ad36c1b524fb6adeef14b4b367fec",
+          "sha256": "6d602191187b35b9b01d2cffa01c8469c2c8d9de8a96f1bf868e0f264f51c81d",
+          "size": 254
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/README.md",
+          "gitBlobSha": "422b3739f5bc7cbd70583365bbe277be845727ce",
+          "sha256": "d16ff7f8e38fa1fc954f695ad551cdc118d9c9bdd5f3d83203901f4c317d7d7e",
+          "size": 120
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/ThirdPartyNotices.txt",
+          "gitBlobSha": "369e2025a75bcae36383b4705efe0c70d35b5e74",
+          "sha256": "a549d329bad8806fe279f0ecae0fc0270dec7e7c2dc8ec10f90e394f7c32b144",
+          "size": 676
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/install_media_pack.ps1",
+          "gitBlobSha": "617075429164fa5bc27999bfe6c787d65cb35d18",
+          "sha256": "bc20f049badf021e3a53bdb4156603caa5ef482c9a9a251f927605e676a44171",
+          "size": 174
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/install_webkit_wsl.ps1",
+          "gitBlobSha": "ccaaf1564d6b6f53e230d28cd40d8a92525a997c",
+          "sha256": "bc61beda37a808eef27d39ce684baa792f6d17737a25a432b1a84d3b591ab815",
+          "size": 1464
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/reinstall_chrome_beta_linux.sh",
+          "gitBlobSha": "13d55dfaacaae405bff7a9824cf75d6b99a10eb7",
+          "sha256": "dc8c22b9dde76583cece2857575b88094299615f3136a3c598149710c45dee3a",
+          "size": 1217
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/reinstall_chrome_beta_mac.sh",
+          "gitBlobSha": "60b4b7fcac7929ae124d3823a7364f470844c68f",
+          "sha256": "a92eaeb4ebcf5633a4e9c981481e14c80764fc81b6fcbc0565398e50ff319433",
+          "size": 563
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/reinstall_chrome_beta_win.ps1",
+          "gitBlobSha": "3fbe5515ad0460871832483af8da5aaad3643a26",
+          "sha256": "b6d9e44742feafb98d5edc56fa20042949973cf30d141a1c5b4fb384096967c5",
+          "size": 957
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/reinstall_chrome_stable_linux.sh",
+          "gitBlobSha": "64bc1393556c3a5f18662665e32f1b6d09b00c95",
+          "sha256": "dc72ab3567a4ce43bd8353d4ecf41f1d9c03e870169367cd3ed9043aabf67dd1",
+          "size": 1212
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/reinstall_chrome_stable_mac.sh",
+          "gitBlobSha": "7db7a0f106000bf255ab0224c240485c16fa265c",
+          "sha256": "bb43a96c192a6cc81524ade0264686fff7809c019a89f7db0a9849635879c3be",
+          "size": 519
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/reinstall_chrome_stable_win.ps1",
+          "gitBlobSha": "7ca2dbaf5a88960c5df51535fc4a64a9ad55234a",
+          "sha256": "3d96c4e2f4ebbb3fad44cf3ba58d9cf90af1c9fb3073e3b27d45a74cf005515b",
+          "size": 923
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/reinstall_msedge_beta_linux.sh",
+          "gitBlobSha": "e1f156a08f74ed793b4a1ba086500a93eda44263",
+          "sha256": "10b26f35dbc2000b94edf1172d803a29c5873a4eb8d523afbc687997b642767e",
+          "size": 1494
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/reinstall_msedge_beta_mac.sh",
+          "gitBlobSha": "528a0e71e192b5e617795125af5b7f8002fa6d99",
+          "sha256": "0036d738bc90d686100d81f328ba0003bf07863f5500b792c8da391d149750fa",
+          "size": 377
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/reinstall_msedge_beta_win.ps1",
+          "gitBlobSha": "cce0d0bf70b15601f6878d3b37f08eb8d30ec844",
+          "sha256": "b173c378a59f0cc38033cee702de1f44f09276c9b2270d1a650ebe66ee312433",
+          "size": 874
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/reinstall_msedge_dev_linux.sh",
+          "gitBlobSha": "6c1a151cc404aa729a7c952188fb2da43ac313d2",
+          "sha256": "00e4947e7a4f8339c6db09c87976d808583c07f9179e4aa7694d88614b82fe95",
+          "size": 1489
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/reinstall_msedge_dev_mac.sh",
+          "gitBlobSha": "e35ea4e66fd99ee39d88ee438cc1d20780d5dee1",
+          "sha256": "6f899e3b311f742c24ca37ff9e32298e8290514ffc14bf588cc51556a29da4c0",
+          "size": 372
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/reinstall_msedge_dev_win.ps1",
+          "gitBlobSha": "22e6db84b8b183f843d550cfe700f8377c52cb86",
+          "sha256": "46f7f98c81cb0abe687d7f4a5afea9b897a38d2a6dd6f6662fbd847f7a22bd51",
+          "size": 869
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/reinstall_msedge_stable_linux.sh",
+          "gitBlobSha": "93bd766bc3e8d7f241764ac8a7abeff48d5774e6",
+          "sha256": "ec0a31a5f09c565e108473a1850895a4458ab00c713ac1de3aa2001912e4668f",
+          "size": 1507
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/reinstall_msedge_stable_mac.sh",
+          "gitBlobSha": "44e5a56f946d588d303e5ebe802dd9baa03843e3",
+          "sha256": "3af1e893527ff2257aa2dbc3b259a053b92f45c3eadb13e38eba46e87902655d",
+          "size": 371
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/bin/reinstall_msedge_stable_win.ps1",
+          "gitBlobSha": "31fdf51386cccbad739c7ada79146c2693907366",
+          "sha256": "40bb5fcbfcebbbe2ce43c6e736e7c5deefc5be03b6e9c6914423c06ec1f591be",
+          "size": 856
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/browsers.json",
+          "gitBlobSha": "e5d6c38dd60ece377e57518c8b20795a24a91e37",
+          "sha256": "38368519e09a8a988fdfdcc5b352d269bee040d4536c1cbd0ede48ffa8dde4a4",
+          "size": 1135
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/cli.js",
+          "gitBlobSha": "7dbfc530629d95699fb0361bc8b2fd5d3d430289",
+          "sha256": "7c46f799363eee3e0bb7a7d7c870a92316a1601bf6fda780b656df4209542aa9",
+          "size": 867
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/index.d.ts",
+          "gitBlobSha": "97c1493608de875b482561606d7d10bd691da26e",
+          "sha256": "7a8ec10b0834eb7183e4bfcd929838ac77583828e343211bb73676d1e47f6f01",
+          "size": 634
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/index.js",
+          "gitBlobSha": "9fc51a4d89475964e8346014f954fa395fd84525",
+          "sha256": "a58fb2cec4293e7dcf73c58a179898a4f3986666451a19da4e731fa3af63265b",
+          "size": 697
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/index.mjs",
+          "gitBlobSha": "3b3c75b0f7fa795fda632358486484b73d2af55f",
+          "sha256": "3d36e2132d3c8b62397d23f0bb4177336aaee503203ae2a2c90fbeb5bf3317dd",
+          "size": 1063
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/bootstrap.js",
+          "gitBlobSha": "40918846c1ce70400ec47d3c2c53544efb284946",
+          "sha256": "39dd64cc9472275d1b25c170fefa2a98353bcca598b741788faac2e6e15fc737",
+          "size": 5739
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/coreBundle.js",
+          "gitBlobSha": "c09d4f45f03b4cb41bbec4c42c30ed092272b6a9",
+          "sha256": "874451b4e7acf90cda4330be42db2259c9e5036c22150f18016f04768434234c",
+          "size": 3626940
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/entry/cliDaemon.js",
+          "gitBlobSha": "480f3b99788264ba4f8047ef38cf0933c7ef7b4c",
+          "sha256": "062f256fb29a7bf91793a014b9c3f1f9cf2dc6b12e40a8a2ebba88a630ae16a0",
+          "size": 197
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/entry/dashboardApp.js",
+          "gitBlobSha": "5b7e30aa65bf430251f55fb155f6263c97b2688c",
+          "sha256": "209962c6eaeef11629f226d6a2ab33ec7a2480754242b6e19590a9e6eb71d126",
+          "size": 108
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/entry/mcp.js",
+          "gitBlobSha": "2b57633401f5ea8a94f822c97ae3fdbedca47085",
+          "sha256": "cc87dc0020cb41caebbf04f50e42bc7835b033a6d80e9c3f0a3d0b3dbdf341c7",
+          "size": 442
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/entry/oopBrowserDownload.js",
+          "gitBlobSha": "62dab85ac577c64c672f6f13418f41c1924985bc",
+          "sha256": "87567cdbd67dd2f50bb232d47d3784701ece7c81e39c0287bb7d1b466b68cf06",
+          "size": 120
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/package.js",
+          "gitBlobSha": "607f39ea91d75d70824ff14ac84f4d8ccfc92ea0",
+          "sha256": "9f938e1d44a0dd231b1660ca62f7dae964859b79cbdc370b8542c5d375ca3c05",
+          "size": 2112
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/server/chromium/appIcon.png",
+          "gitBlobSha": "1c898466493ebb26f97a58ea33348cf34a5df648",
+          "sha256": "6ba994f05c5cf18e22d9b6bef9898fbdec6ad4d4d77f5187d0609cb42d72d01e",
+          "size": 16565
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/server/electron/loader.js",
+          "gitBlobSha": "d02381ad94220876999fe7c360eea0beb3553ad9",
+          "sha256": "552f6096d53d0c29c815c1cd342ea898f250199ec3eab83fac3b826d4df1f3ca",
+          "size": 5962
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/serverRegistry.js",
+          "gitBlobSha": "0e8831d396370b9f1588e68535cca0fb119c461e",
+          "sha256": "38025f08f335705b099b9f188bf45b5908a56a722825fe895b1e90f56d5595b6",
+          "size": 57039
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/serverRegistry.js.LICENSE",
+          "gitBlobSha": "cefa46fa29735e3e81a524a97e75849dc09f338a",
+          "sha256": "3098a6efcbc11752cbdf6075fa65480f5470f78c8d981fab9c0796dc9a41cefe",
+          "size": 2982
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/cli-client/channelSessions.js",
+          "gitBlobSha": "7fe4fb0ff47805ba16b09c60ec64196d9fc05fe0",
+          "sha256": "c1c54c5ad64d0107b21312a91ce165489651646ac9dd88a2d9f47b12265b4f88",
+          "size": 6984
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/cli-client/cli.js",
+          "gitBlobSha": "d6e2c2dc649be82e167ba51a13eb86c571460406",
+          "sha256": "3f9694e461ef0d6ebab068fdf3da98e1f3bce7cd4d2c32e667f2d0fb218c6472",
+          "size": 225
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/cli-client/help.json",
+          "gitBlobSha": "38a1e64cc5f8d92fc57eb2dee7c7a908db8de6bf",
+          "sha256": "fb7a0d46c08d5a2856a5ceb1d33f39425c9094f2769465ddfa0094747fadfaff",
+          "size": 44809
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/cli-client/minimist.js",
+          "gitBlobSha": "faff3dfb9ae37af56de13ec310902bac091b22ee",
+          "sha256": "9430489ebc06fd02231dccfe844516f743e812a9ac4fe8e6748a67718738851c",
+          "size": 4109
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/cli-client/output.js",
+          "gitBlobSha": "a793d7b59df2563bae0602d24ccc4bd4c4109fdd",
+          "sha256": "de5701d6dba77b3c77471c3e81ad901dfd1a9122d38f25f5c06fa1356dc002b6",
+          "size": 12359
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/cli-client/program.js",
+          "gitBlobSha": "0c8e7bc650506f7a275dad03c39dd04ff01e0664",
+          "sha256": "c22d2d11c862df198228d9612e6bf6d42d86079d0445f151f0efa9a26d034189",
+          "size": 16554
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/cli-client/registry.js",
+          "gitBlobSha": "005b89d3f0c170cd9a3e35a591d8c8d7ba1668d5",
+          "sha256": "4976cd5b2b3a25572cc1a4b5f055a756dacd4cc1b19d48987ee3253428e759b8",
+          "size": 6768
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/cli-client/session.js",
+          "gitBlobSha": "e27b4af3eb1ff518e81ff10a46a6915b1f686640",
+          "sha256": "8c3f9aff3fab537771cb560e1bad3e417e16b3315b7a3dc10a305faeca3f6024",
+          "size": 9650
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/dashboard/appIcon.png",
+          "gitBlobSha": "75d66c784f553c7e283707d9a65588bf0e784903",
+          "sha256": "38037bcf18c7f9b950da2e1a2d8800d38fb27637ccda293d38368a3704b67f18",
+          "size": 18945
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md",
+          "gitBlobSha": "aa8dea4bba35a00b362fa925b25b8058b9a28fa6",
+          "sha256": "b07a6cbe4e5b638046fe0b9df0e84783cb9899f0aed3db1eef915601c3260a64",
+          "size": 15702
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/element-attributes.md",
+          "gitBlobSha": "4e9fa6b99103bbe4e1262c37a9c4a664dfe1dbd5",
+          "sha256": "bf19aa4671e0a50a0fefa9c790f39124e803060eefe395042b723c29fcb7faa2",
+          "size": 665
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/playwright-tests.md",
+          "gitBlobSha": "bec2ec90e4adbc6ed56f06ab19c34916ce7f736b",
+          "sha256": "c5b0719fef2cfdff50bd744051b2f9afc119775db4b48e9b2882c1cf3886797c",
+          "size": 1690
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/pr-attachments.md",
+          "gitBlobSha": "91663b58bccf34b1cd2790ef8ae335d45b3d99df",
+          "sha256": "24b118e74598be72e73e24fe223d295b9099c85b1860a7c8f6e5690c9038fa2a",
+          "size": 2830
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/request-mocking.md",
+          "gitBlobSha": "9005fda67dfc4af13848fd9ebedee08420aeec97",
+          "sha256": "54e801c9663fc2b6d68ceb058cb1c360724c2499f42acc7852a68e83e5b5f37c",
+          "size": 2182
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/running-code.md",
+          "gitBlobSha": "565eefdb584a6e904ceb86701fd789977840a6d4",
+          "sha256": "eac97e0b77e723f8b1d7b64f276f92efa72f74453f45a805352d27ea1853a495",
+          "size": 5968
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/session-management.md",
+          "gitBlobSha": "eb1bde35d9ce619d5cd939384d656e5c91310ebd",
+          "sha256": "a4f16271f95d3eec7bc56e659d8adbb8f6ad7d603a6fa15efdcdd071a50c6ce3",
+          "size": 5929
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/storage-state.md",
+          "gitBlobSha": "e2390da8da25ce03d559d2a199bc4bb69f880cce",
+          "sha256": "71e90f774b5a7d61367f2336940f30be7c5693d43197b63d1154634b99ae5045",
+          "size": 5318
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/test-generation.md",
+          "gitBlobSha": "49c76d2991f9165f77e9b9755dbdd4996ab8e586",
+          "sha256": "b9c5dda349a469b9abf9f10f3787135e6521f433f5743de399a164e14e76f7ce",
+          "size": 16072
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/tracing.md",
+          "gitBlobSha": "88d7eab6216c72645b198482813fe94cbb5b6ec1",
+          "sha256": "4e397e16e6bd92d8696cb815c4ee6dc4ce0be1da9e760e261a9c30b44c7857c7",
+          "size": 3608
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-cli/references/video-recording.md",
+          "gitBlobSha": "f0b528ab1a70f2e8d5a828862a3dd89b8644239b",
+          "sha256": "1c800b897824cb54394c34265d8ebffdbb530adfc8d612c5d798b667a1799f48",
+          "size": 9388
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/SKILL.md",
+          "gitBlobSha": "60b97bf8604e3484ccf3a56d4dfc73b4b4277b80",
+          "sha256": "60f57b31767d562c30cc5332081418c2945f4d9c998efa6e09191333654dd429",
+          "size": 10404
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/gallery-spec.md",
+          "gitBlobSha": "1aa7c996bfe2be081e49b3a2502047419ed3abe9",
+          "sha256": "0ca25dde6112eb379f56eb618585b64dc2dfd13c2f7f956ac7eabbd76a68912b",
+          "size": 6199
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/migration.md",
+          "gitBlobSha": "8e4c4fa8aae683fd07ddbd86b481ebd14b46586b",
+          "sha256": "bc3a336f7970bb7455fa5a38f937e45b35fb0c18d6c3b9f37916a4ff757b7acc",
+          "size": 5031
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/react.md",
+          "gitBlobSha": "d5351ab8dcd73c43495a9e32ef498cc237133876",
+          "sha256": "54af9cc1cdb6d4ccdb8e811c0abb29b960d5c9304f4df7d1dcf9b8df3f973102",
+          "size": 3115
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/typing.md",
+          "gitBlobSha": "e3119ee08e68768a35fb2acec14fb5700d6a1bc4",
+          "sha256": "c511025b5c9b02d7f49034a5613c8b478193bf60c90ea6dddb3faf9c6985c82b",
+          "size": 6883
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-component-testing/references/vue.md",
+          "gitBlobSha": "959b993e14e2b1b2686e0a23992487cce87523f9",
+          "sha256": "d1b129f126c700702a3c00ad8eb6c86898bc941c29a656c1191eb7230650bf8b",
+          "size": 3374
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/skills/playwright-trace/SKILL.md",
+          "gitBlobSha": "95d6d47d1efad81e5936b4e04bfb77131f3c1573",
+          "sha256": "c76d28244c05a6474f6030213127cd62253208b06430ea2378576f0669db2c9a",
+          "size": 4862
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/utils/extension.js",
+          "gitBlobSha": "aff085d3545f25b3480cb2e3984240d0bec4f48b",
+          "sha256": "404ae19e57a7c7c5ed3e6ecf9df26a3fcf95867250732f954823078ccb879e63",
+          "size": 4689
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/tools/utils/socketConnection.js",
+          "gitBlobSha": "e464461fb07b460b1d57c899fd577a2eaeb3079d",
+          "sha256": "973c2bea70a1f1445f4673f99e9fa351e50a2ec9fd93d7381b2c41bb4de764dd",
+          "size": 3317
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/utilsBundle.js",
+          "gitBlobSha": "c7985ef496092f42aab8f3e813251153535bf8b8",
+          "sha256": "8138a01be69767695ed72f9745e0dc74db22aeab445e429b80d3bc4bb5c3c25e",
+          "size": 3350962
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/utilsBundle.js.LICENSE",
+          "gitBlobSha": "67fc8b26e9f50e9c6995c407ca60ee7879514d02",
+          "sha256": "0c7c2e0e03dbf1ad270203ca9a33f1224cbf35a9d488e2c7595405bbe61e7e03",
+          "size": 107917
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/dashboard/assets/codeMirrorModule--QdMvsKi.css",
+          "gitBlobSha": "b47d54bf0615fd71db9f4d386bbee501457e5a33",
+          "sha256": "20be824a82832b62cc04642d31da3c609fd280b23f1cdcb1e622c4f40aac5ab8",
+          "size": 6251
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/dashboard/assets/codeMirrorModule-D5SeAdMv.js",
+          "gitBlobSha": "d9f564bb57c3187ce047168242b568455d96c49c",
+          "sha256": "e1d0184cfef64d586db5a8760def0fe21eac11d751e59aaa2bf9d45616faf669",
+          "size": 307372
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/dashboard/assets/codicon-DCmgc-ay.ttf",
+          "gitBlobSha": "27ee4c68caef1cd22342f481420d6dbda1648012",
+          "sha256": "0f1d5219934e96e83b8db162d60b4d8c09b5de1e7d38031cbafe4a3c0f2889c9",
+          "size": 80340
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/dashboard/assets/firefox-1bWoP6pv.svg",
+          "gitBlobSha": "f153cedd9c2289900cd373743d36ef76ce714525",
+          "sha256": "3f3742d1e78c0db6c2d3531250f70c30675ee5310de32fa89befaf738c54efd0",
+          "size": 7488
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/dashboard/assets/firefox-beta-k3eOH_eK.svg",
+          "gitBlobSha": "4e6a498129fafdfb4fb8a1a8b31d7e42ded1269a",
+          "sha256": "7eab5ffdc25903ba33a7202f7fffa1999f119c7be45a39e9e703c118904f917a",
+          "size": 9280
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/dashboard/assets/firefox-nightly-Cp5nfeDT.svg",
+          "gitBlobSha": "16c6d3e061f5397599d58bd8b41526a49e2b073f",
+          "sha256": "f311c074b0fa999fcd6b73441301fb54ee87a48ff3bf05f318647928110476da",
+          "size": 9143
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/dashboard/assets/index-BnQkOdFO.css",
+          "gitBlobSha": "748b719eed0b92d3870c50bf6e27484ad3592404",
+          "sha256": "61e4f8a0250f9570461c644a44269170d20d7e0c09f8fb2cfc3f172ef1528d7a",
+          "size": 139105
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/dashboard/assets/index-C_gcIYdA.js",
+          "gitBlobSha": "c2b64ecb5d5539f1d3c7bcca8e64e8f7f643843a",
+          "sha256": "cef8856224daffb1872d6510eaca5ef6e9dc4f24c8dcff24e9dc00d592d8b4d8",
+          "size": 336597
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/dashboard/assets/safari-na3_-uQk.svg",
+          "gitBlobSha": "214ccc51a367597eadb65541037cd62c0c9f9e98",
+          "sha256": "80fd72ca5eb8545f1981277b31f4f92951d469d4efebd078e4086b676fe517dc",
+          "size": 5254
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/dashboard/index.html",
+          "gitBlobSha": "c5644c21231b0ef993789a8fb6e29aff7bc6b286",
+          "sha256": "5648d7b798176f9ea70f1d644e0097f04a27403ca1ca32e247aaea20857bdb42",
+          "size": 1081
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/dashboard/playwright-logo.svg",
+          "gitBlobSha": "aafc3fa242c9081a528dca9024fa38ac2a86fda6",
+          "sha256": "511524a1c145819303a18fb71870a4307c3e740f9e9722f7686a2b42b0995b6c",
+          "size": 5645
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/htmlReport/index.html",
+          "gitBlobSha": "f510da73580c72e35cd4e450107409a60275ce05",
+          "sha256": "ce7c098020a0eb9ce10edd416245ea6da50dfeaab18dfd0a2176979d22643be6",
+          "size": 464
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/htmlReport/report.css",
+          "gitBlobSha": "26f088d4b74c21e9e0a6b13af2b63312ffe111f8",
+          "sha256": "d98a244bf950333ade383b109e97d396f970f650b20f2e5ef5ecc2740205dff7",
+          "size": 100452
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/htmlReport/report.js",
+          "gitBlobSha": "09cd1cd231c78daef21c12ba455108746a6f9e7f",
+          "sha256": "1b5c5d6a5a192d029bb78f9d4fb9b06daf3625a6ffb1d9f87ac10faf03132843",
+          "size": 415923
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/recorder/assets/codeMirrorModule--QdMvsKi.css",
+          "gitBlobSha": "b47d54bf0615fd71db9f4d386bbee501457e5a33",
+          "sha256": "20be824a82832b62cc04642d31da3c609fd280b23f1cdcb1e622c4f40aac5ab8",
+          "size": 6251
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/recorder/assets/codeMirrorModule-ClnuDfLq.js",
+          "gitBlobSha": "50f15ba452dac93a41fc430f82b9576243f04a9b",
+          "sha256": "c9d222c4bf9a25448dba761fd72c3fd205b2a99a09649316476e3e912d6f887b",
+          "size": 307372
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/recorder/assets/codicon-DCmgc-ay.ttf",
+          "gitBlobSha": "27ee4c68caef1cd22342f481420d6dbda1648012",
+          "sha256": "0f1d5219934e96e83b8db162d60b4d8c09b5de1e7d38031cbafe4a3c0f2889c9",
+          "size": 80340
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/recorder/assets/index-BZpYJZ-P.css",
+          "gitBlobSha": "878de56473ca30d270d2fde59fb44afd6333849f",
+          "sha256": "cc24563b96f286614b88f74da413e9984de263227971c4cdfabe1f73be095514",
+          "size": 85502
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/recorder/assets/index-BwOPSdeb.js",
+          "gitBlobSha": "4de686e37ba7b450ea536b5e780817340a5b811b",
+          "sha256": "94d99ae4c0e60394fba226160f02e59940eed2cef6e5bdb189719d3e51a09b45",
+          "size": 358654
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/recorder/index.html",
+          "gitBlobSha": "2460372e8239181132cd43e98c7c222946a7c619",
+          "sha256": "97f49b8d3a03d7ad4129bcbd1f7f3fb5a7a5dea1837b16b9a3c1baab075e42af",
+          "size": 1078
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/recorder/playwright-logo.svg",
+          "gitBlobSha": "7b3ca7d6c99bcbc5c1a00c2a17bbae1c462f2020",
+          "sha256": "6b0a4367bdeab10995bc239278f04c68c10e48adbec15e799e01909a0d66dcb9",
+          "size": 5033
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/assets/codeMirrorModule-DNqxPF-E.js",
+          "gitBlobSha": "be30064fe3e79f0483bfc8a6ccf3ac5c9ec2f797",
+          "sha256": "53102e1a7795f44c51b4f4172f9493d94922892a1f5cefe31edf50278e0b89cd",
+          "size": 307383
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/assets/defaultSettingsView-BQT9Z6FV.js",
+          "gitBlobSha": "3bc1153acdb35bfb4fc60f1c5124a38ff670f595",
+          "sha256": "807a114bcf1e58a0f46a931b42ae3b94b1ba049d3d6a308f869dea12e9d15034",
+          "size": 669380
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/assets/rolldown-runtime-QTnfLwEv.js",
+          "gitBlobSha": "8d9db23cb5ea5a6c1d13a1b9f46e33422750f904",
+          "sha256": "5db5ba82eef00d1dee7e86e663098c9427d01183a88d357437daff295aec3e75",
+          "size": 694
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/assets/urlMatch-Cgl6axSs.js",
+          "gitBlobSha": "c5a144e781e809622390e58834b9aa8ae4572719",
+          "sha256": "2d35d162cc21790c6adc218fbd1c3ef77865646b50f60157e04715f48974d182",
+          "size": 806
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/assets/xtermModule-Cv6bi7od.js",
+          "gitBlobSha": "49067a00d0ae44a00371516c822502653c04d5b7",
+          "sha256": "d9711a3d5b304fccf3252a2e6b7d471b5a9903ab61ae265a7afec9166e17991c",
+          "size": 288727
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/codeMirrorModule.-QdMvsKi.css",
+          "gitBlobSha": "b47d54bf0615fd71db9f4d386bbee501457e5a33",
+          "sha256": "20be824a82832b62cc04642d31da3c609fd280b23f1cdcb1e622c4f40aac5ab8",
+          "size": 6251
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/codicon.DCmgc-ay.ttf",
+          "gitBlobSha": "27ee4c68caef1cd22342f481420d6dbda1648012",
+          "sha256": "0f1d5219934e96e83b8db162d60b4d8c09b5de1e7d38031cbafe4a3c0f2889c9",
+          "size": 80340
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/defaultSettingsView.C8BeHuxd.css",
+          "gitBlobSha": "ee3fe4faaf1cc6a59e3d6bc1df3a09197d23946a",
+          "sha256": "278101b68ab48ee6323a6afbf4e0e629324e10e96902a62a0875643a1bba3d94",
+          "size": 107270
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/index.B_TqY17P.css",
+          "gitBlobSha": "13662c38eaf7f191d872d38e1f88abc760f7cd26",
+          "sha256": "08a212fcacae1866f44f065654afcc4c7d03409c68c74b3315c5bda17a0ca003",
+          "size": 2055
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/index.DamrDeOs.js",
+          "gitBlobSha": "537ae016077e53ac8da702dd30572384db2e5aec",
+          "sha256": "8ed235255ed267fc806a3463cf7d4bab0bc84c5ae186fad194141657bf5b8a9b",
+          "size": 6642
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/index.html",
+          "gitBlobSha": "39a3762cad7d7a49db62e9439d080bb25d0a5cc2",
+          "sha256": "f22e6453445a380e6062e5a6d8390cafd4827b7ba37d905b2cef934a978f94a7",
+          "size": 2451
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/manifest.webmanifest",
+          "gitBlobSha": "f823692c3156a3f8dfef96f11c336951d88bd5c1",
+          "sha256": "d8540500603a32a39fe7e5a0375dc0f9ebafd11118e06a846db7efc608223ab9",
+          "size": 429
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/playwright-logo.svg",
+          "gitBlobSha": "7b3ca7d6c99bcbc5c1a00c2a17bbae1c462f2020",
+          "sha256": "6b0a4367bdeab10995bc239278f04c68c10e48adbec15e799e01909a0d66dcb9",
+          "size": 5033
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/snapshot.-ChLTbql.js",
+          "gitBlobSha": "10d215ea4eeae6839fddd62c1bc659648af32d05",
+          "sha256": "339b2b5c67ef769f60fe959f78a3cfa42b2b8833e30f19cd32bf5194efe833b6",
+          "size": 650
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/snapshot.html",
+          "gitBlobSha": "2fd353236339af88fe1f03795d5573b03d91095a",
+          "sha256": "7b889f89c715eadd359d10462e3d8b6292cc632a7a86de75b07e8fc9934d1972",
+          "size": 389
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/sw.bundle.js",
+          "gitBlobSha": "36803b70446de926a3f628ff3f1c2f4153fb17f3",
+          "sha256": "f2a3172345fbf372075d51204139002fe80dc573714a5c7508b581c049f94aca",
+          "size": 96720
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/uiMode.CyMfwkXJ.css",
+          "gitBlobSha": "e512d7fe749e320cd7586c1450eb9de9010ae56c",
+          "sha256": "fb403cf0b07007bc1d771e29737f7408924da300e2fab8b289a3ef2e8fc08d7b",
+          "size": 54590
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/uiMode.DuLwZHRf.js",
+          "gitBlobSha": "678faa20cf3dfb8473e79a98b63f75305abc6046",
+          "sha256": "185efd95559d290f77cb5bb7c4efd58aeb8f0f74a5ae0b31d40d7a5413f0314c",
+          "size": 37909
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/uiMode.html",
+          "gitBlobSha": "d1390b67e593dc3fe84ce782f470bf190bfa2201",
+          "sha256": "777b88825dacada77675168a4b44e17406992b85c7245cdde8588012cc42ba8b",
+          "size": 815
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/vite/traceViewer/xtermModule.kHJ-D0s7.css",
+          "gitBlobSha": "ab793afae0eda5b0fc0ad9693dd58217a073db98",
+          "sha256": "0dd60056134e6a2994a86b59a1e9789b9f04e92924da109aef8c923acaf08ce5",
+          "size": 2853
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/webp_codec.LICENSE",
+          "gitBlobSha": "b7275562ad0052d32157b064c26bdfd768dd4a43",
+          "sha256": "995c7ee35aceb7666829b7a501ca89c0864e12b493c1174b155774ab1e03d831",
+          "size": 8841
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/webp_codec.wasm",
+          "gitBlobSha": "123677272bfbc4370d80c10e88770d894e346ee8",
+          "sha256": "164cd9583a3e4d081f767d3b41ff0a730443dc7535fcc5caff83561463384b79",
+          "size": 565369
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/lib/xdg-open",
+          "gitBlobSha": "e57e48634676450886f9840cc543fa8035a6cde9",
+          "sha256": "7d759d54f0d4ce1beeb34ee62c587985b5042374e8de237b0dcb8cd47aa698cf",
+          "size": 32416
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/package.json",
+          "gitBlobSha": "f604e245038850c508bcedb3d174de9b5f5b1961",
+          "sha256": "96d8b553749b238389842ba6c1e534bf7956ed4f492910125eb58fb1304ea239",
+          "size": 876
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/types/protocol.d.ts",
+          "gitBlobSha": "b4895902be0714d4395c6f06d551115f563e19ea",
+          "sha256": "df8fcb60f2fec7b482125ae69a99228ecc731a15c6452698b65a4ae27a3d865e",
+          "size": 823705
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/types/structs.d.ts",
+          "gitBlobSha": "3b671e99ac17ba8a187da448234e21148636f1b5",
+          "sha256": "c9b9179b7291c8562eb0fb781219ddbdcf36149ebd7bd355e5b4a553d6b60b81",
+          "size": 2455
+        },
+        {
+          "path": "runtime/node_modules/playwright-core/types/types.d.ts",
+          "gitBlobSha": "f77ad4a3dc0021eaa87d8f509ae1c30f65a4341c",
+          "sha256": "345bf3cb397fafe89a44a170c0eac639ed620a2e3fde3f09fbad8c6dd29022ce",
+          "size": 1152533
+        },
+        {
+          "path": "runtime/package.json",
+          "gitBlobSha": "880953748e1ed2e4a3bcaab3079eb2b750119462",
+          "sha256": "f1eb3249257f111ee338e3a509ceb6c00ae88a965266f9456f538b97428384db",
+          "size": 97
+        },
+        {
+          "path": "runtime/web/setup/app.js",
+          "gitBlobSha": "4b55ec9a66c8ba32ec7b955bf5f7afe4114f3d08",
+          "sha256": "9112ce459f025c7d743613cc3f5cc8886b16e6a39d0cc0733fdaae4759e80f26",
+          "size": 24498
+        },
+        {
+          "path": "runtime/web/setup/icons/SOURCES.md",
+          "gitBlobSha": "475331e0ab86b662f0bad557550355b71c0abb5a",
+          "sha256": "383e5f21368b5750b16ffceb5770264981912d22392a225c12b8fd90ce9547a9",
+          "size": 828
+        },
+        {
+          "path": "runtime/web/setup/icons/claude-code.png",
+          "gitBlobSha": "a8983437b3d5fc26ea9b4f2889fa579280c42898",
+          "sha256": "7241633e5a39b44a947c7b9a821637f30d6e86716e7a8c847136d91f9c3f6ba1",
+          "size": 10358
+        },
+        {
+          "path": "runtime/web/setup/icons/codex.png",
+          "gitBlobSha": "df49afa259eb22a0bd3d86d2a45113c2bb336147",
+          "sha256": "605861f74bb8e9327d1fbf0a2c54b3d3fa62e952b81528464c206bc1452263e4",
+          "size": 12974
+        },
+        {
+          "path": "runtime/web/setup/icons/custom.svg",
+          "gitBlobSha": "f1f31dcfab72a7945cff24d1e600763e8b0dffed",
+          "sha256": "430f4b8685e669ae4eafa6c33ec6eba330a953d118ca4e9ab757e610702543f7",
+          "size": 514
+        },
+        {
+          "path": "runtime/web/setup/icons/gemini.png",
+          "gitBlobSha": "e5993f993c2e908b36444e7dea068b12f20b9d8b",
+          "sha256": "02ae7a0ab35164edcedbaf3eaeba18ae255e9ba9ee233bcf0e9559796eeb90a3",
+          "size": 5766
+        },
+        {
+          "path": "runtime/web/setup/icons/stepfun.png",
+          "gitBlobSha": "64d8eb09959ef38fea6da3c80418c6db867aa7a1",
+          "sha256": "568f1b681d8500c74df5fb43bf1316f4826308cbd97bc656b2c068852b7c78b9",
+          "size": 1298
+        },
+        {
+          "path": "runtime/web/setup/index.html",
+          "gitBlobSha": "910db82377d64a91ae9849efe78668f5aebeaeab",
+          "sha256": "e3591559641e571d1a3a7cdb46e11474b7f14443d97ad2fb2fc3ee777457bd2a",
+          "size": 13586
+        },
+        {
+          "path": "runtime/web/setup/style.css",
+          "gitBlobSha": "b0e0cf1e9dd668fd2b921e996686567d36ae179b",
+          "sha256": "dbd8e939676767c7869fada1c66ab5130fedc2a2082d8484497285bf955d47ac",
+          "size": 12387
         },
         {
           "path": "server/DFSC-LICENSE",
@@ -225,27 +1107,51 @@
         },
         {
           "path": "server/UPSTREAM.md",
-          "gitBlobSha": "f146d8179b63b68c485d2044cdee70166596c285",
-          "sha256": "d67c63274d7ca867a331af9edaae0dcc8661d587d95353e4b2c4cd7c965cf75f",
-          "size": 708
+          "gitBlobSha": "44a0e59ac34bd9d4f89644bcce33306963ed117d",
+          "sha256": "321647cad5dcf333e6989bb1f89c5931e41f098205dc1850aee68bea18859e42",
+          "size": 1141
         },
         {
           "path": "server/configuration.mjs",
-          "gitBlobSha": "23425b01e1ff3d42f1e3faf8f62b63a65a908146",
-          "sha256": "0228969c84d2b7f8943b41e0b14522b1b20dc2d374ea06ab603cd339a2e65c79",
-          "size": 5619
+          "gitBlobSha": "0a86d98fa45ada03b3334f92f09088426d2d3fc6",
+          "sha256": "b040059a741712be5f7f65f47db8c822238b8848d234cacdc49a847960f764f8",
+          "size": 5968
+        },
+        {
+          "path": "server/host-client/LICENSE",
+          "gitBlobSha": "50dc421a3ca09945a7c658fc52c65d9307ce0d69",
+          "sha256": "5a5cf1065749eba250f2c35bf8f4efe32b2e2a2ac1da667692c49bdd221bc53d",
+          "size": 1091
+        },
+        {
+          "path": "server/host-client/client.mjs",
+          "gitBlobSha": "b6a0789520000e88dbc5b50a6ccde72caa7d0ea2",
+          "sha256": "756853490aa31e5193f655bfa6a4a692c8bf062eee3464e8af853a6754ddb4ed",
+          "size": 4807
+        },
+        {
+          "path": "server/host-client/protocol.mjs",
+          "gitBlobSha": "edae5a1e703581f430917def10ddb84e4affbdef",
+          "sha256": "e8f8e5b5427bea21d2eeaede7834525c401721708ea332f046cbb589c553b95a",
+          "size": 12930
         },
         {
           "path": "server/runtime.mjs",
-          "gitBlobSha": "ca16a68f9b29c95209485c0a7365fe58d9199dc6",
-          "sha256": "0a8af0e78cab2982e14b61072280ac479b36d7cbc6938d0551913aa0ab29e415",
-          "size": 7717
+          "gitBlobSha": "fc9ec21834f5dac567ac6d85dc19599dcf744384",
+          "sha256": "5ee24a2c1760116f23c01b55aeab6629912151996aa1f1814b19631d7b4f9de6",
+          "size": 8206
         },
         {
           "path": "server/start.mjs",
-          "gitBlobSha": "e5cc63d31c2716ac1bb2c43072656374eacf95f3",
-          "sha256": "17af4259d22409f87ec707b95e6d49a4e7a83f9209410d87ad55ffc6d6e4e739",
-          "size": 1977
+          "gitBlobSha": "4d26f9e16dd05abbf486a8a745015e2a662d5ad6",
+          "sha256": "34023cef4430dee20b434016587ef2816d8bdffde79c4ab0f199c19592ca9f7d",
+          "size": 3138
+        },
+        {
+          "path": "server/webui.mjs",
+          "gitBlobSha": "e99ff5ae593c5391f54eaa8d79cfaffca1910b2a",
+          "sha256": "458984681d214ad5d28d2b2ae0bfd95ee761c026777ca67fe76d1b526df19e1d",
+          "size": 2630
         },
         {
           "path": "skills/catalyst-research/SKILL.md",
@@ -255,9 +1161,9 @@
         },
         {
           "path": "step.plugin.json",
-          "gitBlobSha": "2356bf096612c0ca5750c5a5b119be2842e0126e",
-          "sha256": "0342e7207dce64b40c6e67c21799d3045e2284a53863a4050848795fac6f675b",
-          "size": 657
+          "gitBlobSha": "ff3b8b0e63d7a97acbb5817ba81d094293c8d401",
+          "sha256": "32ac25997efe6dadbbe1203dd7381cd29f349c2e40f31af3818a9b13f2e4caca",
+          "size": 607
         }
       ]
     },

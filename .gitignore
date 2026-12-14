@@ -8,3 +8,11 @@ dist/
 .community-sync.lock
 .community-stage-*/
 node_modules/
+
+!plugins/catalyst/runtime/dist/
+plugins/catalyst/runtime/dist/*
+!plugins/catalyst/runtime/dist/**
+!plugins/catalyst/runtime/node_modules/
+plugins/catalyst/runtime/node_modules/*
+!plugins/catalyst/runtime/node_modules/playwright-core/
+!plugins/catalyst/runtime/node_modules/playwright-core/**
