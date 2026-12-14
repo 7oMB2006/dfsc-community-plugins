@@ -1,6 +1,6 @@
 # Catalyst 跨平台视频与图文研究
 
-版本 `0.1.0-preview.2`。Catalyst 是从
+插件包版本 `0.1.0-preview.3`。本次递增版本以便已安装用户看到托管 WebUI 修复，内置 Catalyst runtime 不变。Catalyst 是从
 [Bilibili Video Research](https://github.com/7oMB2006/Bilibili-Video-Research)
 演进而来的跨平台研究 MCP。本市场条目分发 DFSC 配套资源、Catalyst 内置
 runtime、原 WebUI、技能、`/catalyst` 命令、文档和图标；市场安装不会运行
@@ -80,7 +80,7 @@ BVR 条目继续保留，面向 Bilibili 专用场景和已有用户。Catalyst 
 
 ## 验证范围
 
-上游 Catalyst 提交 `e183feff860b6e0ff9f3feb0538777626bdf1fbe` 已通过：
+上游插件包 `0.1.0-preview.3` 已重新通过 DFSC 插件专项 6/6。此前 WebUI 修复提交 `e183feff860b6e0ff9f3feb0538777626bdf1fbe` 已通过：
 
 - `npm run typecheck`、`npm run build` 和 `git diff --check`。
 - `npm test`：757 项来源测试，753 通过、4 跳过、0 失败；DFSC 插件专项 6/6 通过。
