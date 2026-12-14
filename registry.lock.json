@@ -265,15 +265,15 @@
       "id": "dfsc-stepaudio",
       "source": {
         "repository": "7oMB2006/dfsc-stepaudio",
-        "commit": "26cc2a698c031ffa266d035e705bf368cf316f71",
+        "commit": "2cadc80a2eb6faa6c74cb27132ffda481a1dceb3",
         "path": "plugins/dfsc-stepaudio"
       },
       "files": [
         {
           "path": "CHANGELOG.md",
-          "gitBlobSha": "069c1ce00ff09dd637327c69af5bdc5b65ff4786",
-          "sha256": "851191afbedfc2f4913a00923f26274603c01ba142a06708522353e7f46bd748",
-          "size": 7561
+          "gitBlobSha": "6a95f32985e46747a0d520214cd0a79a9f45e536",
+          "sha256": "f6f4b54d0a01863e2cfa939837a75cd928fcaeeb5176cf2b8c67075f187bc88a",
+          "size": 8127
         },
         {
           "path": "LICENSE",
@@ -283,9 +283,9 @@
         },
         {
           "path": "README.md",
-          "gitBlobSha": "c743c4cbec887c028a955a89191854ce8260d6ba",
-          "sha256": "029e7737ef0b6c0b5784beb671a926d36693b5f19d8d89fdd36e5f0e98a428b1",
-          "size": 12831
+          "gitBlobSha": "80fd4cfb273eeabffd6db03404de60ec96269e43",
+          "sha256": "efb2b97c9710a1a05de21db5df7a35741ac59d0fdb1cfb272616250d232bc002",
+          "size": 12912
         },
         {
           "path": "UPSTREAM.md",
@@ -307,9 +307,9 @@
         },
         {
           "path": "dfsc.plugin.json",
-          "gitBlobSha": "62831736bccbd527bc69e025914663a4b3530e0b",
-          "sha256": "fe6a3cdd98bed34b241931e719f9245151ca1c42e825d2b6f8d04144a113efe2",
-          "size": 1776
+          "gitBlobSha": "61297b363c8c32a93e59b61eb1b6f9a647388b22",
+          "sha256": "1dca78c1aad4b2109de8e1ffc21766d8d8c4c56bab64a3817ea8f1ce5974f3d3",
+          "size": 1859
         },
         {
           "path": "dfsc.settings.json",
@@ -325,15 +325,15 @@
         },
         {
           "path": "dist/index.mjs",
-          "gitBlobSha": "b25f0d8e6350a25555effc6dc33bca516c8cedc5",
-          "sha256": "8fb010c577a0759c50dc39a23e40a2778e75037eab7ceadd3600f4f3a7ce3734",
-          "size": 676898
+          "gitBlobSha": "b43022736672595dcf19e1cad788f3c03bba5546",
+          "sha256": "eb7abe70768a614c8343b38f4972b2b1404cb18fa7e3f4a589133e9840861619",
+          "size": 677065
         },
         {
           "path": "dist/webui-server.mjs",
-          "gitBlobSha": "617f8ed73b3d733f778185818ea18b802bacc148",
-          "sha256": "6688c05c806c3d92b446729cacfd269ceefd010c69fbe21f0b367c2130d4e2c5",
-          "size": 80241
+          "gitBlobSha": "1da8bbd889deff58253f017ec808d4f34f4eadf4",
+          "sha256": "22611855e95ce2b1437e3ef21863dd2292920886969fecd016278e4bc9c94066",
+          "size": 81615
         },
         {
           "path": "dist/webui-settings-v1.txt",
@@ -373,9 +373,9 @@
         },
         {
           "path": "docs/webui.md",
-          "gitBlobSha": "52d4d03878179852035977e8b1ba635f952380fb",
-          "sha256": "4a8ee830657726052810e1aee8c129a9702e7e44f0afbf4662d8dcbc1585e7b2",
-          "size": 4974
+          "gitBlobSha": "aa9c71ecd28dde525158357706e770783800bf92",
+          "sha256": "524207277869e4fb04e3beee0fe81b5381e771a2e1a88c2f180729068545b9d7",
+          "size": 5737
         },
         {
           "path": "icon.png",
@@ -445,15 +445,15 @@
         },
         {
           "path": "step.plugin.json",
-          "gitBlobSha": "7d448d4f4915b10280099ede969e00cb4a3cd57f",
-          "sha256": "9141cd2e177eef2582d873b9283598838170ea122c3db5cf54017897cc94ecb6",
+          "gitBlobSha": "a1d637c94202bcd226c36b3d73688a01ae533e97",
+          "sha256": "f3f68dea3b3d612c09ec5f0ea704293d0bcb754ea053b9b13cf541199e31e673",
           "size": 664
         },
         {
           "path": "webui/app.js",
-          "gitBlobSha": "17edc92fa8d328ce114a9203e778aa647af3c9aa",
-          "sha256": "2a7592c6ffe5c35ed582dedb34c5800d0a338d15a5ee6e374cc5158d70c53fc0",
-          "size": 26908
+          "gitBlobSha": "f36aa98f2d2c13c436479d09b0241c83a9208f3e",
+          "sha256": "c8996e980ee7d8e8d99ec98db4e43c2c237cd14d234c2dcaa0a6843ce7d0f361",
+          "size": 32540
         },
         {
           "path": "webui/hero-visual.svg",
@@ -462,16 +462,22 @@
           "size": 3239
         },
         {
+          "path": "webui/host-voices.js",
+          "gitBlobSha": "d8b955935ff11f33e347e21b8a05917fcab34acb",
+          "sha256": "80e861c18d8a177c031c533e9cc6a0c671aa144574cd0f0d316040db9b06a09f",
+          "size": 1794
+        },
+        {
           "path": "webui/index.html",
-          "gitBlobSha": "aca089594718f5e83b433300fc2bfb9971e7124e",
-          "sha256": "032c85f9324f505d6bab25c5dad61de2a487bc081dc3b70c97835d0344ba90c8",
-          "size": 13203
+          "gitBlobSha": "0d0da063a855eba8c8a5f445203dfd8ab918f089",
+          "sha256": "966436aefb0222d7a3cc75151149b9ddb97507e1a2b75144d1778e502843da7e",
+          "size": 12682
         },
         {
           "path": "webui/style.css",
-          "gitBlobSha": "b3cbf5256844bae1a460e5a4c13a2e0e64cdc226",
-          "sha256": "5b02d37c294fbabaac8fa42acf9cddf3237a60983db4158250314f1e115f99a3",
-          "size": 16655
+          "gitBlobSha": "8d0bcff39faf68ee0f64b6ceca211d1e755c1d1e",
+          "sha256": "bfe15969b2e0b0ff093d734a5b95656c509a22b7eb245b6c33a5bbae0cc0c570",
+          "size": 12680
         },
         {
           "path": "webui/texture.svg",
