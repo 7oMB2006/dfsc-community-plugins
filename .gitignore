@@ -9,6 +9,9 @@ dist/
 .community-stage-*/
 node_modules/
 
+!plugins/catalyst/dist/
+plugins/catalyst/dist/*
+!plugins/catalyst/dist/**
 !plugins/catalyst/runtime/dist/
 plugins/catalyst/runtime/dist/*
 !plugins/catalyst/runtime/dist/**
