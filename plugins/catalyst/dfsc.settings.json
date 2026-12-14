@@ -1,13 +1,12 @@
 {
   "schemaVersion": 1,
-  "modelConnection": "independent",
   "consumer": { "kind": "json-file-v1", "server": "research" },
   "groups": [
     {
       "id": "runtime",
       "title": "Catalyst 运行时 / Catalyst Runtime",
       "fields": [
-        { "id": "runtime_directory", "label": "Catalyst 源码目录 / Catalyst Checkout", "type": "path", "selection": "directory", "required": true, "help": "填写已完成 npm ci 和 npm run build 的 Catalyst 仓库绝对路径。" }
+        { "id": "runtime_directory", "label": "Catalyst 运行时覆盖 / Catalyst Runtime Override", "type": "path", "selection": "directory", "help": "preview.2 已内置 runtime，无需下载或填写。仅在需要复用本机同版、已构建的 Catalyst 时填写此路径；否则留空即可。" }
       ]
     },
     {

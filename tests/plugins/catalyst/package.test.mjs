@@ -17,12 +17,15 @@ async function filesBelow(directory) {
   return output;
 }
 
-test('catalyst market resource has the standard independent-plugin shape', async () => {
+test('catalyst market resource exposes the bundled preview.3 DFSC integration', async () => {
   const manifest = JSON.parse(await fs.readFile(join(plugin, 'step.plugin.json'), 'utf8'));
   const presentation = JSON.parse(await fs.readFile(join(plugin, 'dfsc.plugin.json'), 'utf8'));
   const settings = JSON.parse(await fs.readFile(join(plugin, 'dfsc.settings.json'), 'utf8'));
+  const host = JSON.parse(await fs.readFile(join(plugin, 'dfsc.host.json'), 'utf8'));
+  const runtime = JSON.parse(await fs.readFile(join(plugin, 'runtime', 'package.json'), 'utf8'));
   assert.equal(manifest.id, 'catalyst');
-  assert.equal(manifest.version, '0.1.0-preview.1');
+  assert.equal(manifest.version, '0.1.0-preview.3');
+  assert.equal(runtime.version, '0.1.0-preview.2');
   assert.equal(manifest.mcpServers.research.command, 'node');
   assert.deepEqual(manifest.mcpServers.research.args, ['server/start.mjs']);
   assert.equal(manifest.mcpServers.research.startup_timeout_sec, 120);
@@ -30,20 +33,30 @@ test('catalyst market resource has the standard independent-plugin shape', async
   assert.equal(manifest.mcpServers.research.env.STEPFUN_API_KEY, 'DFSC_INDEPENDENT_PLUGIN');
   assert.equal(presentation.schemaVersion, 1);
   assert.deepEqual(presentation.categories, ['research', 'audio-video']);
-  assert.equal(presentation.requirements.dfsc, '^1.0.0');
-  assert.equal(settings.modelConnection, 'independent');
+  assert.equal(presentation.requirements.dfsc, '>=1.0.0 <1.1.0');
+  assert.equal(presentation.webui.auth, 'local-ticket-v1');
+  assert.equal(presentation.webui.settingsFields, undefined);
+  assert.deepEqual(presentation.webui.host, { version: 1, permissions: ['account.models', 'agent.frontend', 'agent.task'] });
+  assert.equal(presentation.webui.managedEntry, 'dist/catalyst-webui.mjs');
+  assert.equal(settings.modelConnection, undefined);
   assert.deepEqual(settings.consumer, { kind: 'json-file-v1', server: 'research' });
+  assert.deepEqual(host.capabilities, ['model.text', 'model.image', 'model.video', 'model.asr']);
+  assert.deepEqual(host.independentCapabilities, host.capabilities);
+  await fs.access(join(plugin, presentation.webui.managedEntry));
+  await fs.access(join(plugin, presentation.webui.guide));
+  await fs.access(join(plugin, 'runtime', 'dist', 'index.js'));
+  await fs.access(join(plugin, 'runtime', 'node_modules', 'playwright-core', 'package.json'));
+  await fs.access(join(plugin, 'runtime', 'web', 'setup', 'dfsc-frontend.mjs'));
+  await fs.access(join(plugin, 'runtime', 'web', 'setup', 'dfsc-host.js'));
+  const launcher = await fs.readFile(join(plugin, presentation.webui.managedEntry), 'utf8');
+  assert.ok(launcher.includes('dfscReaderConfiguration'));
+  assert.ok(!launcher.includes('init.settings !== protocol'));
   await fs.access(join(plugin, 'skills', 'catalyst-research', 'SKILL.md'));
   await fs.access(join(plugin, 'commands', 'catalyst.md'));
-  await fs.access(join(plugin, 'docs', 'DFSC.md'));
-  await fs.access(join(plugin, 'docs', 'DFSC.en.md'));
-  await fs.access(join(plugin, 'server', 'start.mjs'));
-  await fs.access(join(plugin, 'server', 'configuration.mjs'));
-  await fs.access(join(plugin, 'server', 'DFSC-LICENSE'));
-  await assert.rejects(fs.access(join(plugin, 'dfsc.host.json')), { code: 'ENOENT' });
+  await fs.access(join(plugin, 'server', 'host-client', 'protocol.mjs'));
 });
 
-test('catalyst market resource stays small and excludes development or private files', async () => {
+test('catalyst market resource stays within market limits and excludes private files', async () => {
   const files = await filesBelow(plugin);
   assert.ok(files.length > 0 && files.length < 1000);
   let total = 0;
@@ -51,7 +64,9 @@ test('catalyst market resource stays small and excludes development or private f
     const info = await fs.stat(path);
     total += info.size;
     assert.ok(info.size <= 8 * 1024 * 1024, `${path} exceeds the per-file market limit`);
-    assert.equal(/(?:^|[/\\])(?:node_modules|\.git|\.env|web|test-results)(?:[/\\]|$)/u.test(path), false, path);
+    assert.equal(/(?:^|[/\\])(?:\.git|\.env|test-results)(?:[/\\]|$)/u.test(path), false, path);
+    assert.equal(/(?:^|[/\\])web(?:[/\\]|$)/u.test(path) && !/[\\/]runtime[\\/]web[\\/]setup[\\/]/u.test(path), false, path);
+    assert.equal(/(?:^|[/\\])node_modules(?:[/\\]|$)/u.test(path) && !/[\\/]runtime[\\/]node_modules[\\/]playwright-core[\\/]/u.test(path), false, path);
   }
   assert.ok(total <= 32 * 1024 * 1024);
   const icon = await fs.readFile(join(plugin, 'icon.png'));
@@ -67,7 +82,7 @@ test('catalyst registry entry is pinned to the reviewed upstream resource', asyn
   assert.ok(entry);
   assert.deepEqual(entry.source, {
     repository: '7oMB2006/Catalyst',
-    commit: '613ac8aef9754b5cceaa566b8368ddc8058da8d2',
+    commit: 'f313466115af4c903facc07d0ce8b194a2910d0a',
     path: 'plugins/catalyst',
   });
   assert.equal(entry.license, 'MIT');

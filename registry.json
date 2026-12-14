@@ -37,10 +37,10 @@
     },
     {
       "id": "dfsc-stepaudio",
-      "description": "阶跃 StepAudio 语音合成 MCP 服务：文本转语音、音色列表、音色复刻；模型与工具可分别选择 Broker 或独立 API 来源。",
+      "description": "阶跃 StepAudio 语音合成 MCP 服务：文本转语音、音色列表、音色复刻，并附带可选本地 WebUI 工作台；模型与工具可分别选择 Broker 或独立 API 来源。",
       "source": {
         "repository": "7oMB2006/dfsc-stepaudio",
-        "commit": "6efe6b418fe3bcb00525ddc7d678eafd8f4b20a4",
+        "commit": "2cadc80a2eb6faa6c74cb27132ffda481a1dceb3",
         "path": "plugins/dfsc-stepaudio"
       },
       "license": "MIT",
@@ -48,10 +48,10 @@
     },
     {
       "id": "catalyst",
-      "description": "Catalyst 跨平台视频与图文研究 MCP：B 站、YouTube、小红书、长视频断点续跑与证据定位；需 Node.js 24+ 和另装 Catalyst 运行时。",
+      "description": "Catalyst 跨平台视频与图文研究 MCP：B 站、YouTube、小红书、长视频断点续跑与证据定位；内置 runtime 与 WebUI，支持 DFSC Broker 或独立模型配置。",
       "source": {
         "repository": "7oMB2006/Catalyst",
-        "commit": "613ac8aef9754b5cceaa566b8368ddc8058da8d2",
+        "commit": "f313466115af4c903facc07d0ce8b194a2910d0a",
         "path": "plugins/catalyst"
       },
       "license": "MIT",
