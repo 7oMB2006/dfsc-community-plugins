@@ -159,7 +159,7 @@
       "id": "catalyst",
       "source": {
         "repository": "7oMB2006/Catalyst",
-        "commit": "19bedc76883b1abd8b65126494603aca1a0cf93d",
+        "commit": "600a5852be7b703e719ca52b7db4236be664bb82",
         "path": "plugins/catalyst"
       },
       "files": [
@@ -207,9 +207,9 @@
         },
         {
           "path": "dfsc.settings.json",
-          "gitBlobSha": "1da728636c532e57a4a82fce5b1c4ad1a1da8ff6",
-          "sha256": "fb5cd1dea5103d577e7219a36fa3e56ca6f64438c3eb0dab5912c926b805da43",
-          "size": 3883
+          "gitBlobSha": "a8bc23f170aa98aeb0957b7e3107fbe25687ca07",
+          "sha256": "b2f86e4b3ac11f44853a5fc2b808c682c7d0018eacbf1987ff2d5a74c8f2cfc2",
+          "size": 3950
         },
         {
           "path": "dist/catalyst-webui.mjs",
@@ -1047,9 +1047,9 @@
         },
         {
           "path": "runtime/web/setup/app.js",
-          "gitBlobSha": "4b55ec9a66c8ba32ec7b955bf5f7afe4114f3d08",
-          "sha256": "9112ce459f025c7d743613cc3f5cc8886b16e6a39d0cc0733fdaae4759e80f26",
-          "size": 24498
+          "gitBlobSha": "af703e6afb101ba9cf0cd43faf08b96d01319580",
+          "sha256": "74d1eba0220c884b87de711eb9afda369732292947465fc20f8742eccad95d60",
+          "size": 24558
         },
         {
           "path": "runtime/web/setup/icons/SOURCES.md",
@@ -1089,15 +1089,15 @@
         },
         {
           "path": "runtime/web/setup/index.html",
-          "gitBlobSha": "910db82377d64a91ae9849efe78668f5aebeaeab",
-          "sha256": "e3591559641e571d1a3a7cdb46e11474b7f14443d97ad2fb2fc3ee777457bd2a",
-          "size": 13586
+          "gitBlobSha": "eac71c246148fb882080a0f73105670d4c2279c5",
+          "sha256": "696d0ba2413bcc88fc487a5afa9b033dde2ef50d3c0566f594850ed214d59a53",
+          "size": 13940
         },
         {
           "path": "runtime/web/setup/style.css",
-          "gitBlobSha": "b0e0cf1e9dd668fd2b921e996686567d36ae179b",
-          "sha256": "dbd8e939676767c7869fada1c66ab5130fedc2a2082d8484497285bf955d47ac",
-          "size": 12387
+          "gitBlobSha": "d505913730a360c60a4b37c7210a4e1fb75c20fa",
+          "sha256": "bbad03f82b7b1987b18079ff558e5e617b6f05394b2b97e434e7b85bc2c473cd",
+          "size": 12739
         },
         {
           "path": "server/DFSC-LICENSE",

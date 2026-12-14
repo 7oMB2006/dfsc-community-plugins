@@ -51,7 +51,7 @@
       "description": "Catalyst 跨平台视频与图文研究 MCP：B 站、YouTube、小红书、长视频断点续跑与证据定位；内置 runtime 与 WebUI，支持 DFSC Broker 或独立模型配置。",
       "source": {
         "repository": "7oMB2006/Catalyst",
-        "commit": "19bedc76883b1abd8b65126494603aca1a0cf93d",
+        "commit": "600a5852be7b703e719ca52b7db4236be664bb82",
         "path": "plugins/catalyst"
       },
       "license": "MIT",

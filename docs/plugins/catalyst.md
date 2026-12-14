@@ -80,7 +80,7 @@ BVR 条目继续保留，面向 Bilibili 专用场景和已有用户。Catalyst 
 
 ## 验证范围
 
-上游 Catalyst 提交 `19bedc76883b1abd8b65126494603aca1a0cf93d` 已通过：
+上游 Catalyst 提交 `600a5852be7b703e719ca52b7db4236be664bb82` 已通过：
 
 - `npm run typecheck`、`npm run build` 和 `git diff --check`。
 - `npm test`：756 项来源测试，752 通过、4 跳过、0 失败；DFSC 插件专项 6/6 通过。
