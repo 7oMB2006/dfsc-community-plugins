@@ -60,7 +60,7 @@ Git 来源需要本机可用的 Git。公开 Git 源可直接访问；私有 Git
 | [Hermes x DFSC](docs/plugins/hermes-engineering-bridge.md) | 0.3.0 | 顶栏状态面板、四步连接引导、随包指南与工程证据资源 | 需支持所选协议的 DFSC 构建、Hermes 与独立 companion 0.2.0；通用模式不依赖飞书 |
 | [BVR 视频研究](docs/plugins/bilibili-video-research.md) | 0.2.0 | 视频研究 MCP、技能与 `/bvr` | DFSC 通用宿主 v1、Node.js 24+，另装新版 BVR 本体并选择跟随或独立模式 |
 | [阶跃 StepAudio 语音](#stepaudio-webui) | 0.4.0 | 语音合成、音色查询与复刻 MCP | Node.js 20+；此版市场包的可选 WebUI 无法启动 |
-| [Catalyst 跨平台研究](docs/plugins/catalyst.md) | 0.1.0-preview.1 | B 站、YouTube、小红书视频与图文研究 MCP、技能与 `/catalyst` | Node.js 24+、另装 Catalyst 运行时、媒体工具与独立模型配置；不含 WebUI 或 Broker |
+| [Catalyst 跨平台研究](docs/plugins/catalyst.md) | 0.1.0-preview.2 | B 站、YouTube、小红书视频与图文研究 MCP、内置 WebUI、技能与 `/catalyst` | DFSC 1.0.x、Node.js 24+、媒体工具与模型额度；支持 Broker 或独立配置 |
 | [星辰巡航](docs/plugins/stellar-cruise.md) | 0.2.0 | 双龙星海动态主题、石墨阅读面板与铅笔细线 | DFSC 1.x；Windows x64 正式版 1.0.0 已验证。安装后在「外观」手动启用 |
 
 工程桥的独立项目继续在 [7oMB2006/hermes-engineering-bridge](https://github.com/7oMB2006/hermes-engineering-bridge) 维护。本市场收录其中的 DFSC 资源目录；市场安装不会自动安装 Hermes companion、创建飞书机器人或授予工程权限。宿主安装器和 companion 按各自指南单独取得与安装。

@@ -2,3 +2,6 @@
 * text=auto eol=lf
 plugins/** -text
 *.png -text
+
+plugins/catalyst/runtime/** linguist-generated=true
+plugins/catalyst/runtime/** whitespace=-trailing-space
