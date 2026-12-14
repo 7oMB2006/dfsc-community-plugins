@@ -1,5 +1,12 @@
 # 市场验证记录
 
+## StepAudio 0.4.1 启动修复候选（2026-12-06）
+
+- 来源为 [StepAudio PR #2](https://github.com/7oMB2006/dfsc-stepaudio/pull/2) 的提交 `9dc3af31e6cd560dc9c5212da266b4eefa95d670`。先从固定 Git 对象生成候选包，再从 GitHub 同一提交重新同步并校验。合入市场前须确认源码已合并，若提交被改写则重新固定、同步和验证。
+- 新增市场回归直接启动随包 `dist/webui-server.mjs`。固定的 `0.4.0` 包复现「无法定位 StepAudio 插件目录」；`0.4.1` 在没有 `package.json` 的情况下正常返回页面，未带 token 的 API 请求返回 401。
+- Windows x64 隔离验收：用 DFSC 候选构建 `72547123` 的随附运行时 `5309624e` 原生安装候选市场条目，确认安装记录及 MCP 注册；从实际安装目录用随附 Node 启动 WebUI，读取宿主保存的模拟配置，向本机模拟 TTS 服务合成、取回音频，并原生卸载。未使用日用安装、真实凭据或模型请求。
+- 上游 Node 测试 90 项通过；市场 Node 通用测试 49 项通过、1 项跳过，Python 测试 40 项通过、1 项跳过（均为 Windows 符号链接权限），StepAudio 专项 4 项通过，Catalyst 专项 3 项通过。未验收真实 TTS、生产远端市场更新、DFSC 右栏、macOS 或 Linux。
+
 ## StepAudio 0.4.0 来源升级（2026-12-04）
 
 来源为 [StepAudio PR #1](https://github.com/7oMB2006/dfsc-stepaudio/pull/1)，已合并到

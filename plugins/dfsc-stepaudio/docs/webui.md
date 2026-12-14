@@ -1,15 +1,36 @@
 # StepAudio 本地 WebUI 工作台
 
-StepAudio 0.4.0 附带一个可选的本地 WebUI，用于浏览音色、试听、调参合成、播放和下载。它是独立进程，不随 MCP 服务自动启动，也不是 DFSC 插件 WebUI。
+StepAudio 从 0.4.0 起附带一个可选的本地 WebUI，用于浏览音色、试听、调参合成、播放和下载。WebUI 独立于 MCP 运行，不随 MCP 自动启动。
 
 ## 启动
 
-先构建项目：
+### 从 DFSC 打开（StepAudio 0.4.2 起）
+
+使用支持托管 WebUI 的 DFSC，进入「插件中心 → StepAudio」，点击「打开 WebUI」。客户端会用自带的 Node.js 按需启动服务，在当前会话的独立插件面板打开，不需要复制 token。也可以用右侧工具栏的齿轮固定 StepAudio。「WebUI」页可更改端口、重启和停止；收起右栏保留页面，停止服务则关闭对应面板。更新或卸载插件前先停止服务。
+
+未出现按钮的旧版客户端仍可手动启动。
+
+### 从社区市场安装（0.4.1 起）
+
+在 DFSC 数据目录下的 `step-runtime/plugins/dfsc-stepaudio`（已安装的插件目录）运行：
 
 ```sh
+node dist/webui-server.mjs
+```
+
+只需 PATH 上有 Node.js 20+。市场包包含构建产物和页面资源，不包含 `package.json`，无需运行 npm。
+
+### 从源码运行
+
+在源码仓库根目录运行：
+
+```sh
+npm ci
 npm run build
 npm run webui
 ```
+
+### 访问和参数
 
 默认地址：
 
@@ -17,15 +38,14 @@ npm run webui
 http://127.0.0.1:8871/?token=<本地 token>
 ```
 
-启动终端会打印完整地址。默认尝试打开浏览器；无显示环境或需要手动打开时使用 `--no-open`。
+启动终端会打印完整地址，含本机 token，请勿共享。默认尝试打开浏览器；无显示环境或需要手动打开时使用 `--no-open`。
 
-常用参数：
+安装包可以直接传参数；源码中用 `npm run webui -- <参数>` 转发：
 
 ```sh
-npm run webui -- --port 8871
-npm run webui -- --profile D:/private/stepaudio-profile
-npm run webui -- --no-open
-npm run webui -- --no-token
+node dist/webui-server.mjs --port 8871
+node dist/webui-server.mjs --profile "D:/private/stepaudio-profile"
+node dist/webui-server.mjs --no-open
 ```
 
 - `--port 0` 使用临时随机端口。
@@ -38,7 +58,7 @@ npm run webui -- --no-token
 - **合成台**：文本、音色、模型、instruction、语速、音量和输出格式；生成后播放或下载。
 - **设置**：后端模式、接口地址、模型、API Key、输出目录和合成默认值。
 
-DFSC 托管安装下，WebUI 读取插件中心保存的独立配置，设置页为只读。Broker 跟随模式没有独立 Key 时，WebUI 不能代替 DFSC 对话完成宿主授权合成。
+从 DFSC 打开的 WebUI 与插件中心共用独立 API 配置，可编辑接口、模型和合成默认值。已保存的 Key 不返回页面；更改接口地址或连接模式时需重新输入 Key。手动启动已安装的插件时，独立配置为只读。仅配置 Broker 的用户仍在 DFSC 对话中完成宿主授权与合成，WebUI 不借用该账户。
 
 ## 自定义播放器
 
@@ -81,12 +101,14 @@ DFSC 托管安装下，WebUI 读取插件中心保存的独立配置，设置页
 
 - 只监听 `127.0.0.1`，拒绝跨站 Origin 和非本机 Host。
 - API 与音频流默认要求 token；token 保存在私密 profile 中，不写入插件包。
-- API Key 只存在 Node 服务端和私密 env 文件，不返回浏览器，也不写入页面源码。
+- API Key 只在 Node 服务端使用，保存在宿主私密配置或独立模式的私密 env 文件中，不返回浏览器，也不写入页面源码。
 - 静态页面不包含第三方脚本、远程字体或遥测。
 - 音频写入 `<profile>/audio`，最多保留最近 50 个 WebUI 生成文件。
 - WebUI 不随 MCP 自动启动，不开放 DFSC 顶栏入口，不声明 `desktop` 工作区。
 
 ## 验证
+
+以下命令只在源码仓库运行：
 
 ```sh
 npm run test:webui
