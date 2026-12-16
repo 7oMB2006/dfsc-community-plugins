@@ -9,8 +9,13 @@
 #   --project-dir <path>  Store session files under <path>/.superpowers/brainstorm/
 #                         instead of /tmp. Files persist after server stops.
 #   --host <bind-host>    Host/interface to bind (default: 127.0.0.1).
-#                         Use 0.0.0.0 in remote/containerized environments.
-#   --url-host <host>     Hostname shown in returned URL JSON.
+#                         Keep the loopback default and use port forwarding if
+#                         the URL is unreachable. A non-loopback bind requires
+#                         separate explicit user approval; approving the visual
+#                         preview is not approval to expand the listen scope.
+#   --url-host <host>     Hostname shown in returned URL JSON. This only changes
+#                         the displayed URL; it does not approve or change the
+#                         bind address.
 #   --idle-timeout-minutes <n>  Shut down after n minutes idle (default 240 = 4h).
 #   --open                Auto-open the browser on the first screen (use only
 #                         after the user approves the visual companion).

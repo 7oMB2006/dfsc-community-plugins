@@ -11,7 +11,31 @@ tokens, repeated actions, a specific unexpected action.>
 
 Goal is a superpowers bug report: yes | no
 
+## Pre-analysis disclosure and consent (required before transcript content)
+
+Disclosure shown at: <ISO timestamp>
+Exact absolute session paths: <one per line>
+Intended range per path: <turn range, line range, or time window; no vague "relevant parts">
+Data categories to read: <human prompts, assistant messages, tool calls/results, timestamps, usage counters, model/provider metadata, injected messages, embedded file content, or the approved subset>
+Controller model/provider: <model — provider — local/cloud/unknown>
+Egress notice given: <local disk access is separate; approved excerpts enter model context; cloud providers receive them in model requests and excerpts may leave this machine; no GitHub search by default does not mean no network by default>
+Unknown routing and user decision: <none, or what was unknown and the explicit proceed/stop response>
+
+| Content-processing subagent | Dimension/task | Model | Provider | Local/cloud/unknown | Approved path and range |
+|---|---|---|---|---|---|
+| <analyst id> | <dimension> | | | | |
+
+User approval: pending | approved | denied
+Exact approval response and timestamp: <quote or precise reference; silence is not approval>
+Approval recorded before analysis: yes | no
+
+Any later change to a path, range, data category, or model/provider requires a
+new disclosure and approval recorded here before the changed read or dispatch.
+
 ## Sessions
+
+Content-dependent fields below stay blank until the approval above is
+recorded. Rejected candidates are not read unless they were in approved scope.
 
 | Role | Session id | Absolute path | Lines | Bytes | Longest line (bytes) | First prompt (first 120 chars) | First timestamp |
 |---|---|---|---|---|---|---|---|
@@ -23,6 +47,9 @@ Rejected candidates: <id — path — why rejected>, or "none".
 Session still running at read time: yes | no (mtime <ISO>, lines <N>)
 
 ## Environment
+
+Content-dependent observations such as models seen and historical skill
+activity stay blank until the pre-analysis approval above is recorded.
 
 - OS: <name and version>
 - Harness: <name> <version>

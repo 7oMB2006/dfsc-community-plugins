@@ -5,7 +5,9 @@ Inputs:
 - CASE: absolute path of the diagnosed session's case file. Read it first
   for the context-safety rules, discovered record meanings, and extraction
   commands to use.
-- CANDIDATE: absolute path of one session transcript to examine.
+- CANDIDATE: absolute path of one session transcript to examine. It must
+  be listed in CASE with recorded user approval for this path, range, data
+  categories, and your model/provider route. If not, stop without reading.
 - SIGNATURE: a list of markers. Each marker is one of:
   - `skill-sequence: <skill A> then <skill B> within <n> turns`
   - `error-string: "<text>"`

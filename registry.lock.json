@@ -1561,7 +1561,7 @@
       "id": "superpowers",
       "source": {
         "repository": "Niangaol/superpowers-dfsc",
-        "commit": "35a21133a6702e3cade167030ee74be0bad5417e",
+        "commit": "2ad11d7ca04e393a13b3a1dd0a2b9a4251a60853",
         "path": "plugins/superpowers"
       },
       "files": [
@@ -1579,9 +1579,9 @@
         },
         {
           "path": "README.md",
-          "gitBlobSha": "104d2d8eae518e4b44664ae6b58a7e53833acacc",
-          "sha256": "a786dc39119bdb2ae40913b8a6f7d4e1f10f91d82da0da14f4c5ab0930ed7c7d",
-          "size": 10721
+          "gitBlobSha": "eb894621e3d1ec4a0aea9cb4221f082f02220f72",
+          "sha256": "3ff3bd26fa9bfea8701efbd0aaa68fded89ec707617da2fc665bcdfd066d79f1",
+          "size": 12146
         },
         {
           "path": "dfsc.plugin.json",
@@ -1621,9 +1621,9 @@
         },
         {
           "path": "skills/brainstorming/scripts/start-server.sh",
-          "gitBlobSha": "f6d538a47b14aed925a856e34411ba8258ec54c9",
-          "sha256": "314dd68dc00e8dd94c7491aca8a5f004c7fddffc161e2b07482f29f48d13659a",
-          "size": 7315,
+          "gitBlobSha": "3a3022605eeaf4fb6fa5a945fa381b5207b87ddb",
+          "sha256": "aed4eab89333406ad7797592b3430521f4b14698f1466fcc8ea93c04fa38c282",
+          "size": 7692,
           "mode": "100755"
         },
         {
@@ -1635,21 +1635,21 @@
         },
         {
           "path": "skills/brainstorming/visual-companion.md",
-          "gitBlobSha": "8dca065bd9adb9d4fa82a66acbb4176ea23259c6",
-          "sha256": "6ffcb038b53254bd31debaa15e12dcd4ff24bd63d690e0b644ac6396701cf2e2",
-          "size": 13413
+          "gitBlobSha": "d6b3a323104bab2a4bf954305ae0f4153a91fee5",
+          "sha256": "35b1ae17a79d321012ffb3faca432130fc3245236ed74d3b2c0e5b3914f832cc",
+          "size": 14319
         },
         {
           "path": "skills/diagnosing-superpowers/SKILL.md",
-          "gitBlobSha": "d2ba50e4b1b538a0d3b8b43845ad7bd485dd7a94",
-          "sha256": "989e223bbe30f95ad5b4469ad6b31d1b95b55aec65f6ff5031485f2e56d5018d",
-          "size": 7628
+          "gitBlobSha": "ca531083c7906f7253f7c85257f9f83079fd644c",
+          "sha256": "9591c50d999eb5290a79374a496e4d2deff22ec80cc253fb4eaece5d8aeb09fd",
+          "size": 11069
         },
         {
           "path": "skills/diagnosing-superpowers/prompts/analyst-common.md",
-          "gitBlobSha": "d7c4033065f1390b4bb681a5d81968cd2190867d",
-          "sha256": "88801c36070be2a54a8a9a29632b01ab21db053e2e76ee49b5252a9b74ca4090",
-          "size": 1582
+          "gitBlobSha": "52067c1a767895cd0bcffafbe96ecaec9fb8e715",
+          "sha256": "1470573c81fce906b31d64266612ac2e5f4f56f3e4581e4b43a997a6638d0a90",
+          "size": 2086
         },
         {
           "path": "skills/diagnosing-superpowers/prompts/cost-and-time.md",
@@ -1695,9 +1695,9 @@
         },
         {
           "path": "skills/diagnosing-superpowers/prompts/similar-session.md",
-          "gitBlobSha": "d012001d25ead6f885b229edf3cbd2f0f8ca8de9",
-          "sha256": "b190f713b463df2bb5ec3914647e204074d1bd50643a53159db6d13cace916c1",
-          "size": 1711
+          "gitBlobSha": "fc81e2e97e7b338246b4029c01863cb6cef156c6",
+          "sha256": "ac566f6823b355ba7696bf1ad558d048befcb41d3ad1b8364c6184efb3b88bf6",
+          "size": 1869
         },
         {
           "path": "skills/diagnosing-superpowers/prompts/skill-timeline.md",
@@ -1713,9 +1713,9 @@
         },
         {
           "path": "skills/diagnosing-superpowers/references/context-safety.md",
-          "gitBlobSha": "be09ed84fb5c30b770f3700b723c64adbe4f09ae",
-          "sha256": "e6be2bd3495f454d4bedee9484d728d245d1fa656e11fc4ceec5693c16e4730a",
-          "size": 990
+          "gitBlobSha": "6e4c87de1aa3079c2ff591c8a8ae2582a6dd0067",
+          "sha256": "e0b527cc03b09ca27d0a980664009cc60544dda5fddae183745a6429ee1beb86",
+          "size": 1905
         },
         {
           "path": "skills/diagnosing-superpowers/references/github-issues.md",
@@ -1731,9 +1731,9 @@
         },
         {
           "path": "skills/diagnosing-superpowers/references/session-discovery.md",
-          "gitBlobSha": "d069ff8b975e31997dd3196b53d95d261c6b24af",
-          "sha256": "6d1dced083e5d978448a78df298cf515531b0eb39b2854a4a2afbffeb69a7435",
-          "size": 1859
+          "gitBlobSha": "659bb28b6af29c8da4facea45fe4ec7d2944c03d",
+          "sha256": "829e60f51dd3d00b65de7baf74eea28c825154981a9ca34cc1f0f98a4fa45269",
+          "size": 4265
         },
         {
           "path": "skills/diagnosing-superpowers/templates/bundle-README.md",
@@ -1743,9 +1743,9 @@
         },
         {
           "path": "skills/diagnosing-superpowers/templates/case.md",
-          "gitBlobSha": "c1a182beefa64a5f92ff33074aa8b7246d33c205",
-          "sha256": "597892462be83bc478536ec91f7c285f6dd25d119c560734a3a180fe8471301d",
-          "size": 2983
+          "gitBlobSha": "295c293b8f41ef67044c013fd8d992a348d62886",
+          "sha256": "0cfb35df3bf279827bb0385378e27f96615ee13a31af6147c6df439ee9ac3a1b",
+          "size": 4667
         },
         {
           "path": "skills/diagnosing-superpowers/templates/issue.md",

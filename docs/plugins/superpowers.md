@@ -4,12 +4,18 @@
 
 ## 相对上游的改动
 
-技能文档（各 `SKILL.md` 与其 `references/`、`prompts/`、`templates/`）除下述一处外保持上游原文。**代码改动**是可视化伴侣的脚本 `skills/brainstorming/scripts/server.cjs`：
+技能文档（各 `SKILL.md` 与其 `references/`、`prompts/`、`templates/`）的适配改动如下。**代码改动**是可视化伴侣的脚本 `skills/brainstorming/scripts/server.cjs`：
 
 - 品牌 Logo 改为显式 opt-in（`BRAINSTORM_BRAND_LOGO=1`），默认只渲染文字标志。上游默认会从 `primeradiant.com` 加载一张 Logo 图片（查询串带版本号，用于粗算使用人数，不含项目内容或提示词）。
 - 品牌区块的外链补 `rel="noreferrer noopener"`。
 
-**技能文档改动**仅限 `skills/diagnosing-superpowers/`：`SKILL.md` 的步骤 5 与 `references/github-issues.md` 增加了「联网搜索前先展示脱敏搜索词并获确认」，Hard rules 多一条 `Network needs a yes`，Red Flags 多一行。这是本市场对诊断流程的唯一修改——上游在判定可能相关时会直接搜 GitHub，搜索词可能带上项目名或错误原文。其余 14 个技能文档与所有 `prompts/`、`templates/` 未改动。
+**技能文档改动**：
+
+- `skills/diagnosing-superpowers/`：在读取任何会话正文或字段前，先披露精确绝对路径、计划范围、数据类别、控制器与每个内容处理子代理的模型/提供商，区分本机磁盘访问与云模型外发，并把范围、路由和用户明确批准写入 case 文件。模型/提供商未知时停止询问；范围或路由变化时重新披露。同步更新了工作流、Hard rules、Red Flags、`references/session-discovery.md`、`references/context-safety.md`、`prompts/analyst-common.md`、`prompts/similar-session.md` 与 `templates/case.md`。原有的 intake-before-analysis 与 context-safety 规则保留。
+- `skills/diagnosing-superpowers/SKILL.md` 与 `references/github-issues.md`：联网搜索前先展示脱敏搜索词并获确认；明确“默认不主动搜索 GitHub”不等于“默认不联网”。
+- `skills/brainstorming/visual-companion.md` 与 `scripts/start-server.sh`：无法连接时优先端口转发；非回环 `--host` 必须先取得单独明确批准，批准可视化预览不等于批准扩大监听范围。
+
+其余 14 个技能文档与所有其他 `prompts/`、`templates/` 未改动。
 
 除此之外还排除了上游各平台适配层、Claude Code 的 `hooks/`、维护脚本、测试与设计文档（见「依赖与生效方式」）。逐字节对照可用 `git diff` 查看上游 `22f0b463` 与本仓库固定提交之间的差异。
 
@@ -31,25 +37,29 @@
 ## 依赖与生效方式
 
 - **Bash**：部分技能自带 POSIX shell 脚本（如 SDD 工作区、任务简报、评审包、brainstorming 启动脚本），需要系统提供 `bash`/`sh`。
-- **Node.js（可选）**：仅 `brainstorming` 的可视化伴侣使用，会启动本机 `node` 进程（`server.cjs`）。**默认只绑定 `127.0.0.1` 并监听随机高位端口**（带令牌校验与闲置超时）；不启用可视化伴侣时不需要。绑定地址可被显式覆盖：`start-server.sh --host <地址>`（对应环境变量 `BRAINSTORM_HOST`），用于远程/容器环境从外部访问；不传时就是回环地址。
+- **Node.js（可选）**：仅 `brainstorming` 的可视化伴侣使用，会启动本机 `node` 进程（`server.cjs`）。**默认只绑定 `127.0.0.1` 并监听随机高位端口**（带令牌校验与闲置超时）；不启用可视化伴侣时不需要。绑定地址可被显式覆盖：`start-server.sh --host <地址>`（对应环境变量 `BRAINSTORM_HOST`），但**扩展到非回环地址必须先取得用户单独明确批准**；批准可视化预览不等于批准扩大监听范围。无法连接时优先使用端口转发，保持回环绑定。
 - 安装后按宿主提示重载会话；技能通过 `step.plugin.json` 的 `skills` 声明加载，用 `/skill:<名称>` 或按技能说明调用。
 - 上游的 Claude Code `hooks/` 未包含在本副本内（DFSC 无文件式 hooks），`using-superpowers` 的会话启动自动提示不会出现，可在项目 `AGENTS.md` 中写入指引。
 
 ## 网络行为
 
-- **默认无第三方请求。** 本副本把可视化伴侣的品牌 Logo 改为显式 opt-in：默认只渲染文字标志。上游默认会从 `primeradiant.com` 加载一张 Logo 图片（查询串带 Superpowers 版本号，用于粗算使用人数，不含项目内容或提示词）；本副本默认不加载。
+- **可视化伴侣自身默认不发起第三方请求。** 本副本把可视化伴侣的品牌 Logo 改为显式 opt-in：默认只渲染文字标志。上游默认会从 `primeradiant.com` 加载一张 Logo 图片（查询串带 Superpowers 版本号，用于粗算使用人数，不含项目内容或提示词）；本副本默认不加载。
 - 需要该 Logo 时设 `BRAINSTORM_BRAND_LOGO=1`；`SUPERPOWERS_DISABLE_TELEMETRY` / `DISABLE_TELEMETRY` / `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 任一为真时不加载。关闭方式就是把 `BRAINSTORM_BRAND_LOGO` 去掉或设为 `0`。
 - 页面内保留一个指向 `github.com/obra/superpowers` 的普通链接，只在用户点击时跳转，不自动请求。
-- 可视化伴侣的 WebSocket 与静态资源只连本机回环地址（默认绑定 `127.0.0.1`；若用 `--host` 改绑到非回环地址，页面与 WebSocket 会随该地址走，届时由使用者自行承担暴露面）。
+- 可视化伴侣的 WebSocket 与静态资源只连本机回环地址（默认绑定 `127.0.0.1`）。若用 `--host` 改绑到非回环地址，页面与 WebSocket 会随该地址走，届时由使用者自行承担暴露面；此操作需要单独明确批准，不能把预览批准当作监听范围批准。
 
 ## 权限与数据范围
 
-- 技能默认只做本地诊断，不联网；脚本仅操作当前项目目录与临时目录。唯一可能的联网动作是查 GitHub issue，需先向你展示脱敏后的搜索词并获确认。
+- 诊断默认不主动搜索 GitHub，但**从本机磁盘读取的会话摘录会进入模型上下文**。控制器或内容处理子代理使用云模型时，这些摘录会随模型请求离开本机；是否外发取决于实际模型/提供商路由，不能把“不搜索 GitHub”等同于“不联网”。脚本本身仅操作当前项目目录与临时目录。
 - 可视化伴侣默认在本机回环地址监听，不上传数据；会话文件默认写入系统临时目录，可用 `--project-dir` 落到项目内。
 
 ### `diagnosing-superpowers` 会读写什么
 
 这个技能用于复盘"会话为什么跑偏"，接触的数据比普通技能多，使用前请知悉：
+
+**读取前的披露与同意闸门**
+
+读取任何会话正文或字段之前，技能必须列出每个会话的精确绝对路径、计划读取的轮次/行号/时间范围和数据类别，并说明控制器及每个分析子代理的模型与提供商。若模型或提供商未知，必须停止并询问是否继续，不能静默读取。技能还会说明：本机磁盘访问与模型提供商外发是两件事；已批准的摘录会进入模型上下文，云模型提供商可能随请求收到这些摘录。披露范围、模型路由、云外发提示和用户的明确批准会先写入 case 文件，然后才开始分析。
 
 **读取（本机，只读）**
 - 宿主的历史会话记录：当前会话或用户指定的会话 id / 路径，含对话消息、工具调用与结果、时间戳、用量计数。
@@ -62,17 +72,18 @@
 - 当前工作区：报告正文（`report.md`）与可选的 issue 草稿，便于直接查看。
 - 系统临时目录：中间脚本与产物。
 
-**何时才外发（默认都不会发生）**
+**外发路径与批准边界**
 
 | 动作 | 触发条件 | 外发内容 |
 | --- | --- | --- |
+| 模型提供商请求 | 读取前披露精确路径、范围、数据类别、控制器和每个内容处理子代理的模型/提供商，并获明确批准 | 已批准的会话摘录与 case 上下文；云提供商会随模型请求收到它们 |
 | 查 GitHub issue | 用户要求，或报告判定可能相关时，技能会**先展示脱敏后的搜索词并获确认**，确认后才联网 | 只有确认过的搜索关键词，不含会话内容 |
 | 导出诊断包 | **仅用户明确要求** | 会话内容，按用户选择的脱敏级别（skeleton / evidence / full）处理后打包 |
 | 创建 GitHub issue | **仅用户批准确切文本后** | issue 正文（由诊断结论整理） |
 
-导出与建 issue 都设有人工闸门：导出必须先跑 scrub + scrub-audit 直到审计通过，再把清单与脱敏日志交给用户看，**批准后**才打包；建 issue 必须先展示确切文本并获批准。脱敏仍可能遗漏，用户需自行复核每个文件后再分享。
+模型请求的批准边界由读取前闸门管理；GitHub 搜索、导出与建 issue 仍需各自单独批准。导出必须先跑 scrub + scrub-audit 直到审计通过，再把清单与脱敏日志交给用户看，**批准后**才打包；建 issue 必须先展示确切文本并获批准。脱敏仍可能遗漏，用户需自行复核每个文件后再分享。
 
-`gh`、`curl` 等命令由技能在需要时显式调用；不使用它们时不会产生网络请求。
+`gh`、`curl` 等命令由技能在需要时显式调用；不使用它们时不会主动发起 GitHub/HTTP 搜索，但模型提供商请求仍可能因读取已批准摘录而发生。
 
 ## 停用与卸载
 
@@ -124,7 +135,7 @@ npm run test:superpowers
 # = node tests/plugins/superpowers/no-third-party-assets.mjs && node tests/plugins/superpowers/market-installed-scripts.mjs
 ```
 
-- `tests/plugins/superpowers/no-third-party-assets.mjs`：真实启动 `server.cjs`，走 bootstrap → 内容页两步请求，检查默认配置下没有任何第三方资源请求。
+- `tests/plugins/superpowers/no-third-party-assets.mjs`：真实启动 `server.cjs`，走 bootstrap → 内容页两步请求，断言默认启动报告 `host: 127.0.0.1`，并检查默认配置下没有第三方资源请求。
 - `tests/plugins/superpowers/market-installed-scripts.mjs`：把 `plugins/superpowers` 导出成独立安装副本，在临时 Git 仓库里实跑 10 个脚本的检查与 7 条真实流程：`task-start`、`task-brief`、`sdd-workspace`、`sdd-repo`、`review-package`、`task-done`、`find-polluter.sh`。
 
 注意：Windows 下该脚本把 `executable` 记为 `null`（Git 不还原权限位，`spawn` 直接执行会 ENOENT），统一用 `bash <脚本>` 调用；可执行位本身在 Git 索引与 POSIX 平台上验证。脚本内容与上游仓库根目录的同名文件一致，但**不随插件分发**（只在仓库 `tests/` 中）。

@@ -33,8 +33,10 @@ The server watches a directory for HTML files and serves the newest one to the b
 ## Starting a Session
 
 ```bash
-# Start AFTER the user approves the companion. --open auto-opens their browser on
-# the first screen; --project-dir persists mockups and enables same-port restart.
+# Start AFTER the user approves the companion. This approves the preview only;
+# it does not approve binding to a non-loopback address. --open auto-opens their
+# browser on the first screen; --project-dir persists mockups and enables
+# same-port restart.
 bash scripts/start-server.sh --project-dir /path/to/project --open
 
 # Returns: {"type":"server-started","port":52341,
@@ -92,16 +94,21 @@ bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
 
 **Other environments:** The server must keep running in the background across conversation turns. If your environment reaps detached processes, use `--foreground` and launch the command with your platform's background execution mechanism.
 
-If the URL is unreachable from your browser (common in remote/containerized setups), bind a non-loopback host:
+If the URL is unreachable from your browser (common in remote/containerized setups), keep the default loopback bind and use port forwarding first:
+
+1. Forward a port on the browser machine to `127.0.0.1:PORT` on the server machine, where `PORT` is the reported server port. For example, an SSH tunnel from the browser machine might use `ssh -L 52341:127.0.0.1:52341 user@server` when the server reported port `52341`.
+2. Open the forwarded `localhost` URL on the browser machine, preserving the complete `?key=…` query string.
+
+Only if port forwarding is not viable, explain the exposure and ask for separate explicit approval before binding a non-loopback host. Approval to use the visual companion is not approval to expand the listen scope. After that separate approval, you may use:
 
 ```bash
 bash scripts/start-server.sh \
   --project-dir /path/to/project \
   --host 0.0.0.0 \
-  --url-host localhost
+  --url-host <reachable-host>
 ```
 
-Use `--url-host` to control what hostname is printed in the returned URL JSON.
+Use `--url-host` only to control the hostname printed in the returned URL JSON; it does not grant approval or change the bind address by itself. Without separate approval, do not pass a non-loopback `--host`.
 
 ## The Loop
 

@@ -37,10 +37,14 @@ function get(port, pathname, cookie) {
 
 /** 起一个 server.cjs，返回 { port, key, stop }。 */
 async function startServer(sessionDir, extraEnv = {}) {
+  const env = { ...process.env };
+  // This suite tests the default bind, not a developer shell's override.
+  delete env.BRAINSTORM_HOST;
+  delete env.BRAINSTORM_URL_HOST;
   const child = spawn(process.execPath, ['scripts/server.cjs'], {
     cwd: skillDir,
     env: {
-      ...process.env,
+      ...env,
       BRAINSTORM_DIR: sessionDir,
       BRAINSTORM_IDLE_TIMEOUT_MS: '20000',
       ...extraEnv,
@@ -56,8 +60,9 @@ async function startServer(sessionDir, extraEnv = {}) {
   while (Date.now() < deadline) {
     const port = out.match(/"port":(\d+)/);
     const key = out.match(/[?&]key=([a-f0-9]+)/);
-    if (port && key) {
-      return { port: Number(port[1]), key: key[1], stop: () => child.kill() };
+    const host = out.match(/"host":"([^"]+)"/);
+    if (port && key && host) {
+      return { port: Number(port[1]), key: key[1], host: host[1], stop: () => child.kill() };
     }
     if (child.exitCode !== null) break;
     await new Promise((r) => setTimeout(r, 100));
@@ -86,6 +91,7 @@ try {
   await mkdir(join(dirA, 'content'), { recursive: true });
   const a = await startServer(dirA);
   try {
+    assert.equal(a.host, '127.0.0.1', '默认启动必须在 server-started 中报告回环绑定主机');
     const waiting = await get(a.port, `/?key=${a.key}`);
     await writeFile(join(dirA, 'content', 'screen-1.html'), '<h1>Hello screen</h1>');
     await new Promise((r) => setTimeout(r, 900));
@@ -103,6 +109,7 @@ try {
 
     report.cases.push({
       case: '默认配置',
+      host: a.host,
       contentPage: 'ok',
       waitingPage: waiting.status,
       thirdPartyRefs: refs,
