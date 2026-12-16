@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.0-preview.5（本地候选，尚未发布）
+
+- 在 Catalyst 托管设置页编辑独立模型连接、工具路径、Cookie 文件路径和各能力的 Broker 来源。Key 只写；会话重启后使用保存的来源。
+- 区分研究记录使用的模型选择版本和本次 MCP 启动绑定的 Broker 执行租约。租约变更时拒绝执行，不改用其他来源。
+- 保留 preview.4 的启动修复：以前的设置绑定已撤销时，仍可用当前安装收据启动；没有适用的保存协议时使用只读设置。
+- 工作台内的设置与 Broker 路由联动需要 DFSC #320 的能力；无托管工作台的正式 DFSC `v1.0.5` 继续从插件中心管理独立设置与模型来源。
+
+## 0.1.0-preview.4
+
+- 修复 DFSC 更新后旧 binding 仍处于撤销状态时，Catalyst WebUI 无法启动的问题。
+- WebUI 启动身份改用 `ConfigurationReader.installation()` 校验当前安装 receipt，不再要求旧设置 binding 有效。
+- 设置 binding 不可用时降级为只读未配置页面，账户模型与 Agent 面板仍可使用。
+- 统一 Catalyst、MCP 与插件运行时版本为 `0.1.0-preview.4`。
+
 ## 0.1.0-preview.3
 
 - 递增 DFSC 插件包版本，让已安装旧版 `0.1.0-preview.2` 的客户端能发现托管 WebUI 兼容性修复。内置 Catalyst runtime 不变。

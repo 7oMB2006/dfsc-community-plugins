@@ -1,6 +1,6 @@
 # Catalyst 跨平台视频与图文研究
 
-插件包版本 `0.1.0-preview.3`。本次递增版本以便已安装用户看到托管 WebUI 修复，内置 Catalyst runtime 不变。Catalyst 是从
+插件包版本 `0.1.0-preview.5`。本次加入从工作台编辑设置及 Broker 路由，并包含 preview.4 的托管启动修复：旧设置绑定撤销后，工作台仍从有效安装收据识别实例。Catalyst 是从
 [Bilibili Video Research](https://github.com/7oMB2006/Bilibili-Video-Research)
 演进而来的跨平台研究 MCP。本市场条目分发 DFSC 配套资源、Catalyst 内置
 runtime、原 WebUI、技能、`/catalyst` 命令、文档和图标；市场安装不会运行
@@ -22,9 +22,10 @@ Catalyst 最长 1800 秒的研究请求和启动、清理开销。
 
 ## 宿主与外部准备
 
-`dfsc.plugin.json` 声明 DFSC `>=1.0.0 <1.1.0`。这是作者声明的数值范围，
-不代表范围内每个构建都已通过原生安装验收；托管 WebUI 还需要支持
-`webui`、`local-ticket-v1` 和 `independent-settings-v1` 的 1.0.x 构建。
+未声明数值兼容范围。正式 Windows DFSC `v1.0.5` 不提供托管工作台，独立 MCP
+配置和模型来源仍在插件中心管理。右栏工作台需要托管 `webui`、`local-ticket-v1`
+和前端 SDK；只有 `independent-settings-v1` 时可编辑独立配置，没有设置适配器时
+为只读。完整的工作台设置与模型来源编辑需要 DFSC #320 的 `catalyst-settings-v1`。
 
 | 准备项 | 是否必需 | 说明 |
 | --- | --- | --- |
@@ -43,7 +44,7 @@ Catalyst 最长 1800 秒的研究请求和启动、清理开销。
    独立配置或未分配。
 5. 保存后按提示重启需要使用 Catalyst 的会话。
 6. 用 `/mcp` 或宿主工具列表确认 `catalyst__research` 已连接。
-7. 需要独立 Provider、工具路径或平台登录时，从插件详情启动并打开 WebUI。
+7. 有托管入口时可在插件详情启动并打开工作台；无入口时继续使用插件中心的独立配置。
 
 示例：
 
@@ -56,7 +57,7 @@ Catalyst 最长 1800 秒的研究请求和启动、清理开销。
 - DFSC Broker 使用当前登录账户和宿主授权；文本、图片、视频、ASR 可按能力分配。
 - 独立配置支持 StepFun、Gemini 和 OpenAI 兼容端点；Key 由 DFSC 私密保存，不回显。
 - 未分配、不可用或被拒绝的能力明确失败，不会自动切换到其他 Provider、账户或计费渠道。
-- WebUI 只编辑独立 Provider 和平台设置，不读取官方账户凭据，也不修改来源选择或授权。
+- 有 `catalyst-settings-v1` 时可在工作台保存独立 Provider、工具路径、平台 Cookie 文件路径和逐项模型来源。设置页面不返回 Key 或 Cookie 内容，实际 Broker 调用仍须向宿主授权。
 - 单独运行 `npm run setup` 仍使用 Catalyst 自己的 `.env`，不读写 DFSC 配置。
 
 ## 数据、进程与费用
@@ -80,19 +81,9 @@ BVR 条目继续保留，面向 Bilibili 专用场景和已有用户。Catalyst 
 
 ## 验证范围
 
-上游插件包 `0.1.0-preview.3` 已重新通过 DFSC 插件专项 6/6。此前 WebUI 修复提交 `e183feff860b6e0ff9f3feb0538777626bdf1fbe` 已通过：
-
-- `npm run typecheck`、`npm run build` 和 `git diff --check`。
-- `npm test`：757 项来源测试，753 通过、4 跳过、0 失败；DFSC 插件专项 6/6 通过。
-- `npm pack --dry-run`：227 个文件。
-- DFSC market staging：16.90 MiB，包内无 `.env`、Cookie、会话或日志。
-- staged runtime 的真实 stdio MCP 初始化与 11 个默认工具发现。
-- Playwright 桌面与 390px 窄屏设置页验收，无横向溢出。
-- DFSC 1.0.5 frontend host SDK 适配：账户模型面板、Agent 交接与托管页只读设置通过合成宿主验收。
-
-市场静态校验、固定 SHA 同步和来源锁另行验证。本次更新**未验证**真实 DFSC
-市场升级/回滚、真实 Provider、真实平台登录、账户计费、macOS/Linux 和长时间运行，
-不以静态通过替代。
+- Windows 正式 `v1.0.5` 的安装包内运行时与管理入口：一次性安装、保存并读回独立配置、枚举 11 个 MCP 工具、使用本地合成视频和兼容端点验证 `analyze_video`、卸载。未启动旧桌面窗口或验原生会话挂载。
+- Windows 含 #320 的 `3f873bb1e2cee3af4cf93c22e377abe7ab880eac`：验收工作台设置和模型来源保存、服务重启回读、旧票据拒绝；分别验证中国区 Step Plan 与开放平台的视频 Broker 路由，均使用夹具。
+- 未验证公开市场升级或回滚、实际模型与平台登录、计费、所有模型路由、macOS/Linux 和长时间运行。
 
 ## 许可证
 
