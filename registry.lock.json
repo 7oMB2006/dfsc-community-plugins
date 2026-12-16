@@ -1561,7 +1561,7 @@
       "id": "superpowers",
       "source": {
         "repository": "Niangaol/superpowers-dfsc",
-        "commit": "2ad11d7ca04e393a13b3a1dd0a2b9a4251a60853",
+        "commit": "60efe0f0206d1d2bf2e9433c6979147546cb84c2",
         "path": "plugins/superpowers"
       },
       "files": [
@@ -1579,9 +1579,9 @@
         },
         {
           "path": "README.md",
-          "gitBlobSha": "eb894621e3d1ec4a0aea9cb4221f082f02220f72",
-          "sha256": "3ff3bd26fa9bfea8701efbd0aaa68fded89ec707617da2fc665bcdfd066d79f1",
-          "size": 12146
+          "gitBlobSha": "d39fb6585e0a8986eb9a6bf2ef1c47b5764194b9",
+          "sha256": "228ba792207c1928dee7c9d9f9ab1473f7db5ddd2ee579eb1757bd5f44f9e5a9",
+          "size": 13349
         },
         {
           "path": "dfsc.plugin.json",
