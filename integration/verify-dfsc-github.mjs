@@ -177,7 +177,7 @@ try {
 
   const install = async () => {
     await center.getByRole('tab', { name: /^发现/u }).click();
-    await center.getByRole('textbox', { name: '搜索插件' }).fill(id);
+    await center.getByRole('searchbox', { name: '搜索插件', exact: true }).fill(id);
     const row = center.locator('.pc-plugin-row').filter({ has: page.getByRole('button', { name: '查看 GitHub 使用说明', exact: true }) });
     await row.getByRole('button', { name: '安装', exact: true }).click();
     await page.getByRole('dialog', { name: '安装 GitHub？', exact: true }).getByRole('button', { name: '安装插件', exact: true }).click();
@@ -241,7 +241,7 @@ try {
   assert.equal((await status()).enabled, true);
   await openMarketplace();
   await pluginCenter().getByRole('tab', { name: /^已安装/u }).click();
-  await pluginCenter().getByRole('textbox', { name: '搜索插件' }).fill(id);
+  await pluginCenter().getByRole('searchbox', { name: '搜索插件', exact: true }).fill(id);
   await pluginCenter().getByRole('button', { name: '查看 GitHub 使用说明' }).click();
   await uninstall();
   assert.equal((await status()).enabled, false);
