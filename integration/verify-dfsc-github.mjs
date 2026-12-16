@@ -201,6 +201,7 @@ try {
     await center.getByRole('button', { name: '卸载插件', exact: true }).click();
     const confirmation = page.getByRole('dialog', { name: '卸载插件', exact: true });
     await confirmation.getByRole('button', { name: '卸载插件', exact: true }).click();
+    await confirmation.getByText('插件已卸载', { exact: true }).waitFor();
     await confirmation.getByRole('button', { name: '关闭', exact: true }).click();
     await page.waitForFunction(async pluginId => !(await window.desktop.capabilityCatalog()).plugins.some(plugin => plugin.id === pluginId), id);
     assert.equal((await status()).installed, false);
