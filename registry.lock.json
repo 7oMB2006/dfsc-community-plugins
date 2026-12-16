@@ -159,15 +159,15 @@
       "id": "catalyst",
       "source": {
         "repository": "7oMB2006/Catalyst",
-        "commit": "f313466115af4c903facc07d0ce8b194a2910d0a",
+        "commit": "a99ed39ee87789201d49a19f3a44cbc7746ac72b",
         "path": "plugins/catalyst"
       },
       "files": [
         {
           "path": "CHANGELOG.md",
-          "gitBlobSha": "e98ce3d5bc1572396f5221dfe024576aa9c0e26c",
-          "sha256": "12d21f3c9e0a1cdc39f5fff7f2009890a95fa02c581cdbbf701a9689ab5d215e",
-          "size": 1497
+          "gitBlobSha": "211dd8b7d27907d811d6260315713cfbfa342622",
+          "sha256": "83567f932ae7d4d5aaa9a5e00f05881208e70b15b1bab8f87553ebcc37aad087",
+          "size": 2652
         },
         {
           "path": "LICENSE",
@@ -177,9 +177,9 @@
         },
         {
           "path": "README.md",
-          "gitBlobSha": "4bc958e2a2599220b229f0c7b2510507b3a22007",
-          "sha256": "7a4249b6b00b3a2f2de5ba5c57ae6c1412575b30fef8d5517158587756a88636",
-          "size": 3883
+          "gitBlobSha": "ce3ec1e9ef0bdf53cb2bc836875e7a95f28e5321",
+          "sha256": "84610d636853d344d697bac670714f16c1f4067787a152146d8ee2b10df5fbde",
+          "size": 4074
         },
         {
           "path": "commands/catalyst.md",
@@ -195,9 +195,9 @@
         },
         {
           "path": "dfsc.plugin.json",
-          "gitBlobSha": "3b0f8706c6af6df54d9a90d2ef2b897a0d579333",
-          "sha256": "ea2407c4f676282e0bc5f828ee660bd5fd26dfb87bac85268986692b042ced23",
-          "size": 2656
+          "gitBlobSha": "4c69db0f52220bfe484af38049191d2aeb771623",
+          "sha256": "e8882872a417bb049da1c561bba0f5bf5b69d89a47050ab4e781d5170af4c146",
+          "size": 2626
         },
         {
           "path": "dfsc.release.json",
@@ -213,27 +213,33 @@
         },
         {
           "path": "dist/catalyst-webui.mjs",
-          "gitBlobSha": "3bb37af974f35c2b24e787e5ba97355f599e9b8e",
-          "sha256": "c1c63f02f55f5ee80d7846293d09d9c8d155aea255655cd87ec21c418ffe9517",
-          "size": 2729
+          "gitBlobSha": "8da7b3580a29d38fb7edcce344f816a5605a0688",
+          "sha256": "f8684f12f9642a89b0bda2fc83fcdb31730fd350972e23e6e99e75b0ec1bf8ac",
+          "size": 3282
+        },
+        {
+          "path": "dist/webui-settings-v1.txt",
+          "gitBlobSha": "590542d9b1b5f49984d4b58355242f479cb5d0cd",
+          "sha256": "9afa9b3d1e0e5076ff01bc72b40e8c9b2da6858242ee1f0be1cd1e4404b94c1b",
+          "size": 21
         },
         {
           "path": "docs/DFSC.en.md",
-          "gitBlobSha": "e9e74080f9e81c5d2fa613f8cc069fcfd09cadec",
-          "sha256": "0bcc06e2f7d0fe2f3ac8d37f6c2fc7c4380032224aaac94bc71debe7f9b3748b",
-          "size": 3247
+          "gitBlobSha": "daebb5c5f44bff811fec6dda13bb0c0c569d332f",
+          "sha256": "c1d2da950c85aae7d4ab522bbf46978872c7c43144e8b11d0981bf48505fdb86",
+          "size": 3570
         },
         {
           "path": "docs/DFSC.md",
-          "gitBlobSha": "ddadd190a3b5ab7158879ef27e91058f460c579c",
-          "sha256": "66a410115cebc6f2e4c43e739b1a550c78bec2f5db745df06fcc21562e9a6879",
-          "size": 3174
+          "gitBlobSha": "553810bb95c169bd68d1d078c76e5921bdd77e0c",
+          "sha256": "3e567866fc4427dd12f9c2880253d17f64d1d0ee4ef7fd637c13dc4773e1540c",
+          "size": 3448
         },
         {
           "path": "docs/WEBUI.md",
-          "gitBlobSha": "604ee5d0151c6ecc0d6d98f3cee29e5e9bb97a85",
-          "sha256": "3eca403dabef36705aa497120b0d04390176b81407b9421568ececb65e7b8bb9",
-          "size": 2595
+          "gitBlobSha": "96225d6f0db1a713f891def74f558dd330eefc61",
+          "sha256": "b5c8f10c91680e66b6ee42b1b84ab9f41ea4ac527b41396bed833baa6db26700",
+          "size": 3253
         },
         {
           "path": "icon.png",
@@ -266,28 +272,22 @@
           "size": 656
         },
         {
+          "path": "runtime/dist/chunk-4LDL36XI.js",
+          "gitBlobSha": "433d82a5fea047f503910c289aff4c8b41d5a74f",
+          "sha256": "80aeb829f734a1e2dd8dfdf0f45f5e37853a7802590e30ab03c8171103fa1325",
+          "size": 1474270
+        },
+        {
+          "path": "runtime/dist/chunk-4LDL36XI.js.LEGAL.txt",
+          "gitBlobSha": "ec8ce3461a68288673746ab7d92498e47c78ebcb",
+          "sha256": "9575d55b516ec864b655073090a4c8076d02ca3218dc35e052dceb607ea22939",
+          "size": 644
+        },
+        {
           "path": "runtime/dist/chunk-7OMEJN5D.js",
           "gitBlobSha": "914e64ec44612f6e0f8f1c6b0d000dcd44e04855",
           "sha256": "329c34295ce67d2989d4029826366f886d4c89de5e6da11725818dc6ab76ce61",
           "size": 1918
-        },
-        {
-          "path": "runtime/dist/chunk-HBPME6QH.js",
-          "gitBlobSha": "3814011aa29d486a1c4a8a0d5ef54d61fe20c317",
-          "sha256": "179203c203cb6beeb74a758168f76b05aa154ea48cc841ce55984a4e32817121",
-          "size": 3403
-        },
-        {
-          "path": "runtime/dist/chunk-IIMKEEBR.js",
-          "gitBlobSha": "76d1ed89c16e5c3c8d550fafa8636742414da487",
-          "sha256": "c9b2b18b9c3830380dac263928fc4e1c6636277aa87e4821f0bc067cc2a286d3",
-          "size": 1474270
-        },
-        {
-          "path": "runtime/dist/chunk-IIMKEEBR.js.LEGAL.txt",
-          "gitBlobSha": "ec8ce3461a68288673746ab7d92498e47c78ebcb",
-          "sha256": "9575d55b516ec864b655073090a4c8076d02ca3218dc35e052dceb607ea22939",
-          "size": 644
         },
         {
           "path": "runtime/dist/chunk-LF7BDYGK.js",
@@ -302,6 +302,12 @@
           "size": 2262
         },
         {
+          "path": "runtime/dist/chunk-Z4WEHGAQ.js",
+          "gitBlobSha": "5db1999e5d4b34a81872b05153f94ac49dc2df41",
+          "sha256": "f8ebdbc7fe39c8c10b36cf9d5f2881bdb627f57d2c58a57ef253bcc64320c245",
+          "size": 3533
+        },
+        {
           "path": "runtime/dist/config-AAL35EPD.js",
           "gitBlobSha": "b86f8b180fcd99aa344deb1309da17f3dcc61acd",
           "sha256": "bbfa0b6488060921a59edfd124556f13b1dd4f8a09f226f50081b50c50b2cac7",
@@ -309,8 +315,8 @@
         },
         {
           "path": "runtime/dist/dfsc-model-routing.js",
-          "gitBlobSha": "641eea4d45757114c03330aea81a721256266bf7",
-          "sha256": "cab4581bd12e0ff7582ef984738d70f7ee3a3cda39309e101fd5c9a93149d435",
+          "gitBlobSha": "63ecd5dc00e1dd08846ca22b04917df7a0ed020a",
+          "sha256": "5f593d1a98932b1def4941362349efe9df720a209e34cf77876903c96803d0a2",
           "size": 483
         },
         {
@@ -321,8 +327,8 @@
         },
         {
           "path": "runtime/dist/index.js",
-          "gitBlobSha": "03c0734716e3f81bffbd2b3654c68cdf6da96ed8",
-          "sha256": "0ad60707bb1aa879259aabcbe5e4ddc8b12dee9650fd35dc35743afa29e78724",
+          "gitBlobSha": "69a3e681013ee015d75741b416233fec329ba41f",
+          "sha256": "600804cd1574e5d0ae318b9646672bb1f8fdc047bfa9de021fc170ee20d38127",
           "size": 1633671
         },
         {
@@ -333,9 +339,9 @@
         },
         {
           "path": "runtime/dist/setup/dfsc.js",
-          "gitBlobSha": "97538306f947c2f642ce81f4e56461858ea8b028",
-          "sha256": "ebddf2b2f5c7ea4649da45481a91a07276305338f5dc9a4dcc714760970c74c1",
-          "size": 48432
+          "gitBlobSha": "c6512d1e8b4ebeeff29152f6b6f1dcd5ae4af75f",
+          "sha256": "07656a2917b852a8f96c0f9309bcbe3967730123bfec7fdfef5177074c2419db",
+          "size": 49957
         },
         {
           "path": "runtime/dist/src-6JQEMCY6.js",
@@ -1041,8 +1047,8 @@
         },
         {
           "path": "runtime/package.json",
-          "gitBlobSha": "880953748e1ed2e4a3bcaab3079eb2b750119462",
-          "sha256": "f1eb3249257f111ee338e3a509ceb6c00ae88a965266f9456f538b97428384db",
+          "gitBlobSha": "996524aea06bb8267176dd7c9dc9a23e523dfed6",
+          "sha256": "af56c15f32abdfd0f2d0efdabe167fad53d272ee06327c329556e3bf2195b89f",
           "size": 97
         },
         {
@@ -1053,9 +1059,9 @@
         },
         {
           "path": "runtime/web/setup/app.js",
-          "gitBlobSha": "60e3c075455c1f1c21e269e2949e32a86f0d6dc5",
-          "sha256": "ea473266f1de22f1a515cee5fed92216ff6024431a2bd4470c572d6e067cd80f",
-          "size": 24792
+          "gitBlobSha": "09b119d6aa6a818b9cfce8d312dfd3f1106295e2",
+          "sha256": "94eb3e21009bfb0cafe62e56a27b1479c1d46a55812a00fd4f566b3a2dd21440",
+          "size": 28729
         },
         {
           "path": "runtime/web/setup/dfsc-frontend.mjs",
@@ -1107,15 +1113,15 @@
         },
         {
           "path": "runtime/web/setup/index.html",
-          "gitBlobSha": "0e10455ecf99a6deeed0711dcb202bd180b35777",
-          "sha256": "405479a283d5c1e7f99c7aeecb1225097be5f932ceaf8d9ded932e35cbe94f32",
-          "size": 13995
+          "gitBlobSha": "f54bc581e6aa968934684f2c36c99e9b2ac1d158",
+          "sha256": "bdebbb702ae4b2cc98b5a8fef3324990f85ca9d4970a5e41292bf61b15b25039",
+          "size": 14865
         },
         {
           "path": "runtime/web/setup/style.css",
-          "gitBlobSha": "d5f99441d5694088176d360fc93dae0a3210e5d6",
-          "sha256": "16298ff804875e5a9ac7cba9b03d8d139cf2dd17fc98426814a9cb55c47b899d",
-          "size": 13519
+          "gitBlobSha": "439d0aa5120732c730e317f8a0a3fb3a875a4c2a",
+          "sha256": "5f405ad634aa3e5fd7bf44903552aa5e3d63a7355fca86200f5b5801da772835",
+          "size": 13685
         },
         {
           "path": "server/DFSC-LICENSE",
@@ -1125,15 +1131,15 @@
         },
         {
           "path": "server/UPSTREAM.md",
-          "gitBlobSha": "03bf213fa262438e930a878287709abeff73b0e3",
-          "sha256": "5e4d738babd279f0105da16767d1af3ffd9da35c0aa27dffabcda979bb9da771",
-          "size": 1473
+          "gitBlobSha": "a825cdfca28a34c6ec43f64ba9e0def8fbed5206",
+          "sha256": "1fdbe05e02d0f13b410c550d423d89cc207f944128c9ddd56ad04f3396b44f56",
+          "size": 1720
         },
         {
           "path": "server/configuration.mjs",
-          "gitBlobSha": "0a86d98fa45ada03b3334f92f09088426d2d3fc6",
-          "sha256": "b040059a741712be5f7f65f47db8c822238b8848d234cacdc49a847960f764f8",
-          "size": 5968
+          "gitBlobSha": "c24fffe63f7f58c7b4ae96b4d8b7c6ff2c2b9647",
+          "sha256": "593f72161d213d91c1ad80c77e79022484facc0d52ad1cd5fee0598dd9c77c51",
+          "size": 6822
         },
         {
           "path": "server/host-client/LICENSE",
@@ -1167,9 +1173,9 @@
         },
         {
           "path": "server/webui.mjs",
-          "gitBlobSha": "3bb37af974f35c2b24e787e5ba97355f599e9b8e",
-          "sha256": "c1c63f02f55f5ee80d7846293d09d9c8d155aea255655cd87ec21c418ffe9517",
-          "size": 2729
+          "gitBlobSha": "8da7b3580a29d38fb7edcce344f816a5605a0688",
+          "sha256": "f8684f12f9642a89b0bda2fc83fcdb31730fd350972e23e6e99e75b0ec1bf8ac",
+          "size": 3282
         },
         {
           "path": "skills/catalyst-research/SKILL.md",
@@ -1179,8 +1185,8 @@
         },
         {
           "path": "step.plugin.json",
-          "gitBlobSha": "336f2d5e44cf1439e7ae9bfa790d3583a59bb575",
-          "sha256": "b272a1b0c2f44fbfb4d34c8b33dbd8e7b8a1ac2b6f618459ff34635c2bc69856",
+          "gitBlobSha": "03ac2b8a86877e62f1551922040c40558cceb0d3",
+          "sha256": "32d27a806c7c848cb57a798082aaaae1f18aeda885e951a2646132760db80e4f",
           "size": 607
         }
       ]

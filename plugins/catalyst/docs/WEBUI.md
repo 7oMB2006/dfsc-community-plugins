@@ -5,10 +5,14 @@ JavaScript dependencies. Starting the WebUI does not require a source
 checkout, saved credentials, or a model provider. An optional local runtime
 override is available in the DFSC configuration.
 
-This preview requires a DFSC 1.0.x build with managed `webui`,
-`local-ticket-v1`, and the frontend host SDK. The offline `frontends` API
-does not launch the service or provide access to its host bridge. Older 1.0.x
-builds may still expose the MCP tools without the WebUI button.
+The hosted workbench needs managed `webui`, `local-ticket-v1`, and the frontend
+host SDK. The offline `frontends` API cannot launch the service or provide
+its host bridge. In-page Broker route selection requires
+`catalyst-settings-v1` from DFSC PR #320. Hosts that offer only
+`independent-settings-v1` can edit the independent configuration but not
+Broker routes from this page. Without either settings adapter the page
+is read-only. Published DFSC `v1.0.5` has no managed WebUI; use its plugin
+center for settings and model sources and run the MCP tools in a session.
 
 Start the service from the plugin's WebUI tab, using 8878 or a free custom
 port, then choose Open WebUI. The original Catalyst settings page opens in
@@ -17,13 +21,18 @@ restart it from the same tab; reopening a page does not start the service.
 
 The managed page reads the authenticated account model catalog through the
 frontend host SDK and can return a bounded setup summary to the bound Agent.
-Only DFSC assigns model capabilities, chooses the official account and models,
-and asks for Broker authorization. Independent provider, tool paths and
-platform Cookie files remain editable in the DFSC plugin configuration; the
-managed page is read-only for those settings on current 1.0.x builds. No route
-automatically falls back to a different source. Refresh the page to load newer
-settings and restart the current session in DFSC to apply saved changes. API
-keys are write-only and are never returned to the page.
+Startup identity is validated against the active installation receipt; a stale
+or revoked settings binding no longer prevents the service from opening. On
+a host supporting `catalyst-settings-v1`, the page edits independent provider,
+tool paths and supported Cookie file paths in DFSC's existing settings store.
+Choose a supported DFSC model, an explicit independent provider, or no model
+for each capability. The host validates the selected account and route and
+asks for Broker authorization when needed; a listed adapter is not an
+entitlement. Older hosts without the managed settings protocol still open
+the previous read-only view. A stale model source can be reselected in the
+page. No route falls back to another source. Refresh to load newer settings
+and restart the current session to apply a save. API keys are write-only,
+and the settings page never returns Cookie contents.
 
 `npm run setup` remains the standalone setup page. It uses its own `.env` and
 still offers Codex and Claude Code registration. It does not read or update
