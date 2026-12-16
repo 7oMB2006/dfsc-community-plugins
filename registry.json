@@ -40,7 +40,7 @@
       "description": "阶跃 StepAudio 语音合成 MCP 服务：文本转语音、音色列表、音色复刻，并附带可选本地 WebUI 工作台；模型与工具可分别选择 Broker 或独立 API 来源。",
       "source": {
         "repository": "7oMB2006/dfsc-stepaudio",
-        "commit": "2cadc80a2eb6faa6c74cb27132ffda481a1dceb3",
+        "commit": "bc633fc7d023df48f316b4a4f1c405ad971de6b4",
         "path": "plugins/dfsc-stepaudio"
       },
       "license": "MIT",
