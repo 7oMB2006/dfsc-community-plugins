@@ -1,0 +1,24 @@
+{
+  "id": "memory-hub",
+  "name": "记忆中枢",
+  "description": "按项目分库的本地长期记忆：retain / recall / reflect / memory_edit 等八个 MCP 工具；项目身份失败关闭，纯本地 JSON，不联网、不调用模型。",
+  "version": "0.2.1",
+  "icon": "icon.png",
+  "repository": "https://github.com/Niangaol/dfsc-memory-hub",
+  "skills": [
+    "skills"
+  ],
+  "commands": [
+    "commands"
+  ],
+  "mcpServers": {
+    "memory": {
+      "command": "node",
+      "args": [
+        "server/memory-hub.mjs"
+      ],
+      "startup_timeout_sec": 30,
+      "tool_timeout_sec": 60
+    }
+  }
+}
