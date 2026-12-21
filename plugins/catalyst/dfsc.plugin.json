@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "authors": [{ "name": "7oMB2006" }],
+  "maintainers": [{ "name": "7oMB2006" }],
+  "license": "MIT",
+  "categories": ["research", "audio-video"],
+  "keywords": ["视频研究", "字幕", "语音转写", "长视频", "小红书"],
+  "documentation": { "readme": "docs/DFSC.md", "changelog": "CHANGELOG.md" },
+  "webui": {
+    "port": 8878,
+    "guide": "docs/WEBUI.md",
+    "auth": "local-ticket-v1",
+    "managedEntry": "dist/catalyst-webui.mjs",
+    "host": {
+      "version": 1,
+      "permissions": ["account.models", "agent.frontend", "agent.task"]
+    }
+  },
+  "locales": {
+    "zh": {
+      "description": "跨平台视频与图文研究 MCP，支持 B 站、YouTube、小红书、长视频断点续跑与证据定位。",
+      "documentation": { "readme": "docs/DFSC.md" }
+    },
+    "en": {
+      "description": "Cross-platform video and image-note research MCP with explicit evidence, source-time precision and resumable long-video checkpoints.",
+      "documentation": { "readme": "docs/DFSC.en.md" }
+    }
+  },
+  "requirements": {
+    "external": [
+      {
+        "name": "Node.js 24+",
+        "description": "需在运行 DFSC 的同一环境中提供 Node.js 24 或更新版本，并加入 PATH；插件不会自动安装运行时。",
+        "url": "https://nodejs.org/",
+        "optional": false
+      },
+      {
+        "name": "yt-dlp 与 FFmpeg",
+        "description": "媒体读取需要 PATH 中或显式配置的 yt-dlp 与 FFmpeg；打开 WebUI 不需要。YouTube 还需要 yt-dlp 的 EJS 运行时。",
+        "url": "https://github.com/7oMB2006/Catalyst#installation",
+        "optional": false
+      },
+      {
+        "name": "模型访问与额度",
+        "description": "独立配置需自备 StepFun、Gemini 或 OpenAI 兼容端点的 Key 与模型；调用可能消耗余额或套餐额度，安装不授予账户访问。",
+        "url": "https://github.com/7oMB2006/Catalyst/blob/main/docs/model-compatibility.md",
+        "optional": false
+      },
+      {
+        "name": "平台 Cookie（按需）",
+        "description": "仅在匿名访问不足或需要登录画质时，提供自己授权的本地 Cookie 文件；不绕过付费、私密或其他访问权限。",
+        "url": "https://github.com/7oMB2006/Catalyst/blob/main/README.zh-CN.md#%E9%80%82%E9%85%8D-bvr",
+        "optional": true
+      }
+    ]
+  },
+  "links": [
+    { "title": "Catalyst 项目文档 / Project documentation", "url": "https://github.com/7oMB2006/Catalyst" },
+    { "title": "提交问题 / Report an issue", "url": "https://github.com/7oMB2006/Catalyst/issues" }
+  ]
+}
