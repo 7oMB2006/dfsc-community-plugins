@@ -1,4 +1,4 @@
-// Optional native acceptance against a separately installed DFSC 0.6 desktop.
+// Historical Hermes acceptance against a separately installed DFSC 0.6 desktop.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -8,6 +8,9 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const registry = JSON.parse(await readFile(join(root, 'registry.json'), 'utf8'));
+const selected = registry.plugins.find(item => item.id === 'hermes-engineering-bridge');
+assert.ok(selected, 'Hermes is retired. Run this scenario from marketplace snapshot 95783284280e833976bfcffa4efa21002fc9894c (see README).');
 const desktop = process.env.DFSC_DESKTOP_ROOT;
 const requestedExecutable = process.env.DFSC_VERIFY_EXE;
 assert.ok(desktop && requestedExecutable, 'Set DFSC_DESKTOP_ROOT and DFSC_VERIFY_EXE to the tested desktop checkout and executable');
@@ -15,11 +18,6 @@ const executablePath = await realpath(requestedExecutable);
 const require = createRequire(join(resolve(desktop), 'package.json'));
 const { _electron: electron } = require('playwright');
 const { closeDesktopFixtureAndWait } = await import(pathToFileURL(join(resolve(desktop), 'scripts/close-desktop-fixture.mjs')).href);
-const registry = JSON.parse(await readFile(join(root, 'registry.json'), 'utf8'));
-// This v1 native scenario exercises the real engineering-evidence skill and help command.
-// Adding another registry entry must not silently change the scenario's target.
-const selected = registry.plugins.find(item => item.id === 'hermes-engineering-bridge');
-assert.ok(selected, 'This native scenario requires the hermes-engineering-bridge registry entry');
 const manifest = JSON.parse(await readFile(join(root, 'plugins', selected.id, 'step.plugin.json'), 'utf8'));
 const metadata = JSON.parse(await readFile(join(root, 'plugins', selected.id, 'dfsc.plugin.json'), 'utf8'));
 const expectedRequirements = { ...metadata.requirements,
