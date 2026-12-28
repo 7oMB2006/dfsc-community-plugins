@@ -17,15 +17,18 @@ async function filesBelow(directory) {
   return output;
 }
 
-test('catalyst market resource exposes the bundled preview.5 DFSC integration', async () => {
+test('catalyst market resource exposes the bundled preview.5.1 DFSC integration', async () => {
   const manifest = JSON.parse(await fs.readFile(join(plugin, 'step.plugin.json'), 'utf8'));
   const presentation = JSON.parse(await fs.readFile(join(plugin, 'dfsc.plugin.json'), 'utf8'));
   const settings = JSON.parse(await fs.readFile(join(plugin, 'dfsc.settings.json'), 'utf8'));
   const host = JSON.parse(await fs.readFile(join(plugin, 'dfsc.host.json'), 'utf8'));
   const runtime = JSON.parse(await fs.readFile(join(plugin, 'runtime', 'package.json'), 'utf8'));
   assert.equal(manifest.id, 'catalyst');
-  assert.equal(manifest.version, '0.1.0-preview.5');
-  assert.equal(runtime.version, '0.1.0-preview.5');
+  assert.equal(manifest.version, '0.1.0-preview.5.1');
+  assert.equal(runtime.version, manifest.version);
+  const workbench = await fs.readFile(join(plugin, 'runtime/web/setup/app.js'), 'utf8');
+  assert.match(workbench, /choices\.includes\("stepaudio-3-asr"\)/);
+  assert.match(workbench, /mode === "unconfigured"/);
   assert.equal(manifest.mcpServers.research.command, 'node');
   assert.deepEqual(manifest.mcpServers.research.args, ['server/start.mjs']);
   assert.equal(manifest.mcpServers.research.startup_timeout_sec, 120);
@@ -85,7 +88,7 @@ test('catalyst registry entry is pinned to the reviewed upstream resource', asyn
   assert.ok(entry);
   assert.deepEqual(entry.source, {
     repository: '7oMB2006/Catalyst',
-    commit: 'a99ed39ee87789201d49a19f3a44cbc7746ac72b',
+    commit: 'bcf31c03b8171aa019c44950decd0f58b72ad1c7',
     path: 'plugins/catalyst',
   });
   assert.equal(entry.license, 'MIT');

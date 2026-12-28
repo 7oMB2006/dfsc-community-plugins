@@ -1,6 +1,11 @@
 # Catalyst 跨平台视频与图文研究
 
-插件包版本 `0.1.0-preview.5`。本次加入从工作台编辑设置及 Broker 路由，并包含 preview.4 的托管启动修复：旧设置绑定撤销后，工作台仍从有效安装收据识别实例。Catalyst 是从
+插件包版本 `0.1.0-preview.5.1`。首次配置托管工作台时，如果国内 Step Plan 已向 Catalyst
+共享 `stepaudio-3-asr` 且宿主在语音转写候选中提供该模型，工作台会预选它。
+可改选或选择“不使用”再保存。已有配置、暂停状态、独立服务和旧宿主不会自动切换。
+预选不会发起转写，也不代表已授权。使用 BVR 的用户需要单独安装和配置 Catalyst。
+
+Catalyst 是从
 [Bilibili Video Research](https://github.com/7oMB2006/Bilibili-Video-Research)
 演进而来的跨平台研究 MCP。本市场条目分发 DFSC 配套资源、Catalyst 内置
 runtime、原 WebUI、技能、`/catalyst` 命令、文档和图标；市场安装不会运行
