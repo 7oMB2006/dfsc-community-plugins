@@ -57,12 +57,11 @@ Git 来源需要本机可用的 Git。公开 Git 源可直接访问；私有 Git
 
 | 插件 | 资源版本 | 提供内容 | 配套要求 |
 | --- | --- | --- | --- |
-| [Hermes x DFSC](docs/plugins/hermes-engineering-bridge.md) | 0.3.0 | 顶栏状态面板、四步连接引导、随包指南与工程证据资源 | 需支持所选协议的 DFSC 构建、Hermes 与独立 companion 0.2.0；通用模式不依赖飞书 |
 | [阶跃 StepAudio 语音](#stepaudio-webui) | 0.4.0 | 语音合成、音色查询与复刻 MCP | Node.js 20+；此版市场包的可选 WebUI 无法启动 |
 | [Catalyst 跨平台研究](docs/plugins/catalyst.md) | 0.1.0-preview.5.1 | B 站、YouTube、小红书视频与图文研究 MCP、内置 WebUI、技能与 `/catalyst` | Node.js 24+、媒体工具与模型额度；首次预选 ASR 3 需支持该模型的 DFSC 托管工作台及国内 Step Plan |
 | [星辰巡航](docs/plugins/stellar-cruise.md) | 0.2.0 | 双龙星海动态主题、石墨阅读面板与铅笔细线 | DFSC 1.x；Windows x64 正式版 1.0.0 已验证。安装后在「外观」手动启用 |
 
-工程桥的独立项目继续在 [7oMB2006/hermes-engineering-bridge](https://github.com/7oMB2006/hermes-engineering-bridge) 维护。本市场收录其中的 DFSC 资源目录；市场安装不会自动安装 Hermes companion、创建飞书机器人或授予工程权限。宿主安装器和 companion 按各自指南单独取得与安装。
+[Hermes x DFSC 工程桥](docs/plugins/hermes-engineering-bridge.md) 已从市场撤下，新工程派工请使用 DFSC 百工。撤下不会卸载本地插件或 companion、停止已有任务，也不会把配置或授权迁移给百工。
 
 BVR 已从市场撤下，视频研究由 [Catalyst](docs/plugins/catalyst.md) 接替。
 已有安装、配置和研究结果不会被删除。请单独安装 Catalyst、配置并授权后使用 `/catalyst`。
@@ -144,15 +143,16 @@ node scripts/check-plugin-metadata.mjs
 node scripts/check-theme-pack.mjs
 ```
 
-使用已有 DFSC 0.6 开发环境和实际应用做原生市场验收：
+`integration/verify-dfsc.mjs` 是 Hermes 工程桥的历史原生验收，依赖其图标、技能和命令。
+仅在[撤下前的市场快照](https://github.com/7oMB2006/dfsc-community-plugins/tree/95783284280e833976bfcffa4efa21002fc9894c)中配合 DFSC 0.6 使用，市场来源也须固定到该快照，不能使用当前清单或远端 main：
 
 ```sh
 DFSC_DESKTOP_ROOT='/absolute/path/to/desktop/checkout/Desktop' \
 DFSC_VERIFY_EXE='/absolute/path/to/app/executable' \
-node integration/verify-dfsc.mjs /absolute/path/to/dfsc-community-plugins
+node integration/verify-dfsc.mjs
 ```
 
-最后一个参数也可使用市场 Git 地址。检查在一次性 DFSC 数据目录内验证市场发现、UI 安装、技能／命令加载、卸载和重装，证据写入 `test-results/`；不修改真实账户或工程任务。
+检查在一次性 DFSC 数据目录内验证市场发现、UI 安装、技能／命令加载、卸载和重装，证据写入 `test-results/`；不修改真实账户或工程任务。
 本地 Git 工作目录会通过 `file://` 原生 Git 来源验证，避免把忽略文件复制进市场快照；这不替代 GitHub 私仓网络认证的单独检查。
 
 `integration/verify-custom-background.mjs` 只适用于仍包含兼容插件的历史市场和 #223 旧宿主，
@@ -163,13 +163,13 @@ node integration/verify-dfsc.mjs /absolute/path/to/dfsc-community-plugins
 按 `registry.json` 中固定提交同步一个条目：
 
 ```sh
-python3 scripts/sync-plugin.py --plugin hermes-engineering-bridge
+python3 scripts/sync-plugin.py --plugin catalyst
 ```
 
 私有上游可通过已有的 `GH_TOKEN` 或 `GITHUB_TOKEN` 提供读取权限；工具不读取本机其他 CLI 账号的配置，也不把令牌写入清单。离线同步必须已有匹配的锁定记录：
 
 ```sh
-python3 scripts/sync-plugin.py --plugin hermes-engineering-bridge --source-dir /absolute/path/to/plugin-directory
+python3 scripts/sync-plugin.py --plugin catalyst --source-dir /absolute/path/to/plugin-directory
 ```
 
 `--source-dir` 指向直接包含 `step.plugin.json` 的目录；文件清单与哈希须和锁定记录一致。修改来源提交、依赖或权限需求后，先审核变更，再运行同步、校验和测试。收录流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。

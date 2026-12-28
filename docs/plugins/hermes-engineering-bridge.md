@@ -1,6 +1,8 @@
 # Hermes x DFSC
 
-这是 DFSC 社区市场中的 `hermes-engineering-bridge` 资源插件，资源版本 **0.3.0**，许可证 **MIT**。
+**已从社区市场撤下。** 新工程派工请使用 DFSC 百工。撤下不影响已安装的插件、companion、已有任务或已授权目录，也不会自动迁移任务、配置或授权。
+
+以下为 `hermes-engineering-bridge` **0.3.0** 的旧版指南，许可证 **MIT**。
 
 ## 安装后提供什么
 
@@ -27,10 +29,9 @@ companion 是本项目维护的 Hermes 侧插件，不是 Hermes 官方组件。
 需要的工具审批仍由本机用户处理，不开放远程审批。旧 DFSC Hermes 专版模式
 继续使用原协议及飞书工程授权，不会自动切换或降级；不要混用两种模式的配对文件。
 
-## 安装与配套指南
+## 已安装用户的配套指南
 
-在 DFSC 的「市场来源」添加社区市场，在「发现」安装 `hermes-engineering-bridge`。
-安装后点击 Hermes 顶栏图标查看状态；从「打开完整工作台」进入「连接」，
+点击 Hermes 顶栏图标查看状态；从「打开完整工作台」进入「连接」，
 选择、更换或忘记本机 profile。缺少组件时按四步卡片进入对应随包指南。
 旧宿主在插件详情阅读“开始使用”；技能与命令的生效按宿主提示重载会话。
 入门指南位于资源包的 `docs/START.md` 等文件，展示清单明确引用，不依赖被市场覆盖的 README。
@@ -60,19 +61,17 @@ companion 是本项目维护的 Hermes 侧插件，不是 Hermes 官方组件。
 忘记选择不修改原 profile 或配对文件；资源更新后需重新选择。
 用户主动进行真实练习仍可能使用其现有模型或服务并产生对应费用。
 
-## 更新、停用与卸载
+## 停用与卸载
 
-刷新市场不会更新已经安装的副本。支持更新操作的宿主使用插件中心的更新入口；
-旧宿主按其说明卸载旧资源、重新安装并重载会话。卸载本资源条目只移除指南、
+撤下后不再通过本市场提供安装或更新。卸载本资源条目只移除指南、
 入口声明、技能和命令等资源。
 
 停用完整工程桥按配套项目指南分别处理宿主接入、Hermes 插件与智能体登记。资源卸载不会撤销身份权限或停止正在执行的工程。
 
 ## 来源与验证范围
 
-上游为 [7oMB2006/hermes-engineering-bridge](https://github.com/7oMB2006/hermes-engineering-bridge)。
-当前固定提交与文件哈希以社区市场的 `registry.json`、`registry.lock.json` 为准；
-本说明由社区市场维护。所有新页面、展示清单和原始图标随固定来源同步并锁定。
+旧版资源来自 [7oMB2006/hermes-engineering-bridge 固定提交](https://github.com/7oMB2006/hermes-engineering-bridge/tree/df523a05e45355d43b911cdb78c163a7a120b1dd/plugins/hermes-engineering-bridge)。
+历史清单和文件哈希见[撤下前的市场快照](https://github.com/7oMB2006/dfsc-community-plugins/tree/95783284280e833976bfcffa4efa21002fc9894c)及其[锁文件](https://github.com/7oMB2006/dfsc-community-plugins/blob/95783284280e833976bfcffa4efa21002fc9894c/registry.lock.json)。
 
 0.3.0 的资源结构、固定只读协议、受限指南引用、已确认图标及未新增执行入口有自动化检查。
 完整宿主和 companion 的既有验证不等于新入口已在所有已发布宿主可用，
