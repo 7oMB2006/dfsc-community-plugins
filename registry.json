@@ -14,17 +14,6 @@
       "readme": "docs/plugins/hermes-engineering-bridge.md"
     },
     {
-      "id": "bilibili-video-research",
-      "description": "BVR 视频研究：MCP、技能与 /bvr；需通用宿主 v1、Node.js 24+ 和另装新版 BVR 本体，显式选择跟随或独立配置。",
-      "source": {
-        "repository": "7oMB2006/Bilibili-Video-Research",
-        "commit": "3624427c4c9da65dc634cba1a65ff021d11194d2",
-        "path": "plugins/bilibili-video-research"
-      },
-      "license": "MIT",
-      "readme": "docs/plugins/bilibili-video-research.md"
-    },
-    {
       "id": "stellar-cruise",
       "description": "星辰巡航动态主题：双龙星海与石墨阅读面板；适用于 DFSC 1.x，安装后在「设置 → 外观」手动启用。",
       "source": {

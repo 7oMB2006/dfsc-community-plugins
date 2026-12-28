@@ -2,11 +2,6 @@
   "name": "dfsc-community",
   "plugins": [
     {
-      "name": "bilibili-video-research",
-      "source": "./plugins/bilibili-video-research",
-      "description": "BVR 视频研究：MCP、技能与 /bvr；需通用宿主 v1、Node.js 24+ 和另装新版 BVR 本体，显式选择跟随或独立配置。"
-    },
-    {
       "name": "catalyst",
       "source": "./plugins/catalyst",
       "description": "Catalyst 跨平台视频与图文研究 MCP：B 站、YouTube、小红书、长视频断点续跑与证据定位；内置 runtime 与 WebUI，支持 DFSC Broker 或独立模型配置。"
