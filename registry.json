@@ -18,7 +18,7 @@
       "description": "DFSC 项目 GitHub 工作区：连接账号，处理 Issue、PR、检查与 Release。需要包含原生 GitHub 集成的 DFSC 构建。",
       "source": {
         "repository": "7oMB2006/desktop-for-step-code",
-        "commit": "50f107ca543d1007556b906fec5a900ee6defcfd",
+        "commit": "4b88a8cb85a7ba33c1c12e7cf19f2195cb72284a",
         "path": "github-marketplace/plugins/dfsc-github"
       },
       "license": "MIT",
