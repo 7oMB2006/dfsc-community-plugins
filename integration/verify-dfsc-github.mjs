@@ -57,7 +57,12 @@ const screenshots = { pluginInstalled: false, githubSettings: false };
 async function captureScreenshot(name) {
   if (!page || page.isClosed()) return false;
   try {
-    await page.screenshot({ path: join(evidence, name), animations: 'disabled', timeout: 5000 });
+    const window = await application.browserWindow(page);
+    try {
+      const png = await window.evaluate(async win =>
+        (await win.webContents.capturePage(undefined, { stayHidden: true })).toPNG().toString('base64'));
+      await writeFile(join(evidence, name), Buffer.from(png, 'base64'));
+    } finally { await window.dispose(); }
     return true;
   } catch (error) {
     console.warn(`Supplemental screenshot ${name} was unavailable (${error?.name ?? 'Error'}).`);
@@ -278,7 +283,7 @@ try {
   result = { passed: true, platform: identity.platform, arch: identity.arch, appVersion: identity.version,
     executablePath, executableSha256: await sha256(identity.executable), appArchiveSha256: await sha256(identity.application),
     revision, marketRevision, resourceSource: lock.source, nativeDiscovery: true,
-    nativeUiInstallAndUninstall: true, installedBytesMatched: true,
+    nativeUiInstallAndUninstall: true, installedBytesMatched: true, packageIconDecoded: true,
     nativeSettingsToggle: true, settingsPersistedAcrossRestart: true, realGitHubAccount: false,
     builtInDisabledWithoutPackage: true, marketInstallDidNotEnableWorkspace: true,
     marketUninstallPreservedWorkspace: true, nativeDisableAfterUninstall: true,
