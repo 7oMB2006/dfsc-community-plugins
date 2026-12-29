@@ -13,7 +13,7 @@ const id = 'dfsc-github';
 const canonicalOrigin = 'https://github.com/7oMB2006/dfsc-community-plugins.git';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = join(root, 'plugins', id);
-const packageFiles = ['LICENSE', 'README.md', 'dfsc.plugin.json', 'step.plugin.json'];
+const packageFiles = ['LICENSE', 'README.md', 'dfsc.plugin.json', 'icon.png', 'step.plugin.json'];
 const { DFSC_DESKTOP_ROOT: desktop, DFSC_VERIFY_EXE: executable, DFSC_VERIFY_REVISION: revision,
   DFSC_VERIFY_MARKET_HTTPS_SHA: httpsRevision } = process.env;
 assert.ok(desktop && executable && /^[a-f0-9]{40}$/u.test(revision ?? ''),
@@ -24,6 +24,7 @@ const desktopRoot = await realpath(desktop);
 const executablePath = await realpath(executable);
 const { _electron: electron } = createRequire(join(desktopRoot, 'package.json'))('playwright');
 const desktopHelper = name => import(pathToFileURL(join(desktopRoot, 'scripts', name)).href);
+const { launchDesktopAcceptance } = await desktopHelper('desktop-acceptance.mjs');
 const { mkdtemp, removeTestProfile } = await desktopHelper('test-profile.mjs');
 const { closeDesktopFixtureAndWait } = await desktopHelper('close-desktop-fixture.mjs');
 const output = resolve(process.env.DFSC_VERIFY_OUTPUT ?? join(root, 'test-results', 'dfsc-github'));
@@ -66,7 +67,7 @@ async function captureScreenshot(name) {
 
 async function launch() {
   page = undefined;
-  application = await electron.launch({ executablePath, env, timeout: 60000 });
+  application = await launchDesktopAcceptance(electron, { executablePath, env, timeout: 60000 });
   const identity = await application.evaluate(({ app }) => ({
     executable: process.execPath, application: app.getAppPath(), userData: app.getPath('userData'), packaged: app.isPackaged,
     platform: process.platform, arch: process.arch, version: app.getVersion(),
@@ -140,7 +141,13 @@ try {
   const initiate = await page.evaluate(() => window.desktop.newIndependentSession());
   await page.evaluate(runtimeId => window.desktop.command('get_commands', undefined, runtimeId), initiate.runtimeId);
   const baseline = (await catalog()).plugins.map(plugin => plugin.id).sort();
-  assert.equal((await status()).installed, false);
+  const assertWorkspace = async (enabled, message) => {
+    const current = await status();
+    assert.equal(current.installed, true, message);
+    assert.equal(current.enabled, enabled, message);
+  };
+  assert.ok(!baseline.includes(id), 'Expected a clean profile without the marketplace package');
+  await assertWorkspace(false, 'The built-in workspace starts disabled without the marketplace package');
 
   const origin = httpsRevision ? canonicalOrigin : pathToFileURL(localMarket).href;
   if (httpsRevision) {
@@ -175,13 +182,24 @@ try {
     assert.deepEqual((await readdir(join(checkout, 'plugins', id))).sort(), packageFiles);
   }
 
+  const iconUrl = `data:image/png;base64,${(await readFile(join(source, 'icon.png'))).toString('base64')}`;
+  const verifyIcon = async container => {
+    const image = container.locator('.cap-plugin-icon img');
+    await image.waitFor({ state: 'visible' });
+    assert.ok(await image.evaluate(async (img, url) => {
+      await img.decode();
+      return img.src === url && img.naturalWidth > 0 && img.naturalHeight > 0;
+    }, iconUrl), 'Expected the decoded GitHub package icon');
+  };
   const install = async () => {
     await center.getByRole('tab', { name: /^发现/u }).click();
     await center.getByRole('searchbox', { name: '搜索插件', exact: true }).fill(id);
     const row = center.locator('.pc-plugin-row').filter({ has: page.getByRole('button', { name: '查看 GitHub 使用说明', exact: true }) });
+    await verifyIcon(row);
     await row.getByRole('button', { name: '安装', exact: true }).click();
     await page.getByRole('dialog', { name: '安装 GitHub？', exact: true }).getByRole('button', { name: '安装插件', exact: true }).click();
     await center.getByRole('heading', { name: 'GitHub', exact: true, level: 2 }).waitFor();
+    await verifyIcon(center.locator('.pc-plugin-header'));
     await center.getByRole('tab', { name: '使用说明', exact: true }).click();
     await center.getByText('安装和连接', { exact: true }).waitFor();
     const current = await catalog();
@@ -204,15 +222,14 @@ try {
     await confirmation.getByText('插件已卸载', { exact: true }).waitFor();
     await confirmation.getByRole('button', { name: '关闭', exact: true }).click();
     await page.waitForFunction(async pluginId => !(await window.desktop.capabilityCatalog()).plugins.some(plugin => plugin.id === pluginId), id);
-    assert.equal((await status()).installed, false);
   };
   await openMarketplace();
   if (!httpsRevision) {
     await install();
-    assert.equal((await status()).installed, false, 'Identical package bytes from an unrecognized market do not grant the host capability');
+    await assertWorkspace(false, 'Installing from an unrecognized market does not enable the built-in workspace');
     await uninstall();
 
-    // Exercise the positive provenance gate without external transport in fixture mode.
+    // Continue with the canonical origin while using a local clone in fixture mode.
     git(checkout, 'remote', 'set-url', 'origin', canonicalOrigin);
     const changedOrigin = (await catalog()).marketplaces.find(item => item.name === market.name)?.origin;
     assert.equal(changedOrigin, canonicalOrigin);
@@ -222,31 +239,37 @@ try {
     await center.locator('.pc-community-source').getByText('已添加', { exact: true }).waitFor();
   }
   await install();
-  assert.equal((await status()).installed, true);
+  await assertWorkspace(false, 'Installing the reviewed package does not enable the built-in workspace');
   screenshots.pluginInstalled = await captureScreenshot('plugin-installed.png');
-  await center.getByRole('button', { name: '返回会话', exact: true }).click();
-  await page.getByRole('button', { name: '设置', exact: true }).click();
-  const settings = page.getByRole('dialog', { name: '设置', exact: true });
-  await settings.getByRole('button', { name: 'GitHub', exact: true }).click();
-  const toggle = settings.getByRole('checkbox', { name: '启用 GitHub 工作区', exact: true });
-  await toggle.waitFor();
-  if (await toggle.isChecked()) await toggle.click();
-  await page.waitForFunction(async () => !(await window.desktop.githubStatus()).enabled);
+  const openWorkspaceToggle = async checked => {
+    await pluginCenter().getByRole('button', { name: '返回会话', exact: true }).click();
+    await page.getByRole('button', { name: '设置', exact: true }).click();
+    const settings = page.getByRole('dialog', { name: '设置', exact: true });
+    await settings.getByRole('button', { name: '集成', exact: true }).click();
+    const toggle = settings.getByRole('switch', { name: '启用 GitHub 工作区', exact: true, checked });
+    await toggle.waitFor();
+    return toggle;
+  };
+  const toggle = await openWorkspaceToggle(false);
   await toggle.click();
-  await page.waitForFunction(async () => (await window.desktop.githubStatus()).enabled);
+  await page.getByRole('switch', { name: '启用 GitHub 工作区', exact: true, checked: true, disabled: false }).waitFor();
   screenshots.githubSettings = await captureScreenshot('github-settings.png');
   await closeDesktopFixtureAndWait(application);
   application = undefined;
   assert.deepEqual(await launch(), identity);
-  assert.equal((await status()).installed, true);
-  assert.equal((await status()).enabled, true);
+  await assertWorkspace(true, 'The built-in opt-in persists across restart');
   await openMarketplace();
   await pluginCenter().getByRole('tab', { name: /^已安装/u }).click();
   await pluginCenter().getByRole('searchbox', { name: '搜索插件', exact: true }).fill(id);
+  await verifyIcon(pluginCenter().locator('.pc-plugin-row').filter({ has: page.getByRole('button', { name: '查看 GitHub 使用说明', exact: true }) }));
   await pluginCenter().getByRole('button', { name: '查看 GitHub 使用说明' }).click();
   await uninstall();
-  assert.equal((await status()).enabled, false);
+  await assertWorkspace(true, 'Uninstalling the market package does not disable the built-in workspace');
   assert.deepEqual((await catalog()).plugins.map(plugin => plugin.id).sort(), baseline);
+  const enabledToggle = await openWorkspaceToggle(true);
+  await enabledToggle.click();
+  await page.getByRole('switch', { name: '启用 GitHub 工作区', exact: true, checked: false, disabled: false }).waitFor();
+  await assertWorkspace(false, 'The built-in workspace can be disabled after uninstalling the market package');
   assert.deepEqual(pageErrors, []);
   if (httpsRevision) {
     assert.equal(git(checkout, 'remote', 'get-url', 'origin'), canonicalOrigin);
@@ -257,6 +280,8 @@ try {
     revision, marketRevision, resourceSource: lock.source, nativeDiscovery: true,
     nativeUiInstallAndUninstall: true, installedBytesMatched: true,
     nativeSettingsToggle: true, settingsPersistedAcrossRestart: true, realGitHubAccount: false,
+    builtInDisabledWithoutPackage: true, marketInstallDidNotEnableWorkspace: true,
+    marketUninstallPreservedWorkspace: true, nativeDisableAfterUninstall: true,
     screenshots,
     ...(httpsRevision ? { gitTransport: 'https-canonical', origin, defaultCloneRevision, downloadedRevision }
       : { gitTransport: 'local-file-fixture', canonicalReceiptRequired: true }),
