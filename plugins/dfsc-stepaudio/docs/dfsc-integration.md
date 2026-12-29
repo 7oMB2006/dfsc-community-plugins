@@ -50,9 +50,9 @@ MCP 能力通过 `mcpServers` 段声明（字段取自 BVR 范例）：
 - env 文件位于插件目录内一律拒绝（市场快照会公开它）；文件大小上限 128 KiB。
 - 支持 Step Plan（`https://api.stepfun.com/step_plan/v1`）、开放平台（`/v1`）与任意 OpenAI 兼容网关（`STEPAUDIO_BASE_URL` 自定义）。
 
-### 跟随 DFSC 模式（broker TTS，2026-11-15 起已接入）
+### 跟随 DFSC 模式（Broker）
 
-DFSC 1.0+（v018 运行时，1.0.0 起正式搭载）提供受限官方账户 TTS broker，本插件已接入（`src/lib/host-client/` + `dfsc.host.json`）。1.0.1 的 host-client/Broker 协议与 broker-v018 一致；是否可用必须查 `context()`，不能只看声明或版本号。
+0.5.0 使用 DFSC 2.0.0-preview.6 的 Broker 协议。每次调用必须检查 `context()`，不能只看声明或版本号。
 
 **声明**：包内 `dfsc.host.json`——
 
@@ -61,7 +61,9 @@ DFSC 1.0+（v018 运行时，1.0.0 起正式搭载）提供受限官方账户 TT
   "schemaVersion": 1,
   "hostApiVersion": 1,
   "consumer": { "kind": "mcp-stdio", "server": "stepaudio" },
-  "capabilities": ["model.tts"]
+  "capabilities": ["model.tts", "model.audio", "model.music"],
+  "independentCapabilities": ["model.tts", "model.audio", "model.music"],
+  "independentTools": true
 }
 ```
 
@@ -96,18 +98,26 @@ const result = await host.invoke({
 
 **硬限制**：单次文本 ≤1000 Unicode 字符；`format` 仅 `mp3`/`wav`/`pcm`（对应 `audio/mpeg`、`audio/wav`、`audio/pcm`）；音频解码后 ≤16 MiB；`voice` 为专用模型支持的音色 ID 直接透传（克隆音色可用，宿主不预验证列表）；**不接受** `model`/`url`/Key/自选 headers/`outputPath`/`return_url`/上传或复刻参数，额外字段会被拒——因此跟随模式下这些入参被忽略并在结果中以 `follow_ignored` 声明。
 
-**模型可用性按账户渠道**（2026-11-17 实测，1 字符合成）：Step Plan 路由仅 `stepaudio-2.5-tts` 可合成；`stepaudio-3-tts` / `step-tts-2` / `step-tts-mini` 返回 404（无权限）。开放平台路由（`/v1`）四模型均可用。宿主下拉列四个模型是 broker 支持清单、不等于账户权益；跟随模式选不支持的模型会在合成时明确失败（`PROVIDER_FAILED`），不静默降级——想用 3 系列需切独立配置 + 开放平台路由（按量计费）。
+**StepAudio 3 创作**（不同于上述 TTS 限制）：Gen 与 Music 分别检查 `model.audio` / `model.music`。由宿主的 `context()` 提供实际模型；`launch.models` 不是完整的路由表。仅接受国内区域的 `stepaudio-3-gen` / `stepaudio-3-music`。每次调用都使用新的 `requestId`。独立模式使用 Step Plan `/step_plan/v1`、开放平台 `/v1` 或配置的兼容端点。实际模型权益和计费以所选账户为准。
+
+| MCP | Broker 输入 | 独立 API |
+| --- | --- | --- |
+| `generate_audio` | `{instruction}` | `POST /audio/generate`，`model` + `task: text_to_audio`；另支持角色、剧本 |
+| `generate_music` | `{caption, instrumental, lyrics?}` | `POST /audio/music/submit`，`model_id` + `task: text_to_music` |
+| `query_music` | `{job}` | `POST /audio/music/query`，`{task_id}` |
+
+本服务只向调用方返回自己的随机 job，保留期不超过 24 小时，宿主租约和上游可能更早失效。只在同一服务和原连接下间隔至少 5 秒查询。`PENDING` / `RUNNING` 不重提；独立 API 即使返回 HTTP 200 也须处理 `FAILED`。MP3 上限 16 MiB，MCP 随机命名写入原来源对应的输出目录，不接受自定义写入位置。
 
 **授权与失效语义**：首次合成等待宿主逐能力确认；拒绝（`DENIED`）不反复弹窗；租约过期（`STALE_CONTEXT`）要求用户重启相关会话，不自动续约或重发；取消不保证已接受的提供商请求免费。播放、文件命名、落盘位置（`host.dataDirectory`，可用 `output_path` 覆盖）由插件负责；不把 base64 当 URL、文本或已存路径。
 
-**验收**：`test/host-broker.test.js` 6 个离线用例（mock broker，假账户、合成字节）；宿主官方 `verify-stepaudio-release.mjs` 10/10 通过（见 `docs/acceptance-runbook.md`）。
+**验收**：`test/host-broker.test.js` 启动真实分发入口与本地模拟 Broker；`test/creation.test.js` 覆盖接口形状、失败与隔离。旧版验收记录不代表当前版本或真实账单验收。
 
 ## 3. dfsc.plugin.json（分类契约）
 
 可选文件，市场按原始字节锁定：
 
 - `schemaVersion: 1`；`categories` 取 1–3 个稳定 ID（`development`/`research`/`text-documents`/`knowledge`/`audio-video`/`image-design`/`automation`/`themes`），本插件用 `audio-video` + `automation`。
-- `keywords` 最多 5 项，每项 ≤48 个 UTF-16 码元，本插件用「语音合成 / TTS / 音色复刻 / StepAudio / 配音」。
+- `keywords` 最多 5 项，每项 ≤48 个 UTF-16 码元。
 - 另可声明 `authors`、`license`、`documentation.readme`、`locales.zh/en.description`。分类描述用途，不代表能力类型或已配置状态。
 
 ## 4. 市场收录流程
@@ -124,13 +134,12 @@ const result = await host.invoke({
 
 从 0.4.0 起附带独立本地 WebUI。0.4.1 起，从市场安装后可在已安装的插件目录中运行 `node dist/webui-server.mjs`；包内没有 `package.json`，也不需要 npm。仅在源码仓库中使用 `npm ci`、`npm run build` 和 `npm run webui`。WebUI 不随 MCP 自动启动，不声明 `desktop` 顶栏入口，也不依赖 DFSC 提供第三方前端加载器。
 
-WebUI 复用现有配置与 TTS 客户端，提供音色库、试听、合成台和设置页；只监听 `127.0.0.1`，默认使用稳定 token 鉴权。DFSC 托管安装下读取插件中心独立配置，设置页只读；Broker 跟随模式仍在 DFSC 对话中完成授权。详见 [webui.md](webui.md)。
+WebUI 只监听 `127.0.0.1`，手动启动默认使用稳定 token。DFSC 托管页面使用 `local-ticket-v1`，前端 v1 分别声明 `account.voices`、`model.tts`、`model.audio`、`model.music`、`model.text`，不继承 MCP 权限。创作助手只使用宿主 `textChoices` 公开的模型，不走独立连接。详见 [webui.md](webui.md)。
 
 ## 5. 宿主兼容边界
 
-- 需要：支持原生插件、插件相对工作目录、并从 `step.plugin.json` 加载 `mcpServers` 的 DFSC 宿主；PATH 上可用的 Node.js 20+。
-- 已验证：本仓库内 46 个单元测试（含 step.plugin.json / dfsc.plugin.json 契约、配置解析链、协议冒烟；协议测试启动实际打包产物）+ stdio 冒烟 + configure CLI 读写与拒绝路径 + 自包含验证（移走 node_modules 后 dist/index.mjs 仍能启动并响应 initialize/tools/list）。
-- 未验证：真实 DFSC 宿主中的市场发现/安装/加载/卸载；真实 Step Plan key 下的合成、音色查询、复刻计费。这些需要宿主与凭据，按社区要求单独记录。
+- 需要：DFSC 2.0.0-preview.6 或更新版本以及 Node.js 20+。非托管 WebUI 不提供宿主授权。
+- 本地模拟账户不证明真实 Step Plan 权益、额度、价格、输出质量或市场发布状态。
 
 ## 6. 本地联调
 

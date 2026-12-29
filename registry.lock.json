@@ -1105,15 +1105,15 @@
       "id": "dfsc-stepaudio",
       "source": {
         "repository": "7oMB2006/dfsc-stepaudio",
-        "commit": "bc633fc7d023df48f316b4a4f1c405ad971de6b4",
+        "commit": "cfdfb6079ef6f68e8b9b84ff3cbc01c46e0d9f1f",
         "path": "plugins/dfsc-stepaudio"
       },
       "files": [
         {
           "path": "CHANGELOG.md",
-          "gitBlobSha": "506c5e2c8af6c5f5c5abe3059ace83689b2f3c35",
-          "sha256": "343a28df4502eeb4a54360686640c9f7b6be08806e6bbbed76fee30b33c0075b",
-          "size": 8791
+          "gitBlobSha": "5af84eef9b838266414d44d3774c17f5432cc3f5",
+          "sha256": "bffbf454e09014feb87d1a96a5aa0a8378516cca1d5c921cc40a2c24b614767d",
+          "size": 10305
         },
         {
           "path": "LICENSE",
@@ -1123,15 +1123,15 @@
         },
         {
           "path": "README.md",
-          "gitBlobSha": "a3d97063ae3a2331906b7bc5fe36e2d43052e0a8",
-          "sha256": "9654c13358e355219d671e6f798c48618507f2c3f65161d35d07af0402a67219",
-          "size": 13090
+          "gitBlobSha": "832cc0cf7a197f9ea5990eb23df365e929be2e0f",
+          "sha256": "a2098361d1282eaa389137beecfc7e67be9acfb6fbd94762759e8b1d5cee611d",
+          "size": 14501
         },
         {
           "path": "UPSTREAM.md",
-          "gitBlobSha": "889d941eeaa19c56aceaa1bbafacdfec3ab6dabc",
-          "sha256": "dcc06e354a5d75b83844be8964a5c0433dc3b0ab639117a47d6632f1c0b60f39",
-          "size": 2348
+          "gitBlobSha": "c4d97474ce01b843acfa589e965f7cfe2b5e305a",
+          "sha256": "a431cf5497e5ba8c50525a4c319f3b4d34719f0b3cd87f4a4528862b9c4d97bc",
+          "size": 2687
         },
         {
           "path": "data/system-voices.json",
@@ -1141,39 +1141,39 @@
         },
         {
           "path": "dfsc.host.json",
-          "gitBlobSha": "5ab2249ba8040d8ebc192b782b09170cff8f488a",
-          "sha256": "2665adaad828baa13949bdfa078efc0e8cdbdb2f8da66c4bb692aff99d0e77e0",
-          "size": 171
+          "gitBlobSha": "638812c3129bef20a5d9c25a833bf087e99c4e1b",
+          "sha256": "6c6d304a16ef1f4b9acc13dd73555e84d115bb84f25f0a1b6e81c132e787665a",
+          "size": 275
         },
         {
           "path": "dfsc.plugin.json",
-          "gitBlobSha": "a35c0e15983a8c890b0c036b4127f9a783aa431f",
-          "sha256": "99a676d7271766dfdd94ac35d3ce630d823fcee9b77343220512d26715b15c61",
-          "size": 1754
+          "gitBlobSha": "3164ef415ee88f7e1c5363dc3c398265c8b4af97",
+          "sha256": "8418c9720e74fb5c1434eb523c242afad80799699c2438b7101d041663c2023b",
+          "size": 1785
         },
         {
           "path": "dfsc.settings.json",
-          "gitBlobSha": "45cef5d02c0a42a1b8d977b30fe36d7c484c8ad2",
-          "sha256": "483d1bc1b4fa3e7fcd611771e47a3f798231ddcf238df29292027852796a9e07",
-          "size": 2469
+          "gitBlobSha": "81425361aac035ba6aef82c0ccee654e2ee9869a",
+          "sha256": "b3078e983f026f19262e7fbf5a9a756b79c55b8d0676efb04b583b7488dd6e31",
+          "size": 2581
         },
         {
           "path": "dist/THIRD_PARTY_LICENSES.txt",
-          "gitBlobSha": "830fb871ef5d90a01ad3f2b0202011d953b4e22e",
-          "sha256": "dfab07a2d3484627e34d8513df7d3e9b96e5feba133d956d852e12657c06ed9e",
-          "size": 9289
+          "gitBlobSha": "a9cbf92010f882425616719538f4100d364edc42",
+          "sha256": "56aa8af7accf6731a9542c64ba0f5e7caba886c623f509ce5fea7025602b8a15",
+          "size": 12516
         },
         {
           "path": "dist/index.mjs",
-          "gitBlobSha": "f06cf16ff980d28fd2ef39fa851437b35b7656b6",
-          "sha256": "f8bdcd1329be86503b1c639142cd7fca17e18ae1ca95270fae613f094d69bca4",
-          "size": 677131
+          "gitBlobSha": "703036dc07875b0c1eb751f127b720bc862b0dc1",
+          "sha256": "70309e2601287ca158eb925a0fa6fbb26f522a3707d8e4bcea1f40852948beba",
+          "size": 696903
         },
         {
           "path": "dist/webui-server.mjs",
-          "gitBlobSha": "a3a4c1f9e528ae0634de0d9d1b03af3a75ea1e85",
-          "sha256": "c9c993fd70fe8de3f8a607d0dc594a72959e788c722028d48571fd0b47194c61",
-          "size": 83737
+          "gitBlobSha": "c4944c755b340e013f855510d45f262c221463fe",
+          "sha256": "0585afc3a8c891c9bc72b9b886ca37c5989e78c9da76eecf5b5076eb04984f82",
+          "size": 101159
         },
         {
           "path": "dist/webui-settings-v1.txt",
@@ -1183,15 +1183,15 @@
         },
         {
           "path": "docs/acceptance-runbook.md",
-          "gitBlobSha": "77a163dbd564863844a75080b4fa832237a70f1b",
-          "sha256": "7f92a4fdb153db54a22f202bd1705030083e0ef986cd1897619e77c1067f1316",
-          "size": 9144
+          "gitBlobSha": "a34e0c0cd4d6665891e6a1c976031f297cdc893a",
+          "sha256": "ba56b1d6733e4fcb6f89e07f38f82a1c3bb5ec175d764cdd9276b6b605aeefd2",
+          "size": 9233
         },
         {
           "path": "docs/dfsc-integration.md",
-          "gitBlobSha": "94a821e70e617705c5d61d0ec05a7b249c387ddd",
-          "sha256": "1bd4239ba70258bbb37a6376be64ba99b68ca40894cfd14067aeee52ce42f04d",
-          "size": 11451
+          "gitBlobSha": "18bbb280d86aff252013abee4f130a874c5e82b2",
+          "sha256": "e073c3732b67de786b0372fffc8ce44628155b758f10d4fca2d6b4b9c293057f",
+          "size": 11606
         },
         {
           "path": "docs/recipes.md",
@@ -1201,9 +1201,9 @@
         },
         {
           "path": "docs/start.md",
-          "gitBlobSha": "458a371d2874bffcb66e8cf8f4841d6ea03f62f2",
-          "sha256": "8be94214431dac66829dc1a78564835585bb86539e15120217a18c7c42fdb262",
-          "size": 1922
+          "gitBlobSha": "2547b15f1594c886bddd2cdcf88f3d728f97e11c",
+          "sha256": "21bc94df81585c1e8aa8937f4450040ea35951d09f0b71cdc5d55aadce4feb20",
+          "size": 2204
         },
         {
           "path": "docs/voices.md",
@@ -1213,9 +1213,9 @@
         },
         {
           "path": "docs/webui.md",
-          "gitBlobSha": "b7cead0cffbd4d6f262b73a256921586ca4f7c0a",
-          "sha256": "06b239c5f27a93bb11aa4fc7554f2fb50fbcc37d10a32dad16934a2490f33f73",
-          "size": 6845
+          "gitBlobSha": "d2ad7663d9ee3fa20437b0773eeb229e8470c909",
+          "sha256": "5954cd3bd345113d091619777abb94a1955d18163f24912dce49a6fe794d6900",
+          "size": 10532
         },
         {
           "path": "icon.png",
@@ -1273,27 +1273,39 @@
         },
         {
           "path": "src/lib/host-client/protocol.d.mts",
-          "gitBlobSha": "3d8bd051295cdeb101e52a99085382f7f9148ab2",
-          "sha256": "e898b88dd6752d9437d46c963d5bd118d211c32c273d6c5011932586f4e57438",
-          "size": 4216
+          "gitBlobSha": "b3d72fe9aadc6e7a63fdbffc610b219b1c062580",
+          "sha256": "87a43cdf402e9d71b732ea8408d2c384a36fdf91806db07b68cf23dd4a384dcd",
+          "size": 5751
         },
         {
           "path": "src/lib/host-client/protocol.mjs",
-          "gitBlobSha": "edae5a1e703581f430917def10ddb84e4affbdef",
-          "sha256": "e8f8e5b5427bea21d2eeaede7834525c401721708ea332f046cbb589c553b95a",
-          "size": 12930
+          "gitBlobSha": "13ed866c27fb7ad7352a68bf31aa4d16f451377a",
+          "sha256": "f4093addb982476d1e25f1f6af2093150068f35b3002701b3ddef0cf36b7aa8d",
+          "size": 18124
         },
         {
           "path": "step.plugin.json",
-          "gitBlobSha": "695d3d5fc843259a9a52f0c24f5cd3d002600229",
-          "sha256": "7cd9e2ebfcaf76a2fdf5bc9937d462ec2f11eb75e467fd437fc7704babe5055f",
-          "size": 664
+          "gitBlobSha": "6ca2f6da291ef0219ff8a7dfa20514eb9bdca605",
+          "sha256": "f746ecf22640cd8a72b5fabd55e8ff56b99732bd86905cac6718768da33ffe8d",
+          "size": 597
         },
         {
           "path": "webui/app.js",
-          "gitBlobSha": "578bc8262811ecdab8ef7ad381f2d736ad2d4936",
-          "sha256": "25edffd5656931314e79d481bf6e6f668eb939ab5d36723d29324969a17e8bd1",
-          "size": 39622
+          "gitBlobSha": "3c66c86021cbc54de5b0bab412a987781c846eac",
+          "sha256": "b0e2504f5b2bbb8b8eb953d29b62e7eca781f64be970e978b26df748b3ab1d0b",
+          "size": 43512
+        },
+        {
+          "path": "webui/assistant.js",
+          "gitBlobSha": "d2cccb76e002282c9c0241ada72e781c372ee29d",
+          "sha256": "0dec77924da6d41d145abc334b7e481be82a21510a641b5c0d0fa50fabf348c9",
+          "size": 10871
+        },
+        {
+          "path": "webui/creation.js",
+          "gitBlobSha": "ae110fc142326896cd8fa149901c02f8175b3d94",
+          "sha256": "49dd93b8593e28d36477c310ff38b3f210f56e11735ba363a654c5fbb4615e35",
+          "size": 3243
         },
         {
           "path": "webui/hero-visual.svg",
@@ -1308,16 +1320,40 @@
           "size": 4413
         },
         {
+          "path": "webui/icons.js",
+          "gitBlobSha": "10c29f3633c72c47359f4a7f0d10947fd5e2fd0f",
+          "sha256": "975b67c8e3057ad6be7aedd8a196b021bc6e3b4ceb14faa4d09129431a8b4745",
+          "size": 17339
+        },
+        {
           "path": "webui/index.html",
-          "gitBlobSha": "e4322ca1e338fceac9e34dedcaf61c9c3b4cf9bf",
-          "sha256": "6a715eece70ef25633389d29a3f8ba5d6fbd853f1ca60e91a69b66757dc21366",
-          "size": 13224
+          "gitBlobSha": "18d962a2426db4c4bf5bb066b5ce41c2e44bffc6",
+          "sha256": "141e19fe7b8bd6182985aceb5052382352f78c2f930327a0e44aec6c807e8c46",
+          "size": 23419
+        },
+        {
+          "path": "webui/interactions.js",
+          "gitBlobSha": "4a9758b53471abfee3d6404c6bec445ddc356b33",
+          "sha256": "82ebf330e7b8cec8b4dad283c97b0d18dff554992f06fc2736f5a5da16c70359",
+          "size": 15047
+        },
+        {
+          "path": "webui/player.js",
+          "gitBlobSha": "6f78a78fbd85cfc70e960ae3fd54d0503fed4c36",
+          "sha256": "2f0deeeb6d9db10f12f503b592f2e47685be3d9fdde6c1b803a57dbe2373e098",
+          "size": 5233
+        },
+        {
+          "path": "webui/studio.js",
+          "gitBlobSha": "02ce2130adc9b52b51329b5263aa4811e5fb204c",
+          "sha256": "ee53a0aa987d95f937f515765ec4101e34c57765bb1da6d8b30c68aa0818c4cd",
+          "size": 25422
         },
         {
           "path": "webui/style.css",
-          "gitBlobSha": "8d0bcff39faf68ee0f64b6ceca211d1e755c1d1e",
-          "sha256": "bfe15969b2e0b0ff093d734a5b95656c509a22b7eb245b6c33a5bbae0cc0c570",
-          "size": 12680
+          "gitBlobSha": "8e26f337568c2862d110a34d85a68dd1336f1844",
+          "sha256": "ee31852886d06e1beefaa82b86ea506ff6f1dac0d29b9b6890cb727eb8f61831",
+          "size": 31714
         },
         {
           "path": "webui/texture.svg",

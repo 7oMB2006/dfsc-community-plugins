@@ -10,10 +10,10 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 
 // src/webui/server.js
-import { randomBytes as randomBytes3, randomUUID as randomUUID3 } from "node:crypto";
+import { randomBytes as randomBytes3, randomUUID as randomUUID4 } from "node:crypto";
 import { createReadStream, promises as fs7 } from "node:fs";
 import { createServer } from "node:http";
-import path7 from "node:path";
+import path8 from "node:path";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
 
 // src/client.js
@@ -43,13 +43,77 @@ function networkError(operation, cause) {
   );
 }
 
+// webui/creation.js
+var creationModels = { audio: "stepaudio-3-gen", music: "stepaudio-3-music" };
+var queryInterval = 5e3;
+var maxAudioBytes = 16 * 1024 * 1024;
+function fields(value, names) {
+  if (!value || typeof value !== "object" || Array.isArray(value) || Object.keys(value).some((key) => !names.includes(key)))
+    throw new Error("\u5305\u542B\u5F53\u524D\u6A21\u5F0F\u4E0D\u652F\u6301\u7684\u53C2\u6570\u3002");
+}
+function text(value, max, label) {
+  if (typeof value !== "string" || !value.trim() || value.includes("\0") || value.length > max)
+    throw new Error(`${label}\u4E0D\u80FD\u4E3A\u7A7A\uFF0C\u6700\u591A ${max} \u5B57\u7B26\u3002`);
+  return value.trim();
+}
+function audioInput(args, broker) {
+  fields(args, broker ? ["instruction"] : ["instruction", "roles", "scripts"]);
+  const input = {};
+  if (args.instruction !== void 0) input.instruction = text(args.instruction, 500, "\u573A\u666F\u63CF\u8FF0");
+  if (args.roles !== void 0) {
+    if (!Array.isArray(args.roles) || !args.roles.length) throw new Error("\u8BF7\u586B\u5199\u89D2\u8272\u548C\u58F0\u97F3\u63CF\u8FF0\u3002");
+    const names = /* @__PURE__ */ new Set();
+    let size = 0;
+    input.roles = args.roles.map((role) => {
+      fields(role, ["name", "description"]);
+      const name = text(role.name, 500, "\u89D2\u8272\u540D"), description = text(role.description, 500, "\u58F0\u97F3\u63CF\u8FF0");
+      if (names.has(name)) throw new Error("\u89D2\u8272\u540D\u4E0D\u80FD\u91CD\u590D\u3002");
+      names.add(name);
+      size += name.length + description.length;
+      if (size > 500) throw new Error("\u89D2\u8272\u540D\u4E0E\u58F0\u97F3\u63CF\u8FF0\u5408\u8BA1\u6700\u591A 500 \u5B57\u7B26\u3002");
+      return { name, description };
+    });
+  }
+  if (args.scripts !== void 0) {
+    if (!Array.isArray(args.scripts) || !args.scripts.length) throw new Error("\u8BF7\u586B\u5199\u53F0\u8BCD\u6216\u97F3\u6548\u3002");
+    let size = 0;
+    input.scripts = args.scripts.map((line) => {
+      fields(line, ["speaker", "text"]);
+      const script = { text: text(line.text, 1e3, "\u53F0\u8BCD\u6216\u97F3\u6548") };
+      if (line.speaker !== void 0) {
+        script.speaker = text(line.speaker, 500, "\u89D2\u8272\u540D");
+        if (!input.roles?.some((role) => role.name === script.speaker)) throw new Error("\u53F0\u8BCD\u89D2\u8272\u672A\u5728\u89D2\u8272\u8868\u4E2D\u5B9A\u4E49\u3002");
+      }
+      size += script.text.length + (script.speaker?.length ?? 0);
+      if (size > 1e3) throw new Error("\u53F0\u8BCD\u3001\u89D2\u8272\u540D\u4E0E\u97F3\u6548\u5408\u8BA1\u6700\u591A 1000 \u5B57\u7B26\u3002");
+      return script;
+    });
+  }
+  if (!input.instruction && !input.scripts) throw new Error("\u8BF7\u5148\u586B\u5199\u573A\u666F\u63CF\u8FF0\u6216\u5267\u672C\u3002");
+  return input;
+}
+function musicInput(args) {
+  fields(args, ["caption", "lyrics", "instrumental"]);
+  const caption = text(args.caption, 1e3, "\u97F3\u4E50\u98CE\u683C");
+  if (args.instrumental !== void 0 && typeof args.instrumental !== "boolean") throw new Error("\u97F3\u4E50\u7C7B\u578B\u65E0\u6548\u3002");
+  if (args.instrumental && args.lyrics !== void 0) throw new Error("\u7EAF\u97F3\u4E50\u4E0D\u80FD\u9644\u5E26\u6B4C\u8BCD\u3002");
+  return {
+    caption,
+    instrumental: args.instrumental ?? false,
+    ...args.lyrics !== void 0 && { lyrics: text(args.lyrics, 6e3, "\u6B4C\u8BCD") }
+  };
+}
+function isMp3(bytes) {
+  return bytes.length >= 4 && bytes.length <= maxAudioBytes && (bytes[0] === 73 && bytes[1] === 68 && bytes[2] === 51 || bytes[0] === 255 && (bytes[1] & 224) === 224);
+}
+
 // src/client.js
 var StepAudioClient = class {
   constructor(config) {
     this.baseUrl = config.baseUrl;
     this.apiKey = config.apiKey;
   }
-  async #request(operation, url, { method = "GET", json: json2, binary = false, form } = {}) {
+  async #request(operation, url, { method = "GET", json: json2, binary = false, form, limit, signal } = {}) {
     const headers = { Authorization: `Bearer ${this.apiKey}` };
     let body;
     if (form) {
@@ -60,25 +124,72 @@ var StepAudioClient = class {
     }
     let response;
     try {
-      response = await fetch(url, { method, headers, body });
+      response = await fetch(url, { method, headers, body, ...limit && { redirect: "error", signal } });
     } catch (cause) {
+      if (limit) throw new McpToolError(`${operation}\u8FDE\u63A5\u4E2D\u65AD\uFF0C\u672A\u81EA\u52A8\u91CD\u8BD5\u3002`, { code: "UPSTREAM_NETWORK_ERROR" });
       throw networkError(operation, cause);
     }
+    if (limit) {
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => {
+        });
+        throw apiError(operation, response, "");
+      }
+      const chunks = [];
+      let size = 0;
+      for await (const chunk of response.body ?? []) {
+        size += chunk.length;
+        if (size > limit) throw new McpToolError("\u8FD4\u56DE\u5185\u5BB9\u8D85\u8FC7\u5927\u5C0F\u9650\u5236\u3002", { code: "TOO_LARGE" });
+        chunks.push(chunk);
+      }
+      const bytes = Buffer.concat(chunks, size);
+      if (binary) return bytes;
+      try {
+        return JSON.parse(bytes.toString("utf8"));
+      } catch {
+        throw new McpToolError("\u65E0\u6CD5\u89E3\u6790\u97F3\u4E50\u4EFB\u52A1\u54CD\u5E94\u3002", { code: "UPSTREAM_BAD_RESPONSE" });
+      }
+    }
     if (!response.ok) {
-      const text2 = await response.text().catch(() => "");
-      throw apiError(operation, response, text2);
+      const text3 = await response.text().catch(() => "");
+      throw apiError(operation, response, text3);
     }
     if (binary) return Buffer.from(await response.arrayBuffer());
-    const text = await response.text();
-    if (!text) return {};
+    const text2 = await response.text();
+    if (!text2) return {};
     try {
-      return JSON.parse(text);
+      return JSON.parse(text2);
     } catch {
       throw new McpToolError(`${operation} \u5931\u8D25\uFF1A\u4E0A\u6E38\u8FD4\u56DE\u4E86\u65E0\u6CD5\u89E3\u6790\u7684\u54CD\u5E94`, {
         code: "UPSTREAM_BAD_RESPONSE",
-        details: { snippet: text.slice(0, 200) }
+        details: { snippet: text2.slice(0, 200) }
       });
     }
+  }
+  generateAudio(input, signal) {
+    return this.#request("\u97F3\u9891\u751F\u6210", `${this.baseUrl}/audio/generate`, {
+      method: "POST",
+      binary: true,
+      signal,
+      limit: maxAudioBytes,
+      json: { ...input, model: creationModels.audio, task: "text_to_audio", response_format: "mp3", stream_format: "audio" }
+    });
+  }
+  submitMusic(input, signal) {
+    return this.#request("\u63D0\u4EA4\u97F3\u4E50", `${this.baseUrl}/audio/music/submit`, {
+      method: "POST",
+      signal,
+      limit: 64 * 1024,
+      json: { ...input, model_id: creationModels.music, task: "text_to_music", response_format: "mp3" }
+    });
+  }
+  queryMusic(taskId, signal) {
+    return this.#request("\u67E5\u8BE2\u97F3\u4E50", `${this.baseUrl}/audio/music/query`, {
+      method: "POST",
+      signal,
+      limit: 24 * 1024 * 1024,
+      json: { task_id: taskId }
+    });
   }
   /**
    * 语音合成。
@@ -107,10 +218,10 @@ var StepAudioClient = class {
     return this.#request("\u67E5\u8BE2\u5DF2\u590D\u523B\u97F3\u8272", url);
   }
   /** 正式复刻音色，返回 { id, duplicated? }。 */
-  async createVoice({ model, file_id: fileId, text }) {
+  async createVoice({ model, file_id: fileId, text: text2 }) {
     return this.#request("\u97F3\u8272\u590D\u523B", `${this.baseUrl}/audio/voices`, {
       method: "POST",
-      json: { model, file_id: fileId, ...text ? { text } : {} }
+      json: { model, file_id: fileId, ...text2 ? { text: text2 } : {} }
     });
   }
   /** 复刻试听，返回 { sample_text, sample_audio(base64), request_id }。 */
@@ -138,9 +249,9 @@ import { promises as fs3 } from "node:fs";
 import { fileURLToPath as fileURLToPath2, pathToFileURL } from "node:url";
 
 // src/lib/env-file.js
-function parseEnvFile(text) {
+function parseEnvFile(text2) {
   const result = {};
-  for (const rawLine of String(text).split(/\r?\n/)) {
+  for (const rawLine of String(text2).split(/\r?\n/)) {
     const line = rawLine.trim();
     if (line === "" || line.startsWith("#")) continue;
     const separator = line.indexOf("=");
@@ -169,12 +280,12 @@ var fail = () => {
   throw new Error("Plugin configuration unavailable or changed; save and restart the service.");
 };
 var hash = (value) => createHash("sha256").update(value).digest("hex");
-async function read(root, path8, limit = 256 * 1024) {
-  if (!path8 || /[:\\\0]/u.test(path8) || path8.split("/").some((part) => !part || part === ".." || part === ".")) fail();
+async function read(root, path9, limit = 256 * 1024) {
+  if (!path9 || /[:\\\0]/u.test(path9) || path9.split("/").some((part) => !part || part === ".." || part === ".")) fail();
   let target = resolve(root);
   const canonicalRoot = await realpath(target);
   if (canonicalRoot !== target || (await lstat(target)).isSymbolicLink()) fail();
-  for (const part of path8.split("/")) {
+  for (const part of path9.split("/")) {
     target = join(target, part);
     if ((await lstat(target)).isSymbolicLink()) fail();
   }
@@ -191,7 +302,7 @@ async function read(root, path8, limit = 256 * 1024) {
     if (bytesRead !== before.size || before.ino !== after.ino || before.dev !== after.dev || before.mtimeMs !== after.mtimeMs || before.size !== held.size || before.mtimeMs !== held.mtimeMs || await realpath(target) !== canonicalTarget || await realpath(root) !== canonicalRoot) fail();
     let cursor = resolve(root);
     if ((await lstat(cursor)).isSymbolicLink()) fail();
-    for (const part of path8.split("/")) {
+    for (const part of path9.split("/")) {
       cursor = join(cursor, part);
       if ((await lstat(cursor)).isSymbolicLink()) fail();
     }
@@ -203,11 +314,11 @@ async function read(root, path8, limit = 256 * 1024) {
 async function fingerprint(root) {
   const digest = createHash("sha256");
   let count = 0, size = 0;
-  async function visit(path8 = "") {
-    if ((await lstat(path8 ? join(root, path8) : root)).isSymbolicLink()) fail();
-    for (const item of (await readdir(join(root, path8), { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
+  async function visit(path9 = "") {
+    if ((await lstat(path9 ? join(root, path9) : root)).isSymbolicLink()) fail();
+    for (const item of (await readdir(join(root, path9), { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
       if (++count > 1e4 || item.isSymbolicLink()) fail();
-      const child = path8 ? `${path8}/${item.name}` : item.name;
+      const child = path9 ? `${path9}/${item.name}` : item.name;
       if (item.isDirectory()) await visit(child);
       else {
         const bytes = await read(root, child, 128 * 1024 * 1024);
@@ -423,6 +534,12 @@ async function applyVoiceAliases(voices, profileDir = resolveVoiceProfileDir()) 
 }
 
 // src/config.js
+var KNOWN_MODELS = [
+  "stepaudio-3-tts",
+  "stepaudio-2.5-tts",
+  "step-tts-2",
+  "step-tts-mini"
+];
 var MODES = ["stepplan", "openapi"];
 var RESPONSE_FORMATS = ["mp3", "wav", "flac", "opus", "pcm"];
 var PLACEHOLDER_KEYS = ["DFSC_INDEPENDENT_PLUGIN", "stepaudio-managed-provider-context"];
@@ -484,22 +601,22 @@ function resolveOutputDir(outputDir, managed) {
   }
   return managed ? path3.join(os2.tmpdir(), "dfsc-stepaudio-output") : path3.join(PLUGIN_ROOT, "output");
 }
-function buildConfig(fields, profileDir = resolveVoiceProfileDir()) {
+function buildConfig(fields2, profileDir = resolveVoiceProfileDir()) {
   const pick = (value) => typeof value === "string" && value.trim() !== "" ? value.trim() : void 0;
-  const mode = normalizeMode(pick(fields.mode));
-  const baseUrl = (pick(fields.baseUrl) || DEFAULT_BASE_URLS[mode]).replace(/\/+$/, "");
+  const mode = normalizeMode(pick(fields2.mode));
+  const baseUrl = (pick(fields2.baseUrl) || DEFAULT_BASE_URLS[mode]).replace(/\/+$/, "");
   if (!/^https?:\/\//.test(baseUrl)) {
     throw new McpToolError(`base URL \u4E0D\u5408\u6CD5\uFF08\u9700\u4EE5 http(s):// \u5F00\u5934\uFF09\uFF1A${baseUrl}`, { code: "CONFIG_ERROR" });
   }
-  const apiKey = (fields.apiKey ?? "").trim();
+  const apiKey = (fields2.apiKey ?? "").trim();
   if (apiKey === "") {
     throw new McpToolError("API Key \u4E0D\u80FD\u4E3A\u7A7A", { code: "CONFIG_ERROR" });
   }
-  const model = pick(fields.model) || "stepaudio-2.5-tts";
-  const responseFormat = (pick(fields.responseFormat) || "mp3").toLowerCase();
+  const model = pick(fields2.model) || "stepaudio-2.5-tts";
+  const responseFormat = (pick(fields2.responseFormat) || "mp3").toLowerCase();
   if (!RESPONSE_FORMATS.includes(responseFormat)) {
     throw new McpToolError(
-      `\u8F93\u51FA\u683C\u5F0F\u4E0D\u5408\u6CD5\uFF1A${fields.responseFormat}\uFF0C\u53EF\u9009\u503C\uFF1A${RESPONSE_FORMATS.join(" / ")}`,
+      `\u8F93\u51FA\u683C\u5F0F\u4E0D\u5408\u6CD5\uFF1A${fields2.responseFormat}\uFF0C\u53EF\u9009\u503C\uFF1A${RESPONSE_FORMATS.join(" / ")}`,
       { code: "CONFIG_ERROR" }
     );
   }
@@ -509,11 +626,11 @@ function buildConfig(fields, profileDir = resolveVoiceProfileDir()) {
     apiKey,
     model,
     responseFormat,
-    outputDir: resolveOutputDir(pick(fields.outputDir), fields.managed === true),
-    voice: pick(fields.voice) || "",
-    instruction: pick(fields.instruction) || "",
-    managed: fields.managed === true,
-    revision: fields.revision ?? null,
+    outputDir: resolveOutputDir(pick(fields2.outputDir), fields2.managed === true),
+    voice: pick(fields2.voice) || "",
+    instruction: pick(fields2.instruction) || "",
+    managed: fields2.managed === true,
+    revision: fields2.revision ?? null,
     pluginRoot: PLUGIN_ROOT,
     profileDir
   };
@@ -706,7 +823,7 @@ async function registerDfscLaunch(pluginRoot, port, host) {
 }
 function createDfscLaunch(key, instance, port, stillInstalled, now = Date.now) {
   const tickets = /* @__PURE__ */ new Map(), sessions = /* @__PURE__ */ new Map(), requests = /* @__PURE__ */ new Map();
-  const proof = (...fields) => createHmac("sha256", key).update(JSON.stringify(fields)).digest("base64url");
+  const proof = (...fields2) => createHmac("sha256", key).update(JSON.stringify(fields2)).digest("base64url");
   return {
     async issue(input) {
       const { nonce, at, proof: signature } = input ?? {};
@@ -877,7 +994,18 @@ async function writeBuffer(filePath, buffer) {
 
 // src/lib/host-client/protocol.mjs
 import { randomUUID as randomUUID2 } from "node:crypto";
-var CAPABILITIES = Object.freeze(["model.text", "model.video", "model.asr", "model.tts", "model.image"]);
+var CAPABILITIES = Object.freeze([
+  "model.text",
+  "model.video",
+  "model.asr",
+  "model.tts",
+  "model.image",
+  "model.audio",
+  "model.music",
+  "model.transcription",
+  "model.realtime",
+  "model.audiochat"
+]);
 var LIMITS = Object.freeze({
   manifest: 65536,
   launch: 16384,
@@ -951,10 +1079,10 @@ async function reportProgress(ctx, stage, message) {
   }
 }
 async function synthesizeViaHost(args, ctx) {
-  const text = String(args.text ?? "");
-  if (text.trim() === "") throw new McpToolError("text \u4E0D\u80FD\u4E3A\u7A7A", { code: "INVALID_ARGS" });
-  if (text.length > 1e3) {
-    throw new McpToolError(`text \u8D85\u957F\uFF1A${text.length} \u5B57\u7B26\uFF0C\u4E0A\u9650 1000`, { code: "INVALID_ARGS" });
+  const text2 = String(args.text ?? "");
+  if (text2.trim() === "") throw new McpToolError("text \u4E0D\u80FD\u4E3A\u7A7A", { code: "INVALID_ARGS" });
+  if (text2.length > 1e3) {
+    throw new McpToolError(`text \u8D85\u957F\uFF1A${text2.length} \u5B57\u7B26\uFF0C\u4E0A\u9650 1000`, { code: "INVALID_ARGS" });
   }
   const requestedVoice = String(args.voice ?? "").trim();
   if (requestedVoice === "") {
@@ -992,7 +1120,7 @@ async function synthesizeViaHost(args, ctx) {
       requestId: newRequestId(),
       revision: context.revision,
       capability: "model.tts",
-      input: { text, voice, format }
+      input: { text: text2, voice, format }
     });
   } catch (error) {
     throw hostError(error);
@@ -1038,12 +1166,16 @@ var definition2 = {
   }
 };
 async function handler2(args, ctx) {
+  const model = args.model ?? (ctx.follow ? void 0 : ctx.config.model);
+  if (Object.values(creationModels).includes(model)) {
+    throw new McpToolError("Gen \u4E0E Music \u4E0D\u662F\u8BED\u97F3\u5408\u6210\u6A21\u578B\uFF0C\u8BF7\u4F7F\u7528 generate_audio \u6216 generate_music\u3002", { code: "INVALID_ARGS" });
+  }
   if (ctx.follow) return synthesizeViaHost(args, ctx);
   const { client, config } = ctx;
-  const text = String(args.text ?? "");
-  if (text.trim() === "") throw new McpToolError("text \u4E0D\u80FD\u4E3A\u7A7A", { code: "INVALID_ARGS" });
-  if (text.length > 1e3) {
-    throw new McpToolError(`text \u8D85\u957F\uFF1A${text.length} \u5B57\u7B26\uFF0C\u4E0A\u9650 1000`, { code: "INVALID_ARGS" });
+  const text2 = String(args.text ?? "");
+  if (text2.trim() === "") throw new McpToolError("text \u4E0D\u80FD\u4E3A\u7A7A", { code: "INVALID_ARGS" });
+  if (text2.length > 1e3) {
+    throw new McpToolError(`text \u8D85\u957F\uFF1A${text2.length} \u5B57\u7B26\uFF0C\u4E0A\u9650 1000`, { code: "INVALID_ARGS" });
   }
   const requestedVoice = (String(args.voice ?? "").trim() || config.voice || "").trim();
   if (requestedVoice === "") {
@@ -1051,7 +1183,6 @@ async function handler2(args, ctx) {
   }
   const resolvedVoice = await resolveVoiceReference(requestedVoice, ctx.config?.profileDir);
   const voice = resolvedVoice.id;
-  const model = args.model ?? config.model;
   const instruction = args.instruction ?? config.instruction;
   if (instruction !== void 0 && instruction !== "") {
     const limit = INSTRUCTION_LIMITS[model];
@@ -1066,7 +1197,7 @@ async function handler2(args, ctx) {
   const params = cleanParams({
     model,
     voice,
-    input: text,
+    input: text2,
     instruction,
     response_format: responseFormat,
     speed: args.speed,
@@ -1106,25 +1237,184 @@ async function handler2(args, ctx) {
   });
 }
 
+// src/tools/creation.js
+import { randomUUID as randomUUID3 } from "node:crypto";
+import { writeFile } from "node:fs/promises";
+import path6 from "node:path";
+var fail3 = (message, code = "INVALID_ARGS") => {
+  throw new McpToolError(message, { code });
+};
+var malformed = () => fail3("\u4E0A\u6E38\u672A\u8FD4\u56DE\u6709\u6548\u7684\u4EFB\u52A1\u6216 MP3\u3002\u672A\u81EA\u52A8\u91CD\u8BD5\u3002", "UPSTREAM_BAD_RESPONSE");
+var stale = () => fail3("\u4EFB\u52A1\u5DF2\u5931\u6548\u6216\u6765\u6E90\u5DF2\u53D8\u66F4\uFF0C\u672A\u91CD\u65B0\u63D0\u4EA4\u3002", "STALE_CONTEXT");
+var schema = (properties, required) => ({ type: "object", properties, required, additionalProperties: false });
+var string = (maxLength) => ({ type: "string", minLength: 1, maxLength });
+var definitions = {
+  audio: {
+    name: "generate_audio",
+    description: "StepAudio 3 Gen\uFF1A\u6309\u573A\u666F\u63CF\u8FF0\u521B\u4F5C MP3 \u97F3\u6548\u3001\u73AF\u5883\u58F0\u6216\u5BF9\u767D\uFF0C\u53EF\u80FD\u8BA1\u8D39\u3002Broker \u4EC5\u652F\u6301 instruction\uFF1B\u72EC\u7ACB API \u53E6\u652F\u6301 roles \u548C scripts\u3002\u4E0D\u8981\u4F20\u97F3\u8272 ID\u3002\u63D0\u4EA4\u7ED3\u679C\u4E0D\u660E\u65F6\u4E0D\u8981\u81EA\u52A8\u91CD\u8BD5\u3002",
+    inputSchema: schema({
+      instruction: string(500),
+      roles: { type: "array", items: schema({ name: string(500), description: string(500) }, ["name", "description"]) },
+      scripts: { type: "array", items: schema({ speaker: string(500), text: string(1e3) }, ["text"]) }
+    }, [])
+  },
+  music: {
+    name: "generate_music",
+    description: "StepAudio 3 Music\uFF1A\u63D0\u4EA4\u4E00\u6B21\u6B4C\u66F2\u6216\u7EAF\u97F3\u4E50\uFF0C\u53EF\u80FD\u8BA1\u8D39\u3002caption \u63CF\u8FF0\u98CE\u683C\uFF1B\u6B4C\u66F2\u53EF\u7701\u7565\u6B4C\u8BCD\u81EA\u52A8\u5199\u8BCD\uFF0C\u7EAF\u97F3\u4E50 instrumental=true \u65F6\u7981\u6B62\u4F20 lyrics\u3002\u62FF\u5230 job \u540E\u53EA\u7528 query_music \u67E5\u8BE2\uFF0C\u4E0D\u8981\u91CD\u53D1\u3002",
+    inputSchema: schema({ caption: string(1e3), lyrics: string(6e3), instrumental: { type: "boolean" } }, ["caption"])
+  },
+  query: {
+    name: "query_music",
+    description: "\u95F4\u9694\u81F3\u5C11 5 \u79D2\uFF0C\u67E5\u8BE2\u672C\u670D\u52A1\u8FD4\u56DE\u7684\u97F3\u4E50 job\u3002pending \u65F6\u4FDD\u7559\u539F job\uFF1B\u5B8C\u6210\u540E\u8FD4\u56DE MP3 \u6587\u4EF6\u3002\u4E0D\u8981\u518D\u6B21\u8C03\u7528 generate_music\u3002",
+    inputSchema: schema({ job: string(36) }, ["job"])
+  }
+};
+async function viaHost(ctx, kind, input, entry) {
+  const capability = `model.${kind}`;
+  try {
+    const context = await ctx.host.context({ signal: ctx.signal });
+    const route = context.capabilities.find((item) => item.id === capability);
+    if (entry && (entry.revision !== context.revision || entry.channel !== route?.channel))
+      throw new HostClientError("STALE_CONTEXT");
+    if (!route?.available || route.model !== creationModels[kind] || route.region !== "cn")
+      throw new HostClientError(route?.reason ?? "CAPABILITY_UNAVAILABLE");
+    if (ctx.signal?.aborted) throw new HostClientError("CANCELLED");
+    const result = await ctx.host.invoke(
+      { requestId: newRequestId(), revision: context.revision, capability, input },
+      { signal: ctx.signal }
+    );
+    return { ...result, revision: context.revision, channel: route.channel };
+  } catch (error) {
+    const code = error instanceof HostClientError ? error.code : "HOST_UNAVAILABLE";
+    fail3(`DFSC ${capability} \u8BF7\u6C42\u672A\u5B8C\u6210\uFF08${code}\uFF09\u3002\u8BF7\u68C0\u67E5\u6765\u6E90\u4E0E\u6388\u6743\uFF0C\u672A\u6539\u7528\u5176\u4ED6\u6E20\u9053\u3002`, code);
+  }
+}
+async function viaApi(ctx, action, input) {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timer = setTimeout(abort, action === "audio" ? 18e4 : 6e4);
+  ctx.signal?.addEventListener("abort", abort, { once: true });
+  try {
+    return await requestApi(ctx.client, action, input, controller.signal);
+  } finally {
+    clearTimeout(timer);
+    ctx.signal?.removeEventListener("abort", abort);
+  }
+}
+async function requestApi(client, action, input, signal) {
+  if (action === "audio") return { type: "audio", bytes: await client.generateAudio(input, signal) };
+  if (action === "music") {
+    const response = await client.submitMusic(input, signal);
+    if (typeof response?.task_id !== "string" || !/^[\w.-]{1,256}$/u.test(response.task_id)) malformed();
+    return { type: "pending", job: response.task_id };
+  }
+  const result = await client.queryMusic(input.job, signal);
+  if (result?.status === "PENDING" || result?.status === "RUNNING")
+    return { type: "pending", job: input.job, status: result.status };
+  if (result?.status === "FAILED") fail3("\u97F3\u4E50\u4EFB\u52A1\u5931\u8D25\uFF0C\u672A\u91CD\u65B0\u63D0\u4EA4\u3002", "MUSIC_FAILED");
+  if (result?.status !== "SUCCESS" || result.response_format && result.response_format !== "mp3" || typeof result.audio !== "string") malformed();
+  return { type: "audio", data: result.audio, lyrics: result.rewritten_lyrics ?? result.lyrics };
+}
+function createStudio(now = Date.now) {
+  const jobs = /* @__PURE__ */ new Map();
+  let submitting = 0;
+  return async function run(action, args, ctx) {
+    function ensureActive() {
+      if (ctx.signal?.aborted) fail3("\u8BF7\u6C42\u5DF2\u53D6\u6D88\uFF0C\u5DF2\u53D7\u7406\u7684\u4EFB\u52A1\u4ECD\u53EF\u80FD\u8BA1\u8D39\u3002", "CANCELLED");
+      if (ctx.isCurrent && !ctx.isCurrent()) stale();
+    }
+    ensureActive();
+    const kind = action === "audio" ? "audio" : "music";
+    const model = creationModels[kind];
+    const scope = ctx.follow ? ctx.host : ctx.connection ?? ctx.client;
+    for (const [id, job] of jobs) if (job.expires <= now()) jobs.delete(id);
+    const query = action === "query";
+    let entry, input;
+    if (query) {
+      if (typeof args?.job !== "string" || Object.keys(args).length !== 1) fail3("\u8BF7\u53EA\u63D0\u4F9B\u539F\u4EFB\u52A1\u7F16\u53F7\u3002");
+      entry = jobs.get(args.job);
+      if (!entry || entry.scope !== scope) stale();
+      if (entry.busy || now() < entry.next) fail3("\u8BF7\u95F4\u9694\u81F3\u5C11 5 \u79D2\u67E5\u8BE2\u539F\u4EFB\u52A1\u3002", "BUSY");
+      input = { job: entry.remote };
+    } else {
+      if (action === "music" && jobs.size + submitting >= 64) fail3("\u5F85\u67E5\u8BE2\u4EFB\u52A1\u8FC7\u591A\uFF0C\u8BF7\u5148\u67E5\u8BE2\u5DF2\u6709\u4EFB\u52A1\u3002", "BUSY");
+      try {
+        input = kind === "audio" ? audioInput(args, ctx.follow) : musicInput(args);
+      } catch (error) {
+        fail3(error.message);
+      }
+    }
+    const directory = ctx.audioDir ?? (ctx.follow ? ctx.host.dataDirectory : ctx.config.outputDir);
+    const file = assertOutputOutsidePackage(
+      path6.join(directory, `${kind}-${randomUUID3()}.mp3`),
+      ctx.pluginRoot,
+      ctx.follow || ctx.config?.managed
+    );
+    if (entry) entry.busy = true;
+    if (action === "music") submitting++;
+    try {
+      await ensureDirFor(file);
+      ensureActive();
+      const result = ctx.follow ? await viaHost(ctx, kind, input, entry) : await viaApi(ctx, action, input);
+      ensureActive();
+      if (result.type === "pending") {
+        if (kind !== "music" || !result.job || entry && result.job !== entry.remote) malformed();
+        const job = entry ? args.job : randomUUID3();
+        if (!entry) jobs.set(job, {
+          remote: result.job,
+          scope,
+          next: now() + queryInterval,
+          expires: now() + 864e5,
+          instrumental: input.instrumental,
+          revision: result.revision,
+          channel: result.channel
+        });
+        return { kind: "pending", model, job, status: result.status ?? "PENDING", query_after_ms: queryInterval };
+      }
+      if (result.type !== "audio") malformed();
+      const bytes = result.bytes ?? Buffer.from(result.data, "base64");
+      if (!isMp3(bytes) || !result.bytes && bytes.toString("base64") !== result.data) malformed();
+      await writeFile(file, bytes, { flag: "wx", signal: ctx.signal });
+      ensureActive();
+      if (entry) jobs.delete(args.job);
+      return {
+        kind: "file",
+        model,
+        file,
+        bytes: bytes.length,
+        response_format: "mp3",
+        ...entry && !entry.instrumental && typeof result.lyrics === "string" && result.lyrics.length <= 12e3 && { lyrics: result.lyrics }
+      };
+    } catch (error) {
+      if (entry && ["MUSIC_FAILED", "STALE_CONTEXT"].includes(error.code)) jobs.delete(args.job);
+      if (error instanceof McpToolError) throw error;
+      fail3("\u8BF7\u6C42\u6216\u4FDD\u5B58\u672A\u5B8C\u6210\uFF0C\u672A\u81EA\u52A8\u91CD\u8BD5\u3002", "STUDIO_ERROR");
+    } finally {
+      if (entry) {
+        entry.busy = false;
+        entry.next = now() + queryInterval;
+      }
+      if (action === "music") submitting--;
+    }
+  };
+}
+
 // src/webui/settings-store.js
 import { randomBytes as randomBytes2 } from "node:crypto";
 import { constants as fsConstants, promises as fs6 } from "node:fs";
-import path6 from "node:path";
-var MODES2 = ["stepplan", "openapi"];
-var FORMATS = ["mp3", "wav", "flac", "opus", "pcm"];
-var MODELS = ["stepaudio-2.5-tts", "stepaudio-3-tts", "step-tts-2", "step-tts-mini"];
+import path7 from "node:path";
 var MAX_ENV_BYTES = 128 * 1024;
 function resolveProfileDir(explicit, env = process.env) {
-  return explicit ? path6.resolve(explicit) : resolveVoiceProfileDir(env);
+  return explicit ? path7.resolve(explicit) : resolveVoiceProfileDir(env);
 }
 function profilePaths(profileDir) {
-  const root = path6.resolve(profileDir);
+  const root = path7.resolve(profileDir);
   return {
     root,
-    envFile: path6.join(root, "provider.env"),
-    configFile: path6.join(root, "stepaudio", "config.json"),
-    tokenFile: path6.join(root, "webui-token.txt"),
-    audioDir: path6.join(root, "audio")
+    envFile: path7.join(root, "provider.env"),
+    configFile: path7.join(root, "stepaudio", "config.json"),
+    tokenFile: path7.join(root, "webui-token.txt"),
+    audioDir: path7.join(root, "audio")
   };
 }
 function clean(value, maximum = 4096) {
@@ -1134,25 +1424,39 @@ function clean(value, maximum = 4096) {
   }
   return value.trim();
 }
+function destination(mode, baseUrl) {
+  let url;
+  try {
+    url = new URL(baseUrl || DEFAULT_BASE_URLS[mode]);
+  } catch {
+    return null;
+  }
+  if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || url.search || url.hash || baseUrl && (!/^https?:\/\//iu.test(baseUrl) || /[\s\\]/u.test(baseUrl))) return null;
+  return `${mode}:${url.href.replace(/\/+$/u, "")}`;
+}
 function normalizeSettings(input, previous = {}) {
   const mode = clean(input.mode, 32) || previous.mode || "stepplan";
-  if (!MODES2.includes(mode)) throw new McpToolError("\u8BF7\u9009\u62E9\u6709\u6548\u7684\u540E\u7AEF\u6A21\u5F0F\u3002", { code: "INVALID_SETTINGS" });
-  const baseUrl = clean(input.baseUrl ?? input.base_url, 512) || previous.baseUrl || "";
-  if (baseUrl && !/^https?:\/\//i.test(baseUrl)) throw new McpToolError("\u63A5\u53E3\u5730\u5740\u5FC5\u987B\u4EE5 http:// \u6216 https:// \u5F00\u5934\u3002", { code: "INVALID_SETTINGS" });
+  if (!MODES.includes(mode)) throw new McpToolError("\u8BF7\u9009\u62E9\u6709\u6548\u7684\u540E\u7AEF\u6A21\u5F0F\u3002", { code: "INVALID_SETTINGS" });
+  const baseUrl = clean(input.baseUrl ?? input.base_url ?? previous.baseUrl, 512);
+  const target = destination(mode, baseUrl);
+  if (!target) throw new McpToolError("\u8BF7\u8F93\u5165\u4E0D\u542B\u51ED\u636E\u3001\u67E5\u8BE2\u53C2\u6570\u6216\u7247\u6BB5\u7684 HTTP(S) \u63A5\u53E3\u5730\u5740\u3002", { code: "INVALID_SETTINGS" });
   const model = clean(input.model, 160) || previous.model || "stepaudio-2.5-tts";
-  if (!MODELS.includes(model)) throw new McpToolError("\u8BF7\u9009\u62E9\u53D7\u652F\u6301\u7684 StepAudio \u6A21\u578B\u3002", { code: "INVALID_SETTINGS" });
+  if (!KNOWN_MODELS.includes(model)) throw new McpToolError("\u8BF7\u9009\u62E9\u53D7\u652F\u6301\u7684\u8BED\u97F3\u5408\u6210\u6A21\u578B\u3002", { code: "INVALID_SETTINGS" });
   const responseFormat = (clean(input.responseFormat ?? input.response_format, 16) || previous.responseFormat || "mp3").toLowerCase();
-  if (!FORMATS.includes(responseFormat)) throw new McpToolError("\u8BF7\u9009\u62E9\u6709\u6548\u7684\u8F93\u51FA\u683C\u5F0F\u3002", { code: "INVALID_SETTINGS" });
-  const apiKey = clean(input.apiKey, 4096) || previous.apiKey || "";
+  if (!RESPONSE_FORMATS.includes(responseFormat)) throw new McpToolError("\u8BF7\u9009\u62E9\u6709\u6548\u7684\u8F93\u51FA\u683C\u5F0F\u3002", { code: "INVALID_SETTINGS" });
+  const replacement = clean(input.apiKey, 4096);
+  if (!replacement && previous.apiKey && target !== destination(previous.mode, previous.baseUrl))
+    throw new McpToolError("\u66F4\u6539\u63A5\u53E3\u5730\u5740\u6216\u8FDE\u63A5\u6A21\u5F0F\u65F6\uFF0C\u8BF7\u91CD\u65B0\u586B\u5199\u8BE5\u63A5\u53E3\u7684 API Key\u3002", { code: "KEY_REQUIRED" });
+  const apiKey = replacement || previous.apiKey || "";
   if (!apiKey) throw new McpToolError("\u9996\u6B21\u914D\u7F6E\u9700\u8981\u586B\u5199 API Key\u3002", { code: "INVALID_SETTINGS" });
   return {
     mode,
     baseUrl,
     model,
     apiKey,
-    outputDir: clean(input.outputDir ?? input.output_dir, 4096) || previous.outputDir || "",
-    voice: clean(input.voice, 160) || previous.voice || "",
-    instruction: clean(input.instruction, 500) || previous.instruction || "",
+    outputDir: clean(input.outputDir ?? input.output_dir ?? previous.outputDir, 4096),
+    voice: clean(input.voice ?? previous.voice, 160),
+    instruction: clean(input.instruction ?? previous.instruction, 500),
     responseFormat
   };
 }
@@ -1160,7 +1464,7 @@ function envLine(key, value) {
   return value ? `${key}='${value}'` : `${key}=`;
 }
 async function atomicWrite2(file, content, mode = 384) {
-  await fs6.mkdir(path6.dirname(file), { recursive: true, mode: 448 });
+  await fs6.mkdir(path7.dirname(file), { recursive: true, mode: 448 });
   const temporary = `${file}.${process.pid}.${randomBytes2(6).toString("hex")}.tmp`;
   try {
     await fs6.writeFile(temporary, content, { flag: "wx", mode });
@@ -1254,14 +1558,28 @@ var MIME = {
   ".pcm": "audio/pcm"
 };
 var MAX_BODY = 64 * 1024;
-var STATIC_ASSETS = /* @__PURE__ */ new Set(["index.html", "app.js", "host-voices.js", "style.css", "icon.png", "texture.svg", "hero-visual.svg"]);
+var STATIC_ASSETS = /* @__PURE__ */ new Set([
+  "index.html",
+  "app.js",
+  "host-voices.js",
+  "creation.js",
+  "studio.js",
+  "icons.js",
+  "player.js",
+  "assistant.js",
+  "interactions.js",
+  "style.css",
+  "icon.png",
+  "texture.svg",
+  "hero-visual.svg"
+]);
 var ROOT_MARKERS = [["package.json", "name"], ["step.plugin.json", "id"]];
 var hostVoiceId = (value) => typeof value === "string" && /^[\w.-]{1,128}$/u.test(value);
 async function hostVoiceSettings(directory, body) {
-  const file = path7.join(directory, "preferred-voice.json");
+  const file = path8.join(directory, "preferred-voice.json");
   if (body.action === "read" && Array.isArray(body.ids) && body.ids.length <= 100 && body.ids.every(hostVoiceId)) {
     const voices = await applyVoiceAliases(body.ids.map((id) => ({ id })), directory);
-    const preferred = await fs7.readFile(file, "utf8").then((text) => JSON.parse(text).id, (error) => {
+    const preferred = await fs7.readFile(file, "utf8").then((text2) => JSON.parse(text2).id, (error) => {
       if (error.code !== "ENOENT") throw error;
     });
     return { voices: voices.filter((voice) => voice.alias_name), preferred: body.ids.includes(preferred) ? preferred : "" };
@@ -1277,16 +1595,16 @@ async function hostVoiceSettings(directory, body) {
   throw new McpToolError("\u65E0\u6548\u7684\u672C\u5730\u97F3\u8272\u8BBE\u7F6E\u3002", { code: "INVALID_ARGS" });
 }
 async function findPluginRoot(start) {
-  let current = path7.resolve(start);
+  let current = path8.resolve(start);
   while (true) {
     for (const [file, key] of ROOT_MARKERS) {
       try {
-        const manifest = JSON.parse(await fs7.readFile(path7.join(current, file), "utf8"));
+        const manifest = JSON.parse(await fs7.readFile(path8.join(current, file), "utf8"));
         if (manifest?.[key] === "dfsc-stepaudio") return current;
       } catch {
       }
     }
-    const parent = path7.dirname(current);
+    const parent = path8.dirname(current);
     if (parent === current) throw new McpToolError("\u65E0\u6CD5\u5B9A\u4F4D StepAudio \u63D2\u4EF6\u76EE\u5F55\u3002", { code: "CONFIG_ERROR" });
     current = parent;
   }
@@ -1325,7 +1643,7 @@ function parseToolResult(result) {
   }
 }
 async function createWebUiServer(options = {}) {
-  const pluginRoot = options.pluginRoot ?? await findPluginRoot(path7.dirname(fileURLToPath3(import.meta.url)));
+  const pluginRoot = options.pluginRoot ?? await findPluginRoot(path8.dirname(fileURLToPath3(import.meta.url)));
   const profileDir = resolveProfileDir(options.profileDir, options.env ?? process.env);
   const files = await prepareProfile(profileDir);
   const token = options.managedLaunch ? void 0 : options.token ?? await loadOrCreateToken(profileDir);
@@ -1334,24 +1652,31 @@ async function createWebUiServer(options = {}) {
   const clientFactory = options.clientFactory ?? ((config2) => new StepAudioClient(config2));
   const handlers = options.handlers ?? { textToSpeech: text_to_speech_exports, listVoices: list_voices_exports };
   const audio = /* @__PURE__ */ new Map();
+  const studio = createStudio();
+  let connection;
   let hostVoiceWrites = Promise.resolve();
   let config = null;
   let client = null;
   let configError = null;
   let actualPort = options.port ?? 8871;
   let launch = null;
-  const reloadConfig = async () => {
+  const loadConnection = async () => {
     try {
-      config = await configLoader();
-      config = { ...config, profileDir };
+      const next = await configLoader();
+      if (!config || ["apiKey", "baseUrl", "mode", "hostSelection"].some((key) => config[key] !== next[key]))
+        connection = randomUUID4();
+      config = { ...next, profileDir };
       client = clientFactory(config);
       configError = null;
     } catch (error) {
       config = null;
+      connection = void 0;
       client = null;
       configError = error instanceof Error ? error.message : String(error);
     }
   };
+  let loading = Promise.resolve();
+  const reloadConfig = () => loading = loading.then(loadConnection);
   await reloadConfig();
   const status = () => {
     if (configError || !config) {
@@ -1367,6 +1692,7 @@ async function createWebUiServer(options = {}) {
     }
     return {
       configured: true,
+      connection,
       managed,
       authRequired: token !== "",
       profileDir,
@@ -1379,17 +1705,22 @@ async function createWebUiServer(options = {}) {
       responseFormat: config.responseFormat,
       revision: config.revision,
       capabilities: { synthesis: true, voiceList: true, accountVoices: true },
-      notice: managed ? "WebUI \u4F7F\u7528 DFSC \u4FDD\u5B58\u7684\u72EC\u7ACB\u914D\u7F6E\uFF1BBroker \u8DDF\u968F\u6A21\u5F0F\u8BF7\u5728 DFSC \u5BF9\u8BDD\u4E2D\u4F7F\u7528\u3002" : ""
+      notice: managed ? "\u72EC\u7ACB API \u4F7F\u7528 DFSC \u4FDD\u5B58\u7684\u63D2\u4EF6\u914D\u7F6E\uFF0C\u548C\u5BBF\u4E3B\u6388\u6743\u5206\u5F00\u3002" : ""
     };
   };
   const context = async () => {
     if (options.sharedSettings) await reloadConfig();
     if (configError || !config || !client) throw new McpToolError(configError || "WebUI \u5C1A\u672A\u914D\u7F6E\u3002", { code: "CONFIG_ERROR" });
-    if (managed && config.reader && !options.sharedSettings) {
-      const snapshot = await config.reader.current().catch(() => null);
-      if (snapshot?.revision !== config.revision) throw new McpToolError("\u914D\u7F6E\u5DF2\u5728\u63D2\u4EF6\u4E2D\u5FC3\u53D8\u66F4\uFF0C\u8BF7\u91CD\u542F WebUI\u3002", { code: "STALE_CONFIG" });
+    const ctx = { client, config, pluginRoot, connection };
+    if (managed && ctx.config.reader && !options.sharedSettings) {
+      const snapshot = await ctx.config.reader.current().catch(() => null);
+      if (snapshot?.revision !== ctx.config.revision) throw new McpToolError("\u914D\u7F6E\u5DF2\u5728\u63D2\u4EF6\u4E2D\u5FC3\u53D8\u66F4\uFF0C\u8BF7\u91CD\u542F WebUI\u3002", { code: "STALE_CONFIG" });
     }
-    return { client, config, pluginRoot };
+    return { ...ctx, isCurrent: () => ctx.connection === connection };
+  };
+  const checkConnection = (ctx, expected) => {
+    if (!expected || expected !== ctx.connection || !ctx.isCurrent())
+      throw new McpToolError("\u8FDE\u63A5\u5DF2\u53D8\u5316\uFF0C\u8BF7\u5728\u8BBE\u7F6E\u4E2D\u6838\u5BF9\u5F53\u524D\u8FDE\u63A5\u3002\u672A\u6539\u7528\u65B0\u8FDE\u63A5\u3002", { code: "STALE_CONFIG" });
   };
   const voiceCatalog = async (scope) => {
     if (!["official", "cloned", "all"].includes(scope))
@@ -1441,11 +1772,11 @@ async function createWebUiServer(options = {}) {
       json(res, 404, { error: { code: "NOT_FOUND", message: "\u9875\u9762\u4E0D\u5B58\u5728\u3002" } });
       return;
     }
-    const file = name === "icon.png" ? path7.join(pluginRoot, "icon.png") : path7.join(pluginRoot, "webui", name);
+    const file = name === "icon.png" ? path8.join(pluginRoot, "icon.png") : path8.join(pluginRoot, "webui", name);
     try {
       const data = await fs7.readFile(file);
       res.writeHead(200, {
-        "Content-Type": MIME[path7.extname(name)] ?? "application/octet-stream",
+        "Content-Type": MIME[path8.extname(name)] ?? "application/octet-stream",
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "no-referrer"
@@ -1455,19 +1786,25 @@ async function createWebUiServer(options = {}) {
       json(res, 404, { error: { code: "NOT_FOUND", message: "\u9875\u9762\u8D44\u6E90\u4E0D\u5B58\u5728\u3002" } });
     }
   };
-  const synthesize = async (args, preview, onProgress) => {
+  const synthesize = async ({ connection: expected, ...args }, preview, onProgress) => {
     const ctx = { ...await context(), ...onProgress ? { onProgress } : {} };
+    if (expected !== void 0) checkConnection(ctx, expected);
     const format = String(args.response_format ?? ctx.config.responseFormat ?? "mp3").toLowerCase();
     if (!Object.hasOwn(MIME, `.${format}`)) throw new McpToolError("\u4E0D\u652F\u6301\u7684\u8F93\u51FA\u683C\u5F0F\u3002", { code: "INVALID_ARGS" });
-    const id = randomUUID3();
-    const file = path7.join(files.audioDir, `${id}.${format}`);
+    const id = randomUUID4();
+    const file = path8.join(files.audioDir, `${id}.${format}`);
     const payload = parseToolResult(await handlers.textToSpeech.handler({
       ...args,
       output_path: file,
       return_url: false,
       ...preview ? { text: String(args.text ?? "\u4F60\u597D\uFF0C\u8FD9\u91CC\u662F StepAudio \u8BED\u97F3\u5DE5\u4F5C\u53F0\u3002").slice(0, 1e3) } : {}
     }, ctx));
+    checkConnection(ctx, ctx.connection);
     if (payload.kind !== "file") throw new McpToolError("\u5408\u6210\u672A\u8FD4\u56DE\u97F3\u9891\u6587\u4EF6\u3002", { code: "UPSTREAM_BAD_RESPONSE" });
+    return registerAudio({ ...payload, response_format: format }, id);
+  };
+  const registerAudio = async (payload, id = randomUUID4()) => {
+    const { file, response_format: format } = payload;
     const grant = randomBytes3(32).toString("base64url");
     audio.set(id, { file, format, grant });
     if (audio.size > 50) {
@@ -1510,7 +1847,7 @@ async function createWebUiServer(options = {}) {
         const body = await readJson(req);
         if (typeof body?.scope !== "string" || !/^[a-f0-9]{64}$/u.test(body.scope))
           throw new McpToolError("\u65E0\u6548\u7684\u97F3\u8272\u8D26\u6237\u8303\u56F4\u3002", { code: "INVALID_ARGS" });
-        const operation = hostVoiceWrites.then(() => hostVoiceSettings(path7.join(profileDir, "host-voices", body.scope), body));
+        const operation = hostVoiceWrites.then(() => hostVoiceSettings(path8.join(profileDir, "host-voices", body.scope), body));
         hostVoiceWrites = operation.then(() => {
         }, () => {
         });
@@ -1533,6 +1870,21 @@ async function createWebUiServer(options = {}) {
       if (req.method === "POST" && pathname === "/api/preview") {
         const body = await readJson(req);
         return json(res, 200, await synthesize(body, true));
+      }
+      if (req.method === "POST" && ["/api/studio/audio", "/api/studio/music", "/api/studio/query"].includes(pathname)) {
+        const controller = new AbortController();
+        res.once("close", () => controller.abort());
+        const body = await readJson(req);
+        const ctx = await context();
+        checkConnection(ctx, body?.connection);
+        const result = await studio(pathname.split("/").at(-1), body.input, {
+          ...ctx,
+          audioDir: files.audioDir,
+          signal: controller.signal
+        });
+        if (result.kind === "pending") return json(res, 200, result);
+        const { file, ...publicResult } = await registerAudio(result);
+        return json(res, 200, publicResult);
       }
       if (req.method === "POST" && pathname === "/api/synthesize/stream") {
         const body = await readJson(req);
@@ -1695,8 +2047,8 @@ function managedSettings(channel) {
     settle(({ resolve: resolve2, reject }) => {
       if (message.data) resolve2(message.data);
       else {
-        const [code, text] = messages[message.error] ?? [];
-        reject(code ? new McpToolError(text, { code }) : unavailable());
+        const [code, text2] = messages[message.error] ?? [];
+        reject(code ? new McpToolError(text2, { code }) : unavailable());
       }
     });
   });
@@ -1734,9 +2086,9 @@ function parseArgs(argv) {
   if (!Number.isInteger(options.port) || options.port < 0 || options.port > 65535) throw new Error("--port \u5FC5\u987B\u662F 0 \u5230 65535 \u7684\u6574\u6570");
   return options;
 }
-function splitOnce(text, separator) {
-  const index = text.indexOf(separator);
-  return [text.slice(0, index), text.slice(index + 1)];
+function splitOnce(text2, separator) {
+  const index = text2.indexOf(separator);
+  return [text2.slice(0, index), text2.slice(index + 1)];
 }
 function openBrowser(url) {
   const command = process.platform === "win32" ? "cmd" : process.platform === "darwin" ? "open" : "xdg-open";

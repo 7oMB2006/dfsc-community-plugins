@@ -14,7 +14,7 @@
     {
       "name": "dfsc-stepaudio",
       "source": "./plugins/dfsc-stepaudio",
-      "description": "阶跃 StepAudio 语音合成 MCP 服务：文本转语音、音色列表、音色复刻，并附带可选本地 WebUI 工作台；模型与工具可分别选择 Broker 或独立 API 来源。"
+      "description": "StepAudio 创作工作台与 MCP：语音合成、音色管理、Gen 场景音频、Music 歌曲与纯音乐。托管工作台可通过 DFSC Broker 生成文案、风格和歌词草稿。"
     },
     {
       "name": "stellar-cruise",

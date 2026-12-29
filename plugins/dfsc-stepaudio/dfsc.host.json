@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "hostApiVersion": 1,
   "consumer": { "kind": "mcp-stdio", "server": "stepaudio" },
-  "capabilities": ["model.tts"],
+  "capabilities": ["model.tts", "model.audio", "model.music"],
+  "independentCapabilities": ["model.tts", "model.audio", "model.music"],
   "independentTools": true
 }

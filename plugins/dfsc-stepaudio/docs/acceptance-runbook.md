@@ -1,5 +1,7 @@
 # 真机安装验收 Runbook（0.2.0）
 
+> 以下为历史记录。0.5.0 的宿主版本、工作台流程和离线验证方法见 [工作台说明](webui.md)。
+
 > 目的：在市场收录前，用真实 DFSC 宿主验证 0.2.0 的安装、配置、合成与 fail-closed 全链。
 > 隔离机制（抄官方 `integration/verify-dfsc.mjs`）：以 `DESKTOP_TEST_USER_DATA=<临时目录>` 启动 DFSC，**不动真实profile**。
 
@@ -16,8 +18,8 @@
 
 - 问题：社区安装目录没有源码仓库根部的 `package.json`，`node dist/index.js` 将 ESM bundle 误判为 CommonJS，实际安装包复现 `Cannot use import statement outside a module`。
 - 修复：发布入口改为 `dist/index.mjs`；同步 esbuild 输出、`step.plugin.json`、bin、测试、smoke 与宿主验收脚本引用。Broker、独立配置与计费路由语义不变。
-- 最终交付目录：`D:\StepFun\dfsc-stepaudio-0.3.2`（仓库外，无 `package.json`）。
-- 交付目录验收：`node scripts/verify-delivery.mjs D:/StepFun/dfsc-stepaudio-0.3.2` 通过——假 `DFSC_LAUNCH_CONTEXT` 启动 `dist/index.mjs`，`initialize` 返回 `dfsc-stepaudio@0.3.2`，`tools/list` 注册 `clone_voice/list_voices/text_to_speech`，broker 请求 0、真实模型请求 0。
+- 最终交付目录：`dfsc-stepaudio-0.3.2`（仓库外，无 `package.json`）。
+- 交付目录验收：`node scripts/verify-delivery.mjs <交付目录>` 通过——假 `DFSC_LAUNCH_CONTEXT` 启动 `dist/index.mjs`，`initialize` 返回 `dfsc-stepaudio@0.3.2`，`tools/list` 注册 `clone_voice/list_voices/text_to_speech`，broker 请求 0、真实模型请求 0。
 - 宿主官方验收：v1.0.1 源码 + 1.0.0 runtime，`verify-stepaudio-release.mjs` **10/10 通过**（原生安装、托管 fixture、官方 SDK stdio 握手、工具清单、本地音色目录、空文本零二次请求、原生卸载）。上游脚本仍写死 `dist/index.js`，验收时仅在其临时副本将插件入口改为 `dist/index.mjs`；宿主 runtime 自身的 `index.js` 未改。
 - 插件侧：73/73 测试、smoke 通过。
 
@@ -32,7 +34,7 @@
 ## 执行记录（2026-11-15，#247 broker 接入，已通过）
 
 - 宿主：`main-20261115-036ae94`（`desktopBase` 即上游 #247 的 merge commit，r8+；runtime node v24.16.0）。
-- **宿主官方发布验收**：`node Desktop/scripts/verify-stepaudio-release.mjs --source D:/StepFun/dfsc-StepAudio --runtime <win-unpacked>/resources/runtime --output <新目录>`（脚本本体取自我方 `efd3f4f`，按上游相对 import 闭包含 11 个 electron/scripts 模块，无仓库克隆）。**10/10 通过**：
+- **宿主官方发布验收**：`node Desktop/scripts/verify-stepaudio-release.mjs --source <插件源码目录> --runtime <win-unpacked>/resources/runtime --output <新目录>`（脚本本体取自我方 `efd3f4f`，按上游相对 import 闭包含 11 个 electron/scripts 模块，无仓库克隆）。**10/10 通过**：
   - 只读审计：开发目录按预期失败（`release-vcs`=.git、`release-runtime-dependency`=node_modules）
   - 白名单 staging：27 文件 / 778KB，audit ok
   - 原生市场安装 + 安装回执（`provenance: recorded`）+ MCP 服务 `dfsc-stepaudio__stepaudio` 可见
