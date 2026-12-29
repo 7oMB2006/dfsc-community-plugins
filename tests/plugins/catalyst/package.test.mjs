@@ -17,18 +17,22 @@ async function filesBelow(directory) {
   return output;
 }
 
-test('catalyst market resource exposes the bundled preview.5.1 DFSC integration', async () => {
+test('catalyst market resource exposes the bundled preview.6 DFSC integration', async () => {
   const manifest = JSON.parse(await fs.readFile(join(plugin, 'step.plugin.json'), 'utf8'));
   const presentation = JSON.parse(await fs.readFile(join(plugin, 'dfsc.plugin.json'), 'utf8'));
   const settings = JSON.parse(await fs.readFile(join(plugin, 'dfsc.settings.json'), 'utf8'));
   const host = JSON.parse(await fs.readFile(join(plugin, 'dfsc.host.json'), 'utf8'));
   const runtime = JSON.parse(await fs.readFile(join(plugin, 'runtime', 'package.json'), 'utf8'));
   assert.equal(manifest.id, 'catalyst');
-  assert.equal(manifest.version, '0.1.0-preview.5.1');
+  assert.equal(manifest.version, '0.1.0-preview.6');
   assert.equal(runtime.version, manifest.version);
   const workbench = await fs.readFile(join(plugin, 'runtime/web/setup/app.js'), 'utf8');
-  assert.match(workbench, /choices\.includes\("stepaudio-3-asr"\)/);
-  assert.match(workbench, /mode === "unconfigured"/);
+  assert.match(workbench, /model-mode-panel/);
+  assert.match(workbench, /Catalyst 原生配置/);
+  const hostWorkbench = await fs.readFile(join(plugin, 'runtime/web/setup/dfsc-host.js'), 'utf8');
+  assert.match(hostWorkbench, /row\.candidates\.includes\("stepaudio-3-asr"\)/);
+  assert.match(hostWorkbench, /value\.mode === null/);
+  assert.match(hostWorkbench, /value\.capabilities\.every\(item => item\.source === "off" && !item\.model\)/);
   assert.equal(manifest.mcpServers.research.command, 'node');
   assert.deepEqual(manifest.mcpServers.research.args, ['server/start.mjs']);
   assert.equal(manifest.mcpServers.research.startup_timeout_sec, 120);
@@ -36,21 +40,26 @@ test('catalyst market resource exposes the bundled preview.5.1 DFSC integration'
   assert.equal(manifest.mcpServers.research.env.STEPFUN_API_KEY, 'DFSC_INDEPENDENT_PLUGIN');
   assert.equal(presentation.schemaVersion, 1);
   assert.deepEqual(presentation.categories, ['research', 'audio-video']);
-  assert.equal(presentation.requirements.dfsc, undefined);
+  assert.equal(presentation.requirements.dfsc, '>=1.0.0 <1.1.0');
   assert.equal(presentation.webui.auth, 'local-ticket-v1');
   assert.equal(presentation.webui.settingsFields, undefined);
-  assert.deepEqual(presentation.webui.host, { version: 1, permissions: ['account.models', 'agent.frontend', 'agent.task'] });
+  assert.deepEqual(presentation.webui.host, { version: 1, bindings: true, permissions: ['account.models', 'agent.frontend', 'agent.task'] });
   assert.equal(presentation.webui.managedEntry, 'dist/catalyst-webui.mjs');
   assert.equal(settings.modelConnection, undefined);
   assert.deepEqual(settings.consumer, { kind: 'json-file-v1', server: 'research' });
   assert.deepEqual(host.capabilities, ['model.text', 'model.image', 'model.video', 'model.asr']);
   assert.deepEqual(host.independentCapabilities, host.capabilities);
+  assert.deepEqual(host.routing.groups[0].required, host.capabilities);
+  assert.equal(settings.groups.find((group) => group.id === 'provider').title, 'Catalyst 原生配置 / Catalyst Native MCP Settings');
   await fs.access(join(plugin, presentation.webui.managedEntry));
   await fs.access(join(plugin, presentation.webui.guide));
   await fs.access(join(plugin, 'runtime', 'dist', 'index.js'));
   await fs.access(join(plugin, 'runtime', 'node_modules', 'playwright-core', 'package.json'));
   await fs.access(join(plugin, 'runtime', 'web', 'setup', 'dfsc-frontend.mjs'));
   await fs.access(join(plugin, 'runtime', 'web', 'setup', 'dfsc-host.js'));
+  for (const name of ['bilibili', 'catalyst', 'dfsc', 'xiaohongshu']) {
+    await fs.access(join(plugin, 'runtime', 'web', 'setup', 'icons', `${name}.png`));
+  }
   const launcher = await fs.readFile(join(plugin, presentation.webui.managedEntry), 'utf8');
   assert.ok(launcher.includes('.installation()'));
   assert.ok(launcher.includes('independent-settings-v1'));
@@ -88,7 +97,7 @@ test('catalyst registry entry is pinned to the reviewed upstream resource', asyn
   assert.ok(entry);
   assert.deepEqual(entry.source, {
     repository: '7oMB2006/Catalyst',
-    commit: 'bcf31c03b8171aa019c44950decd0f58b72ad1c7',
+    commit: 'fc7e9df5e9c1f0aa8bf7d150bd44a6f0679ac34a',
     path: 'plugins/catalyst',
   });
   assert.equal(entry.license, 'MIT');

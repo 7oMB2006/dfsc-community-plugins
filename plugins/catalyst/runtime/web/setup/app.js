@@ -5,10 +5,6 @@ let token = document.querySelector('meta[name="catalyst-setup"]').content;
 const form = document.querySelector("#settings");
 const editor = document.querySelector("#editor");
 const settingsStatus = document.querySelector("#settings-status");
-const routingForm = document.querySelector("#routing-settings");
-const routingEditor = document.querySelector("#routing-editor");
-const routingFields = document.querySelector("#routing-fields");
-const routingStatus = document.querySelector("#routing-status");
 const hostStatus = document.querySelector("#host-status");
 const provider = form.elements.namedItem("CODEX_VIDEO_PROVIDER");
 const checks = document.querySelector("#checks");
@@ -30,7 +26,6 @@ const show = (target, message, state = "") => {
 };
 let current;
 let loading = false;
-let routingDirty = false;
 const restartMessage = dfsc ? "已保存。请在 DFSC 重启当前会话以应用设置。" : "已保存。请点击「重载 Catalyst」应用。";
 
 async function connectDfsc() {
@@ -204,8 +199,6 @@ function syncProvider() {
 function fill(data) {
   syncAuthFields(data);
   current = data;
-  editor.disabled = Boolean(data.readOnly);
-  if (!routingDirty) renderRouting(data.routing);
   for (const [key, value] of Object.entries(data.values)) {
     const field = form.elements.namedItem(key);
     if (field) field.value = value;
@@ -225,82 +218,6 @@ function fill(data) {
   renderPlatformAuth(data.platformAuth);
   if (!dfsc) refreshHostStatuses();
 }
-
-function renderRouting(routing) {
-  routingForm.hidden = !routing;
-  if (!routing) return;
-  const { account, accountMatches, mode, models, independentCapabilities, capabilities } = routing;
-  document.querySelector("#routing-account").textContent =
-    `${account ? `${account.channel === "plan" ? "Step Plan" : "Step API"} · ${account.region}` : "没有可用的 DFSC 账户"}`
-    + (Object.keys(models).length && !accountMatches ? " · 原模型来源账户已失效" : "")
-    + (mode === "paused" ? " · 已暂停" : "");
-  routingFields.replaceChildren(...capabilities.map(({ id, models: choices, independent }) => {
-    const label = document.createElement("label");
-    label.className = "field";
-    label.textContent = { "model.text": "文本", "model.image": "图片理解", "model.video": "视频理解", "model.asr": "语音转写" }[id] ?? id;
-    const select = document.createElement("select");
-    select.name = id;
-    select.add(new Option("不使用", ""));
-    if (independent) select.add(new Option("独立 Provider", "independent"));
-    for (const model of choices) select.add(new Option(`DFSC · ${model}`, `dfsc:${model}`));
-    const saved = models[id];
-    if (saved && !choices.includes(saved)) {
-      const unavailable = new Option(`${saved} · 当前渠道不可用`, `dfsc:${saved}`);
-      unavailable.disabled = true;
-      select.add(unavailable);
-    }
-    const suggestAsr = id === "model.asr" && mode === "unconfigured"
-      && account?.channel === "plan" && account.region === "cn"
-      && !Object.keys(models).length && !independentCapabilities.length && choices.includes("stepaudio-3-asr");
-    select.value = saved ? `dfsc:${saved}` : independentCapabilities.includes(id) ? "independent"
-      : suggestAsr ? "dfsc:stepaudio-3-asr" : "";
-    label.append(select);
-    return label;
-  }));
-}
-
-routingForm.addEventListener("change", () => { routingDirty = true; });
-document.querySelector("#routing-refresh").addEventListener("click", async () => {
-  if (!current || loading) return;
-  routingEditor.disabled = true;
-  try {
-    const next = await api("config");
-    routingDirty = false;
-    if (next.revision !== current.revision && Object.keys(changedValues()).length)
-      throw new Error("配置已在另一端更改。请重新打开设置页面。");
-    if (next.revision !== current.revision) fill(next);
-    else { current = next; renderRouting(next.routing); }
-    editor.disabled = Boolean(current.readOnly);
-    show(routingStatus, "");
-  } catch (error) { show(routingStatus, error.message, "error"); }
-  finally { routingEditor.disabled = false; }
-});
-routingForm.addEventListener("submit", async event => {
-  event.preventDefault();
-  if (!current?.routing || routingEditor.disabled) return;
-  const models = {}, independentCapabilities = [];
-  for (const select of routingFields.querySelectorAll("select")) {
-    if (select.selectedOptions[0]?.disabled) {
-      show(routingStatus, "请替换当前渠道无法使用的模型。", "error");
-      return;
-    }
-    if (select.value.startsWith("dfsc:")) models[select.name] = select.value.slice(5);
-    else if (select.value === "independent") independentCapabilities.push(select.name);
-  }
-  const { revision: selection, account } = current.routing;
-  const routing = { selection, models, independentCapabilities,
-    ...(Object.keys(models).length && { accountRevision: account?.revision }) };
-  routingEditor.disabled = true;
-  try {
-    const next = await api("config", { revision: current.revision, values: {}, routing });
-    current = next;
-    routingDirty = false;
-    renderRouting(next.routing);
-    editor.disabled = Boolean(next.readOnly);
-    show(routingStatus, restartMessage, "ok");
-  } catch (error) { show(routingStatus, error.message, "error"); }
-  finally { routingEditor.disabled = false; }
-});
 
 function renderHostStatus(host, status) {
   const meta = document.querySelector(`#${host}-host-meta`);
@@ -477,7 +394,7 @@ form.addEventListener("submit", async event => {
     checks.hidden = true;
     show(settingsStatus, restartMessage, "ok");
   } catch (error) { show(settingsStatus, error.message, "error"); }
-  finally { editor.disabled = Boolean(current.readOnly); }
+  finally { editor.disabled = false; }
 });
 
 document.querySelector("#doctor").addEventListener("click", async () => {
@@ -573,15 +490,33 @@ if (dfsc) {
   document.querySelector("#setup-title").textContent = "Catalyst 设置";
   document.querySelector("#setup-summary").textContent = "DFSC 插件配置";
   document.querySelector(".workspace").dataset.mode = "dfsc";
-  document.querySelector("#settings-heading").textContent = "独立模型连接";
-  document.querySelector("#model-source-description").textContent = "独立连接仅用于显式选择独立 Provider 的能力。";
+  document.querySelector("#settings-heading").textContent = "Catalyst 原生配置";
+  document.querySelector("#model-source-description").textContent = "Catalyst 独立 MCP 的通用 Provider 配置。DFSC 中仅在选择「独立配置」时生效，不使用 Broker 额度。";
+  document.querySelector("#provider-prompt").textContent = "选择独立服务类型后，填写直连地址、模型和 API Key。";
   document.querySelector("#runtime-notice").hidden = false;
+  const modePanel = document.querySelector("#model-mode-panel");
+  const nativeSettingsPanel = document.querySelector("#native-settings-panel");
+  const brokerModeDetails = document.querySelector("#broker-mode-details");
+  const modeCards = [...document.querySelectorAll("[data-mode-view]")];
+  modePanel.hidden = false;
+  const setModeView = mode => {
+    const broker = mode === "broker";
+    for (const card of modeCards) {
+      const active = card.dataset.modeView === mode;
+      card.classList.toggle("is-active", active);
+      card.setAttribute("aria-pressed", String(active));
+    }
+    brokerModeDetails.hidden = !broker;
+    nativeSettingsPanel.hidden = broker;
+  };
+  for (const card of modeCards) card.addEventListener("click", () => setModeView(card.dataset.modeView));
+  window.addEventListener("catalyst-binding", event => setModeView(event.detail));
+  setModeView("broker");
   document.querySelector(".side").hidden = true;
   document.querySelector("#reload").hidden = true;
-  for (const field of document.querySelectorAll("[data-dfsc-only]")) {
-    field.hidden = false;
-    field.querySelector("input").disabled = false;
-  }
+  const toolPaths = document.querySelector("#tool-paths");
+  toolPaths.hidden = true;
+  for (const field of toolPaths.querySelectorAll("input")) field.disabled = true;
   for (const card of authCards) {
     const select = authFields(card)[1];
     select.disabled = true;
@@ -594,7 +529,7 @@ if (dfsc) {
       if (!current) location.reload();
     }).catch(error => show(settingsStatus, error.message, "error"));
   });
-  window.addEventListener("focus", async () => {
+  const refreshConfiguration = async () => {
     if (!current || loading || editor.disabled || authActionPending || authPending.size
       || Object.values(current.platformAuth ?? {}).some(authActive)
       || Object.keys(changedValues()).length || authCards.some(card => Object.keys(changedValues(authForm(card))).length)) return;
@@ -606,7 +541,9 @@ if (dfsc) {
         && !Object.keys(changedValues()).length && !authCards.some(card => Object.keys(changedValues(authForm(card))).length)) fill(data);
     } catch (error) { show(settingsStatus, error.message, "error"); }
     finally { loading = false; }
-  });
+  };
+  window.addEventListener("focus", refreshConfiguration);
+  window.addEventListener("catalyst-settings-changed", refreshConfiguration);
 }
 drawTerrain();
 if (location.protocol === "file:") {
@@ -620,7 +557,7 @@ if (location.protocol === "file:") {
     editor.disabled = Boolean(current.readOnly);
     for (const button of [...hostButtons, copy]) button.disabled = false;
     show(settingsStatus, dfsc && data.readOnly
-      ? data.routing ? "模型来源已失效，请先重新保存来源。" : "当前宿主不支持在此保存。请使用支持 Catalyst 设置的 DFSC 版本。"
+      ? "当前 DFSC 托管 WebUI 为只读。独立模型、工具路径和平台登录请在 DFSC 插件配置或 npm run setup 中管理。"
       : data.overrides.length ? "启动环境中的设置会覆盖文件中的同名设置。" : "");
   }).catch(error => show(settingsStatus, error.message, "error"));
 }

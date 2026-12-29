@@ -7,7 +7,7 @@ import {
   invokeDfscModel,
   modelMessage,
   readDfscMedia
-} from "./chunk-Z4WEHGAQ.js";
+} from "./chunk-TD5MC7CU.js";
 import "./chunk-MM6YNFLU.js";
 export {
   assertDfscCapabilities,
