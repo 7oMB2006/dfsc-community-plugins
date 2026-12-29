@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { isAbsolute } from 'node:path';
 
 export const HOST_ENV = 'DFSC_LAUNCH_CONTEXT';
-export const CAPABILITIES = Object.freeze(['model.text', 'model.video', 'model.asr', 'model.tts', 'model.image']);
+export const CAPABILITIES = Object.freeze(['model.text', 'model.video', 'model.asr', 'model.tts', 'model.image',
+  'model.audio', 'model.music', 'model.transcription', 'model.realtime', 'model.audiochat']);
 export const LIMITS = Object.freeze({
   manifest: 65536, launch: 16384, request: 32 * 1024 * 1024,
   text: 2 * 1024 * 1024, response: 24 * 1024 * 1024, audio: 16 * 1024 * 1024, image: 10 * 1024 * 1024,
@@ -55,9 +56,36 @@ export function parseIndependentCapabilities(value, declared, allowEmpty = false
   if (value.some(item => !declared.includes(item))) fail();
   return [...value];
 }
+export function parseRouting(routing, declared, independent = []) {
+  keys(routing, ['version', 'groups']);
+  if (routing.version !== 1 || !Array.isArray(routing.groups) || !routing.groups.length
+    || routing.groups.length > declared.length) fail();
+  const names = new Set(), seen = new Set();
+  const groups = routing.groups.map(group => {
+    keys(group, ['id', 'required', 'optional', 'sources', 'sameAccount'], ['id', 'required', 'optional', 'sources']);
+    if (!id(group.id) || names.has(group.id) || group.sameAccount !== undefined && group.sameAccount !== true) fail();
+    names.add(group.id);
+    capabilities(group.required, true);
+    capabilities(group.optional, true);
+    const members = [...group.required, ...group.optional];
+    if (!members.length || !Array.isArray(group.sources) || !group.sources.length || group.sources.length > 2
+      || new Set(group.sources).size !== group.sources.length
+      || group.sources.some(s => s !== 'host' && s !== 'independent')) fail();
+    for (const member of members) {
+      if (seen.has(member) || !declared.includes(member)
+        || group.sources.includes('independent') && !independent.includes(member)) fail();
+      seen.add(member);
+    }
+    return Object.freeze({ id: group.id, required: Object.freeze([...group.required]),
+      optional: Object.freeze([...group.optional]), sources: Object.freeze([...group.sources]),
+      ...(group.sameAccount ? { sameAccount: true } : {}) });
+  });
+  if (seen.size !== declared.length) fail();
+  return Object.freeze({ version: 1, groups: Object.freeze(groups) });
+}
 export function parseHostDeclaration(value, manifest) {
   boundedJson(value, LIMITS.manifest);
-  keys(value, ['$schema', 'schemaVersion', 'hostApiVersion', 'consumer', 'capabilities', 'independentCapabilities', 'independentTools'],
+  keys(value, ['$schema', 'schemaVersion', 'hostApiVersion', 'consumer', 'capabilities', 'independentCapabilities', 'independentTools', 'routing'],
     ['schemaVersion', 'hostApiVersion', 'consumer', 'capabilities']);
   if (value.schemaVersion !== 1 || value.hostApiVersion !== 1) fail('UNSUPPORTED_VERSION');
   if (value.$schema !== undefined && !text(value.$schema, 512)) fail();
@@ -80,6 +108,7 @@ export function parseHostDeclaration(value, manifest) {
   return Object.freeze({ schemaVersion: 1, hostApiVersion: 1,
     consumer: Object.freeze({ ...value.consumer }), capabilities: Object.freeze([...value.capabilities]),
     ...(independent ? { independentCapabilities: Object.freeze(independent) } : {}),
+    ...(value.routing === undefined ? {} : { routing: parseRouting(value.routing, value.capabilities, independent) }),
     ...(value.independentTools ? { independentTools: true } : {}) });
 }
 export function parseLaunch(value, expected, now = Date.now()) {
@@ -163,6 +192,49 @@ export function parseInvoke(value) {
       if (!input.messages.some(message => message.role === 'user')) fail();
       media(input.image, ['image/jpeg', 'image/png', 'image/webp'], LIMITS.image);
     }
+  } else if (value.capability === 'model.audio') {
+    keys(input, ['instruction']);
+    if (!text(input.instruction, 500) || !input.instruction.trim()) fail();
+  } else if (value.capability === 'model.audiochat') {
+    keys(input, ['audio', 'prompt'], ['audio']);
+    media(input.audio, ['audio/wav', 'audio/mpeg'], LIMITS.audio);
+    if (input.prompt !== undefined && !text(input.prompt, 4096)) fail();
+  } else if (value.capability === 'model.music' || value.capability === 'model.transcription') {
+    if (object(input) && Object.hasOwn(input, 'job')) {
+      keys(input, ['job']);
+      if (!uuid(input.job)) fail();
+    } else if (value.capability === 'model.music') {
+      keys(input, ['caption', 'lyrics', 'instrumental'], ['caption']);
+      if (!text(input.caption, 1000) || !input.caption.trim()
+        || input.instrumental !== undefined && typeof input.instrumental !== 'boolean'
+        || input.lyrics !== undefined && (input.instrumental || !text(input.lyrics, 6000))) fail();
+    } else {
+      keys(input, ['url', 'format', 'channels'], ['url', 'format']);
+      if (!text(input.url, 4096) || !URL.canParse(input.url) || !['wav', 'mp3', 'ogg', 'm4a'].includes(input.format)
+        || input.channels !== undefined && ![1, 2].includes(input.channels)) fail();
+      const url = new URL(input.url);
+      if (url.protocol !== 'https:' || url.username || url.password || url.hash || !url.hostname.includes('.')
+        || /(?:\.local|\.localhost|\.internal|[\d.])\.?$/iu.test(url.hostname)) fail();
+    }
+  } else if (value.capability === 'model.realtime') {
+    if (!object(input)) fail();
+    if (input.action === 'open') {
+      keys(input, ['action', 'voice', 'instructions'], ['action', 'voice']);
+      if (!text(input.voice, 128) || !/^[\w.-]+$/u.test(input.voice)
+        || input.instructions !== undefined && !text(input.instructions, 2048)) fail();
+    } else {
+      if (!uuid(input.session)) fail();
+      if (input.action === 'send') {
+        keys(input, ['action', 'session', 'pcm']);
+        if (media({ mimeType: 'audio/pcm', data: input.pcm }, ['audio/pcm'], 96000).length % 2) fail();
+      } else if (input.action === 'text') {
+        keys(input, ['action', 'session', 'text']);
+        if (!text(input.text, 2000)) fail();
+      } else {
+        keys(input, ['action', 'session']);
+        if (!['commit', 'read', 'interrupt', 'close'].includes(input.action)) fail();
+      }
+    }
   } else if (value.capability === 'model.asr') {
     keys(input, ['audio']);
     media(input.audio, ['audio/wav', 'audio/mpeg', 'audio/mp4', 'audio/webm']);
@@ -184,8 +256,8 @@ export function parseContext(value, declared) {
     seen.add(item.id);
     if (item.reason !== undefined && !ERROR_CODES.includes(item.reason)
       || !item.available && item.reason === undefined
-      || item.available && (!text(item.model, 160) || !['plan', 'api'].includes(item.channel)
-        || !['cn', 'oversea'].includes(item.region))) fail();
+      || item.available && (!text(item.model, 160) || !(item.id === 'model.text' && item.channel === 'service'
+        && item.region === 'provider' || ['plan', 'api'].includes(item.channel) && ['cn', 'oversea'].includes(item.region)))) fail();
     if (!item.available && (item.model !== undefined || item.channel !== undefined || item.region !== undefined)) fail();
   }
   return JSON.parse(boundedJson(value, LIMITS.launch));
@@ -193,11 +265,21 @@ export function parseContext(value, declared) {
 export function parseResult(value, request) {
   keys(value, ['version', 'requestId', 'result']);
   if (value.version !== 1 || value.requestId !== request.requestId) fail();
-  if (request.capability === 'model.tts') {
+  if (request.capability === 'model.realtime') {
+    keys(value.result, ['type', 'session', 'pcm', 'text', 'done']);
+    const { type, session, pcm, text: transcript, done } = value.result;
+    if (type !== 'realtime' || !uuid(session) || request.input.session && session !== request.input.session
+      || typeof done !== 'boolean' || typeof transcript !== 'string' || transcript.length > 65536
+      || pcm !== '' && media({ mimeType: 'audio/pcm', data: pcm }, ['audio/pcm'], 1024 * 1024).length % 2) fail();
+  } else if (['model.music', 'model.transcription'].includes(request.capability) && value.result?.type === 'pending') {
+    keys(value.result, ['type', 'job']);
+    if (!uuid(value.result.job) || request.input.job && request.input.job !== value.result.job) fail();
+  } else if (['model.tts', 'model.audio', 'model.music'].includes(request.capability)) {
     keys(value.result, ['type', 'mimeType', 'data']);
     if (value.result.type !== 'audio') fail();
     const { mimeType, data } = value.result;
-    if (mimeType !== { mp3: 'audio/mpeg', wav: 'audio/wav', pcm: 'audio/pcm' }[request.input.format]) fail();
+    if (mimeType !== (request.capability === 'model.tts'
+      ? { mp3: 'audio/mpeg', wav: 'audio/wav', pcm: 'audio/pcm' }[request.input.format] : 'audio/mpeg')) fail();
     const bytes = media({ mimeType, data }, ['audio/mpeg', 'audio/wav', 'audio/pcm']);
     if (bytes.length > LIMITS.audio) fail('TOO_LARGE');
   } else {

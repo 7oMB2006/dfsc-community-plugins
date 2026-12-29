@@ -30,6 +30,10 @@ sha256sum src/lib/dfsc-config.mjs
 - 该文件同时导出 `clearInheritedCredentials()`，**本项目刻意不调用**：其 env 过滤正则（含 `^STEP` 与 `key` 子串）会删除本项目自己的配置通道（`STEP_API_KEY`、`STEPAUDIO_CONFIG_PATH`、`STEPAUDIO_PROFILE_DIR` 等）。防注入改由三层完成：`step.plugin.json` 的 sentinel、占位符识别、托管布局内忽略 env。此为已记录的偏离，评审时需主动说明。
 - 随 esbuild 打包进入 `dist/index.mjs`，不新增运行时依赖。
 
+## src/lib/host-client/protocol.mjs 和 protocol.d.mts
+
+0.5.0 对齐 `7oMB2006/desktop-for-step-code` 的 `6ae04dc05020a5bfa5ab1721331e1ab4bfd2486c`，路径 `examples/plugins/host-client/`。只同步协议实现和类型；插件自己的 `client.mjs` 保留选择修订校验。分发未声明或调用其他新增模型能力。
+
 ## dist/THIRD_PARTY_LICENSES.txt
 
-由 `scripts/build.mjs` 在每次构建时从 esbuild metafile 自动归集（bundled npm 依赖的许可证），请勿手工编辑。
+由 `scripts/build.mjs` 在每次构建时从 esbuild metafile 自动归集（含前端 Lucide 图标的许可证），请勿手工编辑。

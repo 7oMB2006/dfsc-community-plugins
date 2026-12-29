@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "categories": ["audio-video", "automation"],
-  "keywords": ["语音合成", "TTS", "音色复刻", "StepAudio", "配音"],
+  "keywords": ["语音合成", "音频生成", "音乐生成", "StepAudio", "音色复刻"],
   "authors": [{ "name": "dfsc-StepAudio contributors" }],
   "license": "MIT",
   "documentation": { "readme": "README.md", "changelog": "CHANGELOG.md" },
@@ -10,9 +10,10 @@
     "guide": "docs/webui.md",
     "auth": "local-ticket-v1",
     "managedEntry": "dist/webui-server.mjs",
-    "host": { "version": 1, "permissions": ["account.voices", "model.tts"] }
+    "host": { "version": 1, "permissions": ["account.voices", "model.tts", "model.audio", "model.music", "model.text"] }
   },
   "requirements": {
+    "dfsc": ">=2.0.0-preview.6",
     "external": [
       {
         "name": "Node.js",
@@ -22,7 +23,7 @@
       },
       {
         "name": "模型访问与额度",
-        "description": "独立模式自备 Step Plan 或开放平台 API Key；跟随或混合模式需宿主提供 Broker、已登录账户及授权。语音合成可能消耗额度或产生费用。",
+        "description": "独立模式自备 Step Plan 或开放平台 API Key；跟随模式需宿主提供 Broker、已登录账户及逐项授权。语音、音频与音乐生成可能消耗额度或产生费用。",
         "url": "https://platform.stepfun.com/",
         "optional": false
       }
@@ -30,11 +31,11 @@
   },
   "locales": {
     "zh": {
-      "description": "阶跃 StepAudio 语音合成 MCP 服务：文本转语音、音色列表、音色复刻；可沿用 Step Plan 额度或独立配置任意 OpenAI 兼容网关，并附带可选本地 WebUI 工作台。",
+      "description": "StepAudio 创作工作台与 MCP：语音合成、音色管理、Gen 场景音频和 Music 歌曲/纯音乐。支持按能力授权的 DFSC Broker 和独立 API。",
       "documentation": { "readme": "README.md" }
     },
     "en": {
-      "description": "StepFun StepAudio TTS as an MCP service: text to speech, voice listing and voice cloning; use Step Plan quota or any OpenAI-compatible gateway, with an optional local WebUI workspace.",
+      "description": "StepAudio studio and MCP: speech, voices, Gen soundscapes and Music songs or instrumentals. Supports DFSC Broker and independent API connections.",
       "documentation": { "readme": "README.md" }
     }
   }

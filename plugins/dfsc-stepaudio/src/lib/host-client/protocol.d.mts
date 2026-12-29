@@ -1,4 +1,5 @@
-export type Capability = 'model.text' | 'model.video' | 'model.asr' | 'model.tts' | 'model.image';
+export type AudioCapability = 'model.audio' | 'model.music' | 'model.transcription' | 'model.realtime' | 'model.audiochat';
+export type Capability = 'model.text' | 'model.video' | 'model.asr' | 'model.tts' | 'model.image' | AudioCapability;
 export type ErrorCode = 'HOST_UNAVAILABLE' | 'UNSUPPORTED_VERSION' | 'INVALID_REQUEST' | 'CAPABILITY_UNAVAILABLE'
   | 'AUTHORIZATION_REQUIRED' | 'DENIED' | 'STALE_CONTEXT' | 'CANCELLED' | 'TIMEOUT' | 'TOO_LARGE'
   | 'PROVIDER_FAILED' | 'BUSY' | 'CLOSED';
@@ -8,7 +9,16 @@ export const ERROR_CODES: readonly ErrorCode[];
 export const LIMITS: Readonly<Record<'manifest' | 'launch' | 'request' | 'text' | 'response' | 'audio' | 'image'
   | 'lease' | 'provider' | 'confirmation' | 'queue' | 'perPluginConcurrency' | 'globalConcurrency', number>>;
 export class HostClientError extends Error { constructor(code: string); code: ErrorCode; }
+export interface HostRouting {
+  readonly version: 1;
+  readonly groups: readonly {
+    readonly id: string; readonly required: readonly Capability[]; readonly optional: readonly Capability[];
+    readonly sources: readonly ('host' | 'independent')[]; readonly sameAccount?: true;
+  }[];
+}
+export function parseRouting(value: unknown, declared: readonly Capability[], independent?: readonly Capability[]): HostRouting;
 export interface HostDeclaration {
+  readonly routing?: HostRouting;
   readonly schemaVersion: 1; readonly hostApiVersion: 1;
   readonly consumer: { readonly kind: 'mcp-stdio'; readonly server: string };
   readonly capabilities: readonly Capability[];
@@ -33,10 +43,17 @@ export type LaunchContext = FollowLaunch | IndependentLaunch;
 export interface HostContext {
   version: 1; revision: string;
   capabilities: Array<{ id: Capability; available: boolean; reason?: ErrorCode;
-    model?: string; channel?: 'plan' | 'api'; region?: 'cn' | 'oversea' }>;
+    model?: string; channel?: 'plan' | 'api' | 'service'; region?: 'cn' | 'oversea' | 'provider' }>;
 }
 export interface Media { mimeType: string; data: string; }
 export interface Inputs {
+  'model.audio': { instruction: string };
+  'model.audiochat': { audio: Media; prompt?: string };
+  'model.music': { caption: string; lyrics?: string; instrumental?: boolean } | { job: string };
+  'model.transcription': { url: string; format: 'wav' | 'mp3' | 'ogg' | 'm4a'; channels?: 1 | 2 } | { job: string };
+  'model.realtime': { action: 'open'; voice: string; instructions?: string }
+    | { action: 'send'; session: string; pcm: string } | { action: 'commit' | 'read' | 'close' | 'interrupt'; session: string }
+    | { action: 'text'; session: string; text: string };
   'model.text': { messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>; temperature?: number; maxTokens?: number };
   'model.video': Inputs['model.text'] & { video: Media };
   'model.image': Inputs['model.text'] & { image: Media };
@@ -44,6 +61,11 @@ export interface Inputs {
   'model.tts': { text: string; voice: string; format: 'mp3' | 'wav' | 'pcm' };
 }
 export interface Results {
+  'model.audio': Results['model.tts'];
+  'model.audiochat': Results['model.text'];
+  'model.music': { type: 'pending'; job: string } | Results['model.tts'];
+  'model.transcription': { type: 'pending'; job: string } | Results['model.text'];
+  'model.realtime': { type: 'realtime'; session: string; pcm: string; text: string; done: boolean };
   'model.text': { type: 'text'; text: string };
   'model.video': Results['model.text']; 'model.asr': Results['model.text'];
   'model.image': Results['model.text'];

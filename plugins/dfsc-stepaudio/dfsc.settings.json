@@ -12,7 +12,7 @@
           "type": "text",
           "default": "stepplan",
           "maxLength": 32,
-          "help": "stepplan = Step Plan 登录态额度；openapi = 开放平台或任意 OpenAI 兼容网关"
+          "help": "stepplan = Step Plan；openapi = 开放平台或兼容网关。独立配置使用此处的 Key，网关需支持相应的 StepAudio 接口。"
         },
         {
           "id": "base_url",
@@ -23,11 +23,11 @@
         },
         {
           "id": "model",
-          "label": "默认模型 / Model",
+          "label": "语音合成模型 / TTS Model",
           "type": "text",
           "default": "stepaudio-2.5-tts",
           "maxLength": 160,
-          "help": "可选：stepaudio-2.5-tts / stepaudio-3-tts / step-tts-2 / step-tts-mini"
+          "help": "仅用于 TTS：stepaudio-2.5-tts / stepaudio-3-tts / step-tts-2 / step-tts-mini。Gen 和 Music 各自使用固定模型。"
         },
         {
           "id": "api_key",
