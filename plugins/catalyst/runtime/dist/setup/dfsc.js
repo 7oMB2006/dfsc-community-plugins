@@ -8,8 +8,8 @@ import {
   normalizeProviderBaseUrl,
   requestConfigReload,
   serializeNetscapeCookies
-} from "../chunk-4LDL36XI.js";
-import "../chunk-Z4WEHGAQ.js";
+} from "../chunk-L4EPEJYU.js";
+import "../chunk-TD5MC7CU.js";
 import {
   require_main
 } from "../chunk-LF7BDYGK.js";
@@ -456,7 +456,7 @@ if (invokedPath && import.meta.url === pathToFileURL(path3.resolve(invokedPath))
 // src/setup/platform-auth.ts
 import { randomUUID as randomUUID2 } from "node:crypto";
 import { promises as fs } from "node:fs";
-import { homedir as homedir2 } from "node:os";
+import { homedir as homedir2, userInfo } from "node:os";
 import path4 from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright-core";
@@ -464,15 +464,68 @@ var PLATFORMS = {
   bilibili: { prefix: "BILIBILI", site: "bilibili.com", login: "https://passport.bilibili.com/login", check: "https://api.bilibili.com/x/web-interface/nav", session: "SESSDATA" },
   xiaohongshu: { prefix: "XIAOHONGSHU", site: "xiaohongshu.com", login: "https://www.xiaohongshu.com/login", check: "https://edith.xiaohongshu.com/api/sns/web/v2/user/me", session: "web_session" }
 };
+function userHome() {
+  try {
+    return userInfo().homedir || homedir2();
+  } catch {
+    return homedir2();
+  }
+}
+function windowsBrowserCandidates(env, home, preferred) {
+  const root = env.SystemRoot ? path4.win32.dirname(env.SystemRoot) : "C:\\";
+  const programFiles = [env.ProgramFiles, env["ProgramFiles(x86)"], path4.win32.join(root, "Program Files"), path4.win32.join(root, "Program Files (x86)")].filter((value) => Boolean(value));
+  const localAppData = env.LOCALAPPDATA || path4.win32.join(home, "AppData", "Local");
+  const chrome = [
+    ...programFiles.map((directory) => path4.win32.join(directory, "Google", "Chrome", "Application", "chrome.exe")),
+    path4.win32.join(localAppData, "Google", "Chrome", "Application", "chrome.exe")
+  ];
+  const edge = [
+    ...programFiles.map((directory) => path4.win32.join(directory, "Microsoft", "Edge", "Application", "msedge.exe")),
+    path4.win32.join(localAppData, "Microsoft", "Edge", "Application", "msedge.exe")
+  ];
+  return [...new Set(preferred === "msedge" ? [...edge, ...chrome] : [...chrome, ...edge])];
+}
+function loginBrowserEnvironment(env, home) {
+  if (process.platform !== "win32") return env;
+  return {
+    ...env,
+    HOME: home,
+    USERPROFILE: home,
+    LOCALAPPDATA: env.LOCALAPPDATA || path4.win32.join(home, "AppData", "Local"),
+    APPDATA: env.APPDATA || path4.win32.join(home, "AppData", "Roaming")
+  };
+}
 async function openWindow(platform, preferred, signal) {
   const target = PLATFORMS[platform];
+  const home = userHome();
+  const launchEnvironment = loginBrowserEnvironment(process.env, home);
+  const candidates = process.platform === "win32" ? await Promise.all(windowsBrowserCandidates(process.env, home, preferred).map(async (executablePath) => ({
+    executablePath,
+    available: await fs.access(executablePath).then(() => true, () => false)
+  }))) : [];
   let browser;
-  for (const channel of /* @__PURE__ */ new Set([preferred || "chrome", "chrome", "msedge"])) {
+  for (const candidate of candidates) {
     signal.throwIfAborted();
+    if (!candidate.available) continue;
     try {
-      browser = await chromium.launch({ channel, headless: false, timeout: 8e3 });
+      browser = await chromium.launch({ executablePath: candidate.executablePath, headless: false, timeout: 8e3, env: launchEnvironment });
       break;
     } catch {
+    }
+  }
+  if (!browser) {
+    for (const channel of /* @__PURE__ */ new Set([preferred || "chrome", "chrome", "msedge"])) {
+      signal.throwIfAborted();
+      try {
+        browser = await chromium.launch({
+          channel,
+          headless: false,
+          timeout: 8e3,
+          ...process.platform === "win32" ? { env: launchEnvironment } : {}
+        });
+        break;
+      } catch {
+      }
     }
   }
   if (!browser) throw new Error("No supported local browser.");
@@ -643,6 +696,10 @@ var staticFiles = {
   "style.css": "text/css; charset=utf-8",
   "icons/gemini.png": "image/png",
   "icons/stepfun.png": "image/png",
+  "icons/dfsc.png": "image/png",
+  "icons/catalyst.png": "image/png",
+  "icons/bilibili.png": "image/png",
+  "icons/xiaohongshu.png": "image/png",
   "icons/custom.svg": "image/svg+xml",
   "icons/codex.png": "image/png",
   "icons/claude-code.png": "image/png"
@@ -745,7 +802,7 @@ async function startSetup(options) {
         if (editing) throw new SetupError(409, "Another save is running. Reload the page.");
         editing = true;
         try {
-          await configuration.save(body.revision, body.values, dfsc ? body.routing : void 0);
+          await configuration.save(body.revision, body.values);
           json(res, 200, await configPayload());
         } finally {
           editing = false;
@@ -827,12 +884,7 @@ var fields2 = {
   CUSTOM_BASE_URL: "custom_base_url",
   CUSTOM_VIDEO_MODEL: "custom_video_model",
   CUSTOM_ASR_MODEL: "custom_asr_model",
-  STEPFUN_ASR_LANGUAGE: "asr_language",
-  FFMPEG_PATH: "ffmpeg_path",
-  YTDLP_PATH: "ytdlp_path",
-  YTDLP_PYTHON: "ytdlp_python",
   BILIBILI_COOKIES_FILE: "bilibili_cookies_file",
-  YOUTUBE_COOKIES_FILE: "youtube_cookies_file",
   XIAOHONGSHU_COOKIES_FILE: "xiaohongshu_cookies_file"
 };
 var keyFields = {
@@ -852,10 +904,9 @@ function dfscConfiguration(request, environment, options = {}) {
     async read() {
       const data = await run();
       return {
-        revision: data.revision,
+        revision: data.routing ? `${data.revision}:${data.routing.revision}` : data.revision,
         overrides: [],
         readOnly: options.readOnly || data.writable === false,
-        routing: data.routing,
         values: {
           ...Object.fromEntries(Object.entries(fields2).map(([name, id]) => [name, data.values[id] ?? ""])),
           BILIBILI_COOKIES_FROM_BROWSER: "",
@@ -865,10 +916,11 @@ function dfscConfiguration(request, environment, options = {}) {
       };
     },
     environment,
-    async save(revision, changes, routeChange) {
+    async save(revision, changes) {
       if (typeof revision !== "string" || !object(changes)) throw new SetupError(400, "Send a configuration revision and settings.");
       const current = await run();
-      if (current.revision !== revision) throw new SetupError(409, "\u63D2\u4EF6\u8BBE\u7F6E\u5DF2\u66F4\u6539\u3002\u8BF7\u5237\u65B0\u540E\u91CD\u65B0\u63D0\u4EA4\u3002");
+      const expected = current.routing ? `${current.revision}:${current.routing.revision}` : current.revision;
+      if (expected !== revision || current.writable === false) throw new SetupError(409, "\u63D2\u4EF6\u8BBE\u7F6E\u5DF2\u66F4\u6539\u3002\u8BF7\u5237\u65B0\u540E\u91CD\u65B0\u63D0\u4EA4\u3002");
       const values = {};
       const secrets2 = {};
       for (const [name, value] of Object.entries(changes)) {
@@ -899,22 +951,13 @@ function dfscConfiguration(request, environment, options = {}) {
           throw new SetupError(422, "\u8BF7\u586B\u5199\u6709\u6548\u7684\u63A5\u53E3\u5730\u5740\u3002");
         }
       }
-      if (routeChange !== void 0 && (!object(routeChange) || !current.routing || routeChange.selection !== current.routing.revision || !object(routeChange.models) || !Array.isArray(routeChange.independentCapabilities)))
-        throw new SetupError(409, "\u6A21\u578B\u6765\u6E90\u5DF2\u66F4\u6539\u3002\u8BF7\u91CD\u65B0\u6253\u5F00\u9875\u9762\u540E\u518D\u4FDD\u5B58\u3002");
-      const routing = routeChange === void 0 ? {} : {
-        routing: {
-          models: routeChange.models,
-          independentCapabilities: routeChange.independentCapabilities,
-          ...routeChange.accountRevision !== void 0 ? { accountRevision: routeChange.accountRevision } : {}
-        }
-      };
-      return (await run({
-        revision,
+      const saved = await run({
+        revision: current.revision,
         values,
         secrets: secrets2,
-        ...current.routing && { selection: current.routing.revision },
-        ...routing
-      })).revision;
+        ...current.routing && { selection: current.routing.revision }
+      });
+      return saved.routing ? `${saved.revision}:${saved.routing.revision}` : saved.revision;
     }
   };
 }
@@ -924,7 +967,7 @@ function dfscReaderConfiguration(read, environment) {
     const data = await read();
     const hasSecret = Object.fromEntries(Object.values(keyFields).map((id) => {
       const secret = data.secrets[id];
-      return [id, typeof secret === "string" ? Boolean(secret) : Boolean(secret && typeof secret === "object" && secret.action !== "delete")];
+      return [id, Boolean(secret && typeof secret === "object" && secret.action !== "delete")];
     }));
     return { revision: data.revision, values: data.values, hasSecret };
   }, environment, { readOnly: true });
@@ -933,7 +976,7 @@ function ipcSettings() {
   let sequence = 0;
   return (body) => new Promise((resolve, reject) => {
     const id = ++sequence;
-    const unavailable = () => new SetupError(503, "Catalyst \u8BBE\u7F6E\u6682\u4E0D\u53EF\u7528\u3002\u8BF7\u4ECE DFSC \u91CD\u65B0\u6253\u5F00\u9875\u9762\u3002");
+    const unavailable = () => new SetupError(503, "Catalyst \u63D2\u4EF6\u914D\u7F6E\u4E0D\u53EF\u7528\u3002\u8BF7\u5728 DFSC \u63D2\u4EF6\u4E2D\u5FC3\u68C0\u67E5\u914D\u7F6E\u3002");
     const finish = (error, data) => {
       clearTimeout(timeout);
       process.off("message", respond);
@@ -945,11 +988,7 @@ function ipcSettings() {
       if (!object(message) || message.type !== "dfsc-webui-settings-result" || message.id !== id) return;
       if (message.error === "stale-configuration") finish(new SetupError(409, "\u63D2\u4EF6\u8BBE\u7F6E\u5DF2\u66F4\u6539\u3002\u8BF7\u5237\u65B0\u540E\u91CD\u65B0\u63D0\u4EA4\u3002"));
       else if (message.error === "host-selection-incomplete")
-        finish(new SetupError(409, "\u63D2\u4EF6\u8BBE\u7F6E\u5DF2\u4FDD\u5B58\uFF0C\u4F46\u6A21\u578B\u6765\u6E90\u672A\u66F4\u65B0\u3002\u8BF7\u91CD\u65B0\u6253\u5F00\u9875\u9762\u5E76\u91CD\u65B0\u4FDD\u5B58\u6765\u6E90\u3002"));
-      else if (message.error === "webui-key-required")
-        finish(new SetupError(422, "\u5207\u6362\u63A5\u53E3\u5730\u5740\u65F6\u8BF7\u91CD\u65B0\u586B\u5199\u5BF9\u5E94\u7684 API Key\u3002"));
-      else if (message.error === "read-only")
-        finish(new SetupError(409, "\u6A21\u578B\u6765\u6E90\u5DF2\u5931\u6548\u3002\u8BF7\u5148\u91CD\u65B0\u9009\u62E9\u5E76\u4FDD\u5B58\u6A21\u578B\u6765\u6E90\u3002"));
+        finish(new SetupError(409, "\u72EC\u7ACB\u8BBE\u7F6E\u5DF2\u4FDD\u5B58\uFF0C\u4F46\u6A21\u578B\u6765\u6E90\u672A\u66F4\u65B0\u3002\u8BF7\u5728 DFSC \u63D2\u4EF6\u4E2D\u5FC3\u6838\u5BF9\u5E76\u91CD\u65B0\u4FDD\u5B58\u6765\u6E90\u3002"));
       else if (message.error === "invalid-configuration") finish(new SetupError(422, "\u914D\u7F6E\u65E0\u6548\u3002\u8BF7\u68C0\u67E5\u5DF2\u586B\u5199\u7684\u5B57\u6BB5\u3002"));
       else if (object(message.data) && typeof message.data.revision === "string" && object(message.data.values) && object(message.data.hasSecret)) finish(void 0, message.data);
       else finish(unavailable());

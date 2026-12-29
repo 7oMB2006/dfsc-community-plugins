@@ -1,9 +1,13 @@
 # Catalyst 跨平台视频与图文研究
 
-插件包版本 `0.1.0-preview.5.1`。首次配置托管工作台时，如果国内 Step Plan 已向 Catalyst
-共享 `stepaudio-3-asr` 且宿主在语音转写候选中提供该模型，工作台会预选它。
-可改选或选择“不使用”再保存。已有配置、暂停状态、独立服务和旧宿主不会自动切换。
-预选不会发起转写，也不代表已授权。使用 BVR 的用户需要单独安装和配置 Catalyst。
+插件包版本 `0.1.0-preview.6`。模型来源改为全局互斥的 DFSC Broker（默认推荐）或
+Catalyst 原生配置，不再按文本、图片、视频和转写分别混合。工作台提供两种模式的
+卡片与详情预览，实际来源仍由 DFSC 插件配置和宿主授权管理。
+
+首次配置托管工作台时，如果国内 Step Plan 已向 Catalyst 共享 `stepaudio-3-asr`
+且宿主在语音转写候选中提供该模型，工作台会预选它。可改选或选择“不使用”再保存。
+已有配置、暂停状态、独立服务和旧宿主不会自动切换。预选不会发起转写，也不代表已授权。
+使用 BVR 的用户需要单独安装和配置 Catalyst。
 
 Catalyst 是从
 [Bilibili Video Research](https://github.com/7oMB2006/Bilibili-Video-Research)
@@ -20,17 +24,20 @@ npm、pip 或下载安装脚本。
 - 11 个默认 MCP 工具、`catalyst-research` 技能和 `/catalyst` 命令。
 - 3 个保留的 BVR 兼容工具：`analyze_bilibili_video`、`analyze_video`、
   `inspect_video_window`。
-- DFSC 插件页可选 WebUI，用于独立 Provider、外部工具路径和平台登录管理。
+- DFSC 插件页可选 WebUI，用于全局模型模式、独立 Provider、外部工具路径和平台登录管理。
+- B 站和小红书登录卡片使用各自官方图标；Windows 一键登录会显式定位 Chrome/Edge，
+  并只为登录浏览器进程补齐用户目录环境变量，不读取日常浏览器登录态。
 
 MCP 服务标识为 `catalyst__research`。宿主工具超时声明为 1900 秒，以覆盖
 Catalyst 最长 1800 秒的研究请求和启动、清理开销。
 
 ## 宿主与外部准备
 
-未声明数值兼容范围。正式 Windows DFSC `v1.0.5` 不提供托管工作台，独立 MCP
-配置和模型来源仍在插件中心管理。右栏工作台需要托管 `webui`、`local-ticket-v1`
-和前端 SDK；只有 `independent-settings-v1` 时可编辑独立配置，没有设置适配器时
-为只读。完整的工作台设置与模型来源编辑需要 DFSC #320 的 `catalyst-settings-v1`。
+声明 `>=1.0.0 <1.1.0`，但该范围不等于所有 1.0.x 构建都具备新能力。右栏工作台需要
+托管 `webui`、`local-ticket-v1`、前端 SDK 和 `bindings: true`；全局来源编辑还需要
+支持 Model Services 扩展的宿主。只有 `independent-settings-v1` 时可编辑独立配置，
+没有设置适配器时为只读。正式 Windows DFSC `v1.0.5` 不提供完整托管工作台，独立 MCP
+配置和模型来源仍在插件中心管理。
 
 | 准备项 | 是否必需 | 说明 |
 | --- | --- | --- |
@@ -45,8 +52,7 @@ Catalyst 最长 1800 秒的研究请求和启动、清理开销。
 1. 准备 Node.js 24+；需要读取媒体时再准备 yt-dlp 和 FFmpeg。
 2. 在 DFSC「设置 → 插件 → 市场来源」添加社区市场并刷新。
 3. 在「发现」安装或更新 `catalyst`。
-4. 在插件配置中为文本、图片、视频和转写分别选择来源：DFSC 官方账户、
-   独立配置或未分配。
+4. 在插件配置中选择一种全局模型来源：DFSC 官方账户或 Catalyst 原生配置。
 5. 保存后按提示重启需要使用 Catalyst 的会话。
 6. 用 `/mcp` 或宿主工具列表确认 `catalyst__research` 已连接。
 7. 有托管入口时可在插件详情启动并打开工作台；无入口时继续使用插件中心的独立配置。
@@ -59,10 +65,12 @@ Catalyst 最长 1800 秒的研究请求和启动、清理开销。
 
 ## 模型来源与 WebUI
 
-- DFSC Broker 使用当前登录账户和宿主授权；文本、图片、视频、ASR 可按能力分配。
+- DFSC Broker 使用当前登录账户和宿主授权；文本、图片、视频、ASR 共用同一来源。
 - 独立配置支持 StepFun、Gemini 和 OpenAI 兼容端点；Key 由 DFSC 私密保存，不回显。
 - 未分配、不可用或被拒绝的能力明确失败，不会自动切换到其他 Provider、账户或计费渠道。
-- 有 `catalyst-settings-v1` 时可在工作台保存独立 Provider、工具路径、平台 Cookie 文件路径和逐项模型来源。设置页面不返回 Key 或 Cookie 内容，实际 Broker 调用仍须向宿主授权。
+- 有 `catalyst-settings-v1` 和支持 bindings 的宿主时，可在工作台保存独立 Provider、
+  工具路径、平台 Cookie 文件路径和全局模型来源。设置页面不返回 Key 或 Cookie 内容，
+  实际 Broker 调用仍须向宿主授权。没有该能力的宿主仍可使用插件中心的配置入口。
 - 单独运行 `npm run setup` 仍使用 Catalyst 自己的 `.env`，不读写 DFSC 配置。
 
 ## 数据、进程与费用
@@ -86,9 +94,14 @@ BVR 条目继续保留，面向 Bilibili 专用场景和已有用户。Catalyst 
 
 ## 验证范围
 
+- 本次 Windows 源码验证通过：`npm test` 共 764 项，757 通过、7 跳过、0 失败；
+  DFSC 插件测试 7/7，类型检查、构建和设置页测试通过。跳过项为平台或权限相关用例。
+- 本次同步后另运行市场静态校验、Python 单元测试、Node 元数据检查和 Catalyst 专项测试；
+  结果以 PR 检查记录为准。
 - Windows 正式 `v1.0.5` 的安装包内运行时与管理入口：一次性安装、保存并读回独立配置、枚举 11 个 MCP 工具、使用本地合成视频和兼容端点验证 `analyze_video`、卸载。未启动旧桌面窗口或验原生会话挂载。
 - Windows 含 #320 的 `3f873bb1e2cee3af4cf93c22e377abe7ab880eac`：验收工作台设置和模型来源保存、服务重启回读、旧票据拒绝；分别验证中国区 Step Plan 与开放平台的视频 Broker 路由，均使用夹具。
-- 未验证公开市场升级或回滚、实际模型与平台登录、计费、所有模型路由、macOS/Linux 和长时间运行。
+- 未验证公开市场升级或回滚、真实模型与平台登录、计费、所有模型路由、macOS/Linux
+  和长时间运行；一键登录修复已做单元与构建验证，但未用真实平台账号完成端到端登录。
 
 ## 许可证
 
