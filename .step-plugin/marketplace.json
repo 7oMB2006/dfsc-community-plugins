@@ -12,6 +12,11 @@
       "description": "DFSC 项目 GitHub 工作区：连接账号，处理 Issue、PR、检查与 Release。需要包含原生 GitHub 集成的 DFSC 构建。"
     },
     {
+      "name": "dfsc-pet",
+      "source": "./plugins/dfsc-pet",
+      "description": "DFSC Pet 桌面伙伴：切换 Astrid、Miso 或阶跃娘，授权后跟随本地会话状态。Windows Preview 7 支持状态订阅，列表和跳转另需客户端支持。"
+    },
+    {
       "name": "dfsc-stepaudio",
       "source": "./plugins/dfsc-stepaudio",
       "description": "StepAudio 创作工作台与 MCP：语音合成、音色管理、Gen 场景音频、Music 歌曲与纯音乐。托管工作台可通过 DFSC Broker 生成文案、风格和歌词草稿。"

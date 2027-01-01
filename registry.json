@@ -45,6 +45,17 @@
       },
       "license": "MIT",
       "readme": "docs/plugins/catalyst.md"
+    },
+    {
+      "id": "dfsc-pet",
+      "description": "DFSC Pet 桌面伙伴：切换 Astrid、Miso 或阶跃娘，授权后跟随本地会话状态。Windows Preview 7 支持状态订阅，列表和跳转另需客户端支持。",
+      "source": {
+        "repository": "7oMB2006/dfsc-pets",
+        "commit": "c77b5751ee152ad2375deacf49d4b59536dcd04d",
+        "path": "plugins/dfsc-pet"
+      },
+      "license": "原创代码 MIT；角色美术仅授权随 DFSC Pet 插件分发；Lucide / Feather 图标保留 ISC / MIT 许可，详见随包声明",
+      "readme": "docs/plugins/dfsc-pet.md"
     }
   ]
 }

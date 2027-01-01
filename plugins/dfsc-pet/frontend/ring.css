@@ -1,0 +1,93 @@
+#petStage { --pet-scale:1; container-type:inline-size; }
+#petStage #anchor {
+  --size:min(calc(var(--base-size,192px) * var(--pet-scale)),calc(100cqi - 16px));
+}
+#petStage .pet {
+  left:50%; top:calc(50% + 21px); transform:translate(-50%,-50%);
+  transform-origin:center; border-radius:50%;
+}
+#petStage.ring-open .pet { z-index:6; transform:translate(-50%,-50%) scale(var(--ring-pet-scale,.375)); cursor:pointer; }
+#petStage.ring-open #anchor { z-index:6; }
+#petStage.ring-open :is(.pet-shadow,.pet-fx,.bubble,.sparkles) { visibility:hidden; }
+#controls {
+  --wheel-ink:#f4f7ff; --wheel-night:#101a28;
+  position:absolute; left:50%; top:66px; width:204px; max-width:calc(100cqi - 8px); height:var(--size);
+  transform:translateX(-50%); z-index:5; pointer-events:none;
+  color:var(--wheel-ink); font-size:12px; line-height:1.35; user-select:none;
+}
+#wheel {
+  --sector:45deg; --lit-color:var(--accent);
+  position:absolute; width:204px; height:204px; left:50%; top:50%;
+  transform:translate(-50%,-50%); border-radius:50%; outline:none;
+  background:repeating-conic-gradient(from -22.5deg,#718096 0deg .7deg,#172333 .9deg 45deg);
+  box-shadow:0 4px 8px #040a1466,inset 0 0 0 1px #92a4bb;
+}
+#controls:not([hidden]) #wheel { animation:ring-unfold 180ms cubic-bezier(.22,1,.36,1); }
+#wheel::before,#wheel::after { content:''; position:absolute; border-radius:50%; pointer-events:none; }
+#wheel[data-page="size"] { --sector:90deg; }
+#wheel::before {
+  inset:5px; border:1px solid #8191a780;
+  background:conic-gradient(from calc(var(--angle,0deg) - var(--sector) / 2 + .5deg),var(--lit-color) 0deg calc(var(--sector) - 1deg),transparent 0deg);
+  mask:radial-gradient(circle,transparent 33px,#000 34px 93px,transparent 94px); opacity:0;
+}
+#wheel.has-target::before { opacity:1; }
+#wheel::after { inset:38px; background:var(--wheel-night); border:1px solid #98aac0; }
+.ring-sectors {
+  position:absolute; inset:0; z-index:1; border-radius:50%; pointer-events:auto;
+  mask:radial-gradient(circle,transparent 38px,#000 39px);
+}
+.ring-action {
+  position:absolute; width:54px; height:46px; padding:0; border-radius:6px; overflow:clip;
+  display:grid; place-items:center; color:inherit; appearance:none; transform:translate(-50%,-50%);
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+.ring-face {
+  position:relative; width:100%; height:100%; pointer-events:none;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  white-space:nowrap; font-size:12px; line-height:14px; font-weight:600;
+}
+#controls svg { width:20px; height:20px; pointer-events:none; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
+.ring-action:is(.pointed,:focus-visible),#back:is(:hover,:focus-visible) { color:#0b1420; }
+#back:is(:hover,:focus-visible) { background:var(--accent); }
+.ring-action:active,#back:active { background:#fff; }
+.ring-action:focus-visible { outline:none; }
+.ring-action:focus-visible .ring-face { outline:2px solid currentColor; outline-offset:1px; border-radius:5px; }
+.ring-action:disabled { color:#91a0b4; cursor:default; }
+.ring-action[aria-disabled="true"] { color:#b1bed0; }
+.ring-action:is([aria-checked="true"],[aria-expanded="true"]) .ring-face { color:var(--accent); }
+.ring-action:is([aria-checked="true"],[aria-expanded="true"]):is(.pointed,:focus-visible) .ring-face { color:inherit; }
+.ring-action[aria-checked="true"]::after {
+  content:''; position:absolute; width:16px; height:3px; left:calc(50% - 8px); top:-19px;
+  transform-origin:50% 42px; transform:rotate(var(--turn)); background:var(--accent);
+}
+#back {
+  position:absolute; z-index:2; left:calc(50% + 26px); top:calc(50% + 26px);
+  display:grid; place-items:center; width:22px; height:22px; padding:0;
+  border-radius:50%; border:1px solid #91a4bb; color:var(--wheel-ink); background:var(--wheel-night); pointer-events:auto;
+}
+#back svg { width:15px; height:15px; }
+.ring-hud,#ringHint {
+  position:absolute; left:50%; transform:translateX(-50%); margin:0;
+  background:var(--wheel-night); text-align:center; white-space:nowrap; border-radius:5px;
+}
+.ring-hud { bottom:calc(50% + 105px); width:max-content; padding:4px 10px; max-width:calc(100% - 12px); }
+.ring-hud:has(#scaleRange:not([hidden])) { pointer-events:auto; }
+#scaleRange { display:block; margin:0; width:min(144px,100%); height:22px; accent-color:var(--accent); }
+#scaleRange:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+#ringTitle { display:block; overflow:hidden; text-overflow:ellipsis; font-size:13px; }
+#ringDetail { display:block; color:#bccadd; font-size:11px; }
+#ringDetail:empty { display:none; }
+#ringHint { top:calc(50% + 104px); width:max-content; padding:2px 8px; max-width:240px; overflow:hidden; text-overflow:ellipsis; color:#d2def0; font-size:11px; }
+@keyframes ring-unfold {
+  from { opacity:0; transform:translate(-50%,-50%) scale(.72) rotate(-8deg); }
+  to { opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0); }
+}
+@media (prefers-reduced-motion:reduce) {
+  #controls:not([hidden]) #wheel { animation:none; }
+}
+@media (forced-colors:active) {
+  #wheel,.ring-action,#back { forced-color-adjust:none; background:Canvas; color:CanvasText; }
+  .ring-action:is(:hover,:focus-visible),#back:focus-visible { color:HighlightText; }
+  #wheel.has-target::before { background:Highlight; forced-color-adjust:none; }
+  #back:focus-visible { background:Highlight; }
+}

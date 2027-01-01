@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "authors": [
+    {
+      "name": "7oMB2006"
+    }
+  ],
+  "documentation": {
+    "readme": "README.md"
+  },
+  "keywords": [
+    "桌宠",
+    "桌面伙伴",
+    "Pets",
+    "会话状态",
+    "状态跟随"
+  ],
+  "requirements": {
+    "dfsc": "2.0.0-preview.7",
+    "external": []
+  },
+  "frontends": [
+    {
+      "id": "workbench",
+      "title": "桌宠预览",
+      "entry": "frontend/index.html",
+      "surfaces": [
+        "sidebar",
+        "window"
+      ],
+      "host": {
+        "version": 1,
+        "permissions": [
+          "agent.frontend",
+          "agent.activity",
+          "frontend.open"
+        ]
+      }
+    },
+    {
+      "id": "companion",
+      "title": "桌面伙伴",
+      "entry": "frontend/floating.html",
+      "surfaces": [
+        "floating"
+      ],
+      "host": {
+        "version": 1,
+        "permissions": [
+          "agent.sessions"
+        ]
+      },
+      "floating": {
+        "width": 252,
+        "height": 336,
+        "movable": true,
+        "alwaysOnTop": true,
+        "shaped": true
+      }
+    }
+  ]
+}

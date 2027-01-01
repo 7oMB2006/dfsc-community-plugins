@@ -1,0 +1,173 @@
+/* DFSC's built-in light and dark primary/on-primary pairs. */
+:root {
+  --dial-primary: #4f6d88;
+  --dial-ink: #fff;
+  --dial-signal: #a9c9e7;
+}
+:root[data-dark] { --dial-primary: #8699c0; --dial-ink: #101820; }
+#controls, #wheel, .instrument, #ringActions, #sizeActions, #modeActions {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+}
+#controls {
+  --plate: #292d30;
+  --letter: #f9faf9;
+  --face: #fafbf9db;
+  --detail: #43494b;
+  --pop: 1.4cqi;
+  --symbol: 28px;
+  --label: 15px;
+  --gap: 7px;
+  --name: 17px;
+  --close-size: 28px;
+  --close-icon: 18px;
+  animation: unfold .21s var(--ease);
+}
+:root[data-dark] #controls {
+  --face: #292d2ff5;
+  --detail: #dee6e9;
+  --plate: #414649;
+}
+#wheel {
+  border-radius: 50%; outline: none;
+  filter: drop-shadow(0 .8cqi 1.1cqi #0d151b20);
+}
+.instrument { fill: none; stroke: var(--detail); }
+.minor { stroke-width: 1.1; opacity: .45; }
+.major { stroke-width: 2.5; }
+.rail { stroke-width: 2; opacity: .65; }
+.rim { stroke-width: 1; opacity: .55; }
+.stud { stroke-width: 1.6; opacity: .85; }
+.hub {
+  position: absolute; border-radius: 50%; inset: 27.6%; pointer-events: auto;
+  background: var(--face);
+  box-shadow: 0 0 0 1px var(--rule), inset 0 1px 0 #ffffff60;
+}
+.hub::before, .hub::after {
+  content: ""; position: absolute; background: var(--detail); opacity: .58;
+  width: 3.1%; height: 1.5px; top: 50%;
+}
+.hub::before { left: 3%; }
+.hub::after { right: 3%; }
+.sector {
+  --surface: var(--plate);
+  --lift: 0cqi;
+  position: absolute; display: block; pointer-events: auto;
+  color: var(--letter); outline: none;
+  transition: color .1s;
+}
+.sector::before, .face, .notch {
+  transform: translate(calc(var(--dx) * var(--lift)),calc(var(--dy) * var(--lift)));
+  transition: transform .18s var(--ease), background-color .11s;
+}
+.sector::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; clip-path: var(--blade);
+  background: var(--surface);
+}
+.sector[aria-disabled="true"], .sector:disabled { color: #a7adb0; cursor: not-allowed; }
+.sector[aria-disabled="true"]:hover { --surface: #484c4f; color: #e6e8e8; }
+.face {
+  position: absolute; translate: -50% -50%;
+  display: grid; justify-items: center; gap: var(--gap); line-height: 1.14;
+  font-size: var(--label); font-weight: 600; white-space: nowrap; pointer-events: none;
+}
+.face svg { width: var(--symbol); height: var(--symbol); stroke-width: 1.95; }
+#motion svg { fill: currentColor; }
+.notch {
+  position: absolute; pointer-events: none; translate: -50% -50%;
+  width: 2.1cqi; height: .42cqi; background: currentColor; opacity: .29;
+  transform: translateY(calc(-1 * var(--lift)));
+}
+.sector[role="menuitemradio"][aria-checked="true"]:not(.lit) .notch,
+.sector.subscribed:not(.lit) .notch { background: var(--dial-signal); width: 4.5cqi; opacity: 1; }
+.sector.subscribed:not(.lit) .face svg { color: var(--dial-signal); }
+.sector.lit {
+  color: var(--dial-ink); --surface: var(--dial-primary); --lift: var(--pop);
+}
+#exit.lit { --surface: #ae4346; color: white; }
+.sector.lit .notch {
+  opacity: 1; width: 2.6cqi; height: 1.15cqi;
+  clip-path: polygon(0 0,100% 0,50% 100%);
+}
+.sector:not(:disabled,[aria-disabled=true]):active { --lift: .35cqi; }
+.sector:focus-visible .face::after {
+  content: ""; border-bottom: 2px solid currentColor; width: 60%;
+  position: absolute; bottom: -4px;
+}
+.ring-open #pet {
+  --display: 30cqi; top: 45%; cursor: pointer;
+  transition: transform .16s var(--ease);
+}
+.ring-open #pet:active { transform: translate(-50%,-50%) scale(.96); }
+#anchor:has([data-page="size"]) #pet { --display: calc(24cqi * var(--factor,1)); top: 43.6%; }
+.ring-open .pet-fx { visibility: hidden; }
+.readout {
+  position: absolute; top: 62%; left: 50%; transform: translate(-50%,0);
+  color: var(--type); text-align: center; width: 35%; pointer-events: none;
+}
+#ringTitle {
+  display: block; font-size: var(--name); font-weight: 700; line-height: 1.16;
+  font-variant-numeric: tabular-nums;
+}
+#back, #ringBubbles {
+  display: grid; place-items: center; position: absolute; z-index: 1;
+  right: 27.74%; bottom: 59.22%; transform: translate(50%,50%); background: var(--black);
+  border-radius: 50%; width: var(--close-size); height: var(--close-size);
+  color: white; box-shadow: 0 0 0 .53cqi var(--paper); pointer-events: auto;
+  transition: transform .15s var(--ease),background-color .14s,color .14s;
+}
+#ringBubbles { right: auto; left: 27.74%; transform: translate(-50%,50%); }
+#back svg, #ringBubbles svg { width: var(--close-icon); height: var(--close-icon); }
+#back:is(:hover,:focus-visible), #ringBubbles:is(:hover,:focus-visible) { background: var(--dial-primary); color: var(--dial-ink); }
+#back:active { transform: translate(50%,50%) scale(.94); }
+#ringBubbles:active { transform: translate(-50%,50%) scale(.94); }
+[data-page="size"] .readout { top: 58%; }
+#scaleRange {
+  appearance: none; display: block; pointer-events: auto; width: 79%; height: 5cqi;
+  padding: 0; margin: 0 auto; background: transparent; cursor: ew-resize; touch-action: none;
+}
+#scaleRange::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--type) 0 var(--fill), var(--rule) var(--fill) 100%);
+  height: 4px; border-radius: 2px;
+}
+#scaleRange::-webkit-slider-thumb {
+  appearance: none; width: 14px; height: 14px; margin-top: -5px;
+  border-radius: 50%; background: var(--dial-primary); border: 2px solid var(--paper);
+}
+#scaleRange::-moz-range-track { height: 4px; background: var(--rule); }
+#scaleRange::-moz-range-progress { height: 4px; background: var(--type); }
+#scaleRange::-moz-range-thumb { width: 12px; height: 12px; background: var(--dial-primary); border: 2px solid var(--paper); }
+#scaleRange:focus-visible { outline: none; }
+#scaleRange:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--type); }
+#scaleRange:focus-visible::-moz-range-thumb { outline: 2px solid var(--type); outline-offset: 2px; }
+#ringActions:not([hidden]), #sizeActions:not([hidden]), #modeActions:not([hidden]) { animation: change-page .16s var(--ease); }
+@keyframes unfold { from { opacity: 0; transform: scale(.94); } }
+@keyframes change-page { from { opacity: .4; transform: scale(.97); } }
+@container dial (width < 435px) {
+  #controls { --symbol: 24px; --label: 14px; --gap: 5px; --name: 15px; --close-size: 25px; --close-icon: 16px; }
+}
+@container dial (width < 354px) {
+  #controls { --symbol: 21px; --label: 13px; --gap: 4px; --name: 14px; --close-size: 23px; --close-icon: 15px; }
+}
+@container dial (width < 285px) {
+  #controls { --symbol: 17px; --label: 11px; --gap: 2px; --name: 12px; --close-size: 20px; --close-icon: 14px; }
+  .notch { display: none; }
+  #modeActions [aria-checked="true"]:not(.lit) .face svg { color: var(--dial-signal); }
+  #follow .face span, #current .face span { max-width: 2em; white-space: normal; line-height: 1.07; }
+  .sector:focus-visible .face::after { bottom: -2px; border-width: 1px; }
+  #ringTitle { line-height: 1; }
+  .readout { top: 61%; }
+  #scaleRange { width: 84%; height: 16px; }
+  #scaleRange::-webkit-slider-thumb { width: 11px; height: 11px; margin-top: -3.5px; }
+  [data-page="size"] .readout { top: 55%; }
+  #anchor:has([data-page="size"]) #pet { --display: calc(20cqi * var(--factor, 1)); top: 42%; }
+  #feedback { font-size: 11px; padding: 4px 7px; top: -7%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #controls, #controls *, #controls *::before, #controls *::after { animation: none !important; transition: none !important; }
+}
+@media (forced-colors:active) {
+  .sector, .sector:disabled, .sector[aria-disabled=true] { forced-color-adjust:none; --surface: ButtonText; color: ButtonFace; }
+  .sector.lit, #exit.lit { --surface: Highlight; color: HighlightText; }
+  .hub { background: Canvas; }
+  #pet, .portrait { forced-color-adjust: none; }
+}

@@ -1,0 +1,219 @@
+:root {
+  color-scheme: dark;
+  --ink: #302844;
+  --muted: #bbb9ce;
+  --panel: #252433;
+  --line: #403e50;
+  --accent: #c8baff;
+  --sky: #ded9fb;
+  --sheet: url('./packs/default/motion.png');
+  font: 15px/1.5 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  color: #faf9ff;
+}
+body[data-pack="miso"] {
+  --sheet: url('./packs/miso/motion.png');
+  --ink: #502f2c;
+  --sky: #ffe3b8;
+  --accent: #ffc182;
+}
+body[data-pack="tiangong"] {
+  --sheet: url('./packs/tiangong/motion.png');
+  --ink: #244c63;
+  --sky: #d9f6fa;
+  --accent: #78dce8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #191923; }
+button, select, input { color: inherit; font: inherit; cursor: pointer; }
+button { border: 0; padding: 0; background: none; }
+button:disabled { color: var(--muted); cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.pet-stage { position: relative; overflow: hidden; }
+#anchor {
+  --size: 192px;
+  position: absolute;
+  width: calc(var(--size) + 14px);
+  height: calc(var(--size) + 90px);
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.pet-shadow {
+  position:absolute; z-index:1; bottom: 16px; height: 9%; left: 17%; width: 66%;
+  background: #2921402e; border-radius: 50%; filter: blur(3px);
+}
+.pet {
+  position: absolute; z-index:1; top: 66px; left: 7px; width: var(--size); height: var(--size);
+  border-radius: 40%; touch-action: none; user-select: none; pointer-events: auto; cursor: grab;
+}
+.pet:active { cursor: grabbing; }
+.pet:focus-visible { outline-color: var(--ink); }
+.bubble {
+  position: absolute; bottom: calc(var(--size) + 34px); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 96%; padding: 9px 15px; background: #fffcf6; color: #392c45;
+  font-size: 14px; line-height: 1.45; font-weight: 600; text-align: center;
+  border-radius: 16px; box-shadow: 0 3px 6px #3928461a;
+}
+.bubble::after {
+  content: ''; position: absolute; bottom: -5px; left: calc(50% - 5px);
+  width: 11px; height: 11px; transform: rotate(45deg); background: inherit; border-radius: 0 0 3px;
+}
+/* Original animations use one 6×6 atlas; curated poses can come from any row. */
+.pet::before, .pet-frame-b, .state-chip::before {
+  content: ''; display: block; width: 100%; height: 100%;
+  background: var(--sheet) no-repeat 0 0 / 600% 600%;
+  transform-origin: 50% 92%;
+}
+.pet::before {
+  position:relative; z-index:1;
+}
+.pet-frame-b {
+  position:absolute; inset:0; z-index:2; pointer-events:none; opacity:0;
+}
+.pet::after {
+  content:''; position:absolute; inset:0; z-index:3; pointer-events:none;
+  background-image:var(--previous-sheet,none);
+  background-repeat:no-repeat;
+  background-position:var(--previous-position,0 0);
+  background-size:600% 600%;
+  opacity:0;
+}
+.pet.state-transition::after { animation:pet-state-out var(--state-transition-duration,1400ms) ease-in-out both; }
+[data-state="idle"]::before { background-position: 0 0; }
+[data-state="thinking"]::before { background-position: 0 20%; }
+[data-state="working"]::before { background-position: 0 40%; }
+[data-state="waiting"]::before { background-position: 0 60%; }
+[data-state="success"]::before { background-position: 0 80%; }
+[data-state="error"]::before { background-position: 0 100%; }
+[data-state="sleep"]::before { background-position: 80% 0; }
+[data-state="touch"]::before { background-position: 100% 0; }
+.pet.touched::before { background-position: 100% 0; animation:none; }
+.pet-fx { position:absolute; inset:0; z-index:4; pointer-events:none; }
+.pet.state-enter .pet-fx { animation:state-enter .18s ease-out; }
+.pet-fx::before, .pet-fx::after { content:''; position:absolute; opacity:0; pointer-events:none; }
+.pet[data-state="working"] .pet-fx::before {
+  left:62%; top:70%; width:3px; height:9px; border-radius:2px; background:#fff4b0;
+  box-shadow:9px 3px 0 #fff4b0,18px -1px 0 #fff4b0;
+}
+.pet[data-state="thinking"] .pet-fx::before {
+  left:77%; top:22%; width:4px; height:4px; border-radius:50%; background:#d5c8ff;
+  box-shadow:8px -8px 0 #ffe49b,15px -17px 0 #fff;
+}
+.pet[data-state="waiting"] .pet-fx::before {
+  content:'?'; left:76%; top:17%; color:#ffe59a; font:700 23px/1 'Segoe UI',sans-serif;
+}
+.pet[data-state="success"] .pet-fx::before {
+  content:'✦'; left:12%; top:23%; color:#ffdf68; font:clamp(14px,var(--size,192px) / 8,28px)/1 'Segoe UI',sans-serif;
+  text-shadow:calc(var(--size,192px) * .714) calc(var(--size,192px) * -.0833) 0 #fff1b3;
+}
+.pet[data-state="success"] .pet-fx::after {
+  content:'✧'; right:12%; top:40%; color:#fff4b0; font:20px/1 'Segoe UI',sans-serif;
+}
+.pet[data-state="error"] .pet-fx::before {
+  left:80%; top:28%; width:9px; height:14px; border-radius:70% 30% 65% 35%;
+  background:#8bdcf4; transform:rotate(35deg);
+}
+.pet[data-state="idle"] .pet-fx::after {
+  left:67%; top:47%; width:5px; height:5px; border:1px solid #fff; border-radius:50%;
+}
+.pet[data-state="sleep"] .pet-fx::after {
+  content:'Z'; left:76%; top:20%; color:#c5b6ff; font:700 20px/1 'Segoe UI',sans-serif;
+}
+.pet[data-state="touch"] .pet-fx::before { content:'♥'; left:73%; top:17%; color:#ff8e9d; font:23px/1 'Segoe UI',sans-serif; }
+.pet.touched .pet-fx::before { content:'♥'; left:73%; top:17%; color:#ff8e9d; font:23px/1 'Segoe UI',sans-serif; }
+.pet[data-state="idle"].quiet:not(.touched):not(.state-transition)::before,
+.pet[data-state="idle"].quiet:not(.touched):not(.state-transition) .pet-frame-b,
+.pet[data-state="idle"].quiet:not(.touched) .pet-fx::before,
+.pet[data-state="idle"].quiet:not(.touched) .pet-fx::after { animation:none !important; }
+.is-inactive .pet::before,
+.is-inactive .pet-frame-b,
+.is-inactive .pet::after,
+.is-inactive .pet-fx::before,
+.is-inactive .pet-fx::after,
+.is-inactive .pet-fx,
+.is-inactive .pet-shadow { animation-play-state:paused !important; }
+.original-motion .pet-frame-b { opacity:0; }
+.pet.random-pose[data-state]::before, .pet.random-pose .pet-frame-b {
+  animation:none; background-position:var(--pose-position,0% 40%);
+}
+.pet.random-pose:not(.touched) .pet-fx { display:none; }
+.pet.random-pose.is-crossfading::before { animation:random-pose-out var(--pose-fade,600ms) ease-in-out both !important; }
+.pet.random-pose.is-crossfading .pet-frame-b { animation:random-pose-in var(--pose-fade,600ms) ease-in-out both !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .pet.original-motion[data-state="idle"]::before { animation:original-idle 8s steps(1,end) infinite; }
+  .pet.original-motion[data-state="thinking"]::before { animation:original-think 2.4s steps(1,end) infinite; }
+  .pet.original-motion[data-state="working"]::before { animation:original-work 600ms steps(1,end) infinite; }
+  .pet.original-motion[data-state="waiting"]::before { animation:original-wait 3.6s steps(1,end) infinite; }
+  .pet.original-motion[data-state="success"]::before { animation:original-success 900ms steps(1,end) 1 both; }
+  .pet.original-motion[data-state="error"]::before { animation:original-error 900ms steps(1,end) 1 both; }
+  #anchor:has(.pet.original-motion[data-state="idle"]:not(.quiet, .touched)) .pet-shadow { animation:shadow-breathe 4.2s ease-in-out infinite; }
+  .pet[data-state="working"] .pet-fx::before { animation:key-glint 600ms steps(2,end) infinite; }
+  .pet[data-state="thinking"] .pet-fx::before { animation:thought-drift 2.4s ease-in-out infinite; }
+  .pet[data-state="waiting"] .pet-fx::before { animation:wait-bob 1.8s ease-in-out infinite; }
+  .pet[data-state="success"] .pet-fx::before { animation:success-spark 900ms ease-out both; }
+  .pet[data-state="success"] .pet-fx::after { animation:success-spark 900ms 120ms ease-out both; }
+  .pet[data-state="error"] .pet-fx::before { animation:sweat 900ms ease-in infinite; }
+  .pet[data-state="idle"]:not(.quiet, .touched) .pet-fx::after { animation:breath-puff 4.2s ease-out infinite; }
+  .pet[data-state="sleep"] .pet-fx::after { animation:sleep-drift 3s ease-in-out infinite; }
+  .pet[data-state="touch"] .pet-fx::before { animation:heart-pop .9s ease-out both; }
+  .pet.touched .pet-fx::before { animation:heart-pop .42s ease-out both; }
+}
+.pet[data-state="idle"].quiet:not(.touched):not(.state-transition)::before,
+.pet[data-state="idle"].quiet:not(.touched):not(.state-transition) .pet-frame-b,
+.pet.state-transition .pet-frame-b,
+.pet.touched::before,
+.pet.touched .pet-frame-b { animation:none !important; }
+.pet[data-state="idle"].quiet:not(.touched):not(.state-transition) .pet-frame-b,
+.pet.state-transition .pet-frame-b,
+.pet.touched .pet-frame-b { opacity:0; }
+.pet.state-transition[data-state]::before { animation:pet-state-in var(--state-transition-duration,1400ms) ease-in-out both !important; }
+@keyframes original-idle {
+  0%,11% { background-position:0 0; } 12%,23% { background-position:20% 0; }
+  24%,35% { background-position:40% 0; } 36%,49% { background-position:0 0; }
+  50%,53% { background-position:60% 0; } 54%,70% { background-position:0 0; }
+  71%,79% { background-position:80% 0; } 80%,100% { background-position:0 0; }
+}
+@keyframes original-think {
+  0% { background-position:0 20%; } 16.666% { background-position:20% 20%; }
+  33.333% { background-position:40% 20%; } 50% { background-position:60% 20%; }
+  66.666% { background-position:80% 20%; } 83.333%,100% { background-position:100% 20%; }
+}
+@keyframes original-work {
+  0% { background-position:0 40%; } 16.666% { background-position:20% 40%; }
+  33.333% { background-position:40% 40%; } 50% { background-position:60% 40%; }
+  66.666% { background-position:80% 40%; } 83.333%,100% { background-position:100% 40%; }
+}
+@keyframes original-wait {
+  0% { background-position:0 60%; } 16.666% { background-position:20% 60%; }
+  33.333% { background-position:40% 60%; } 50% { background-position:60% 60%; }
+  66.666% { background-position:80% 60%; } 83.333%,100% { background-position:100% 60%; }
+}
+@keyframes original-success {
+  0% { background-position:0 80%; } 16.666% { background-position:20% 80%; }
+  33.333% { background-position:40% 80%; } 50% { background-position:60% 80%; }
+  66.666% { background-position:80% 80%; } 83.333%,100% { background-position:100% 80%; }
+}
+@keyframes original-error {
+  0% { background-position:0 100%; } 16.666% { background-position:20% 100%; }
+  33.333% { background-position:40% 100%; } 50% { background-position:60% 100%; }
+  66.666% { background-position:80% 100%; } 83.333%,100% { background-position:100% 100%; }
+}
+@keyframes random-pose-out { from { opacity:1; } to { opacity:0; } }
+@keyframes random-pose-in { from { opacity:0; } to { opacity:1; } }
+
+@keyframes shadow-breathe { 50% { transform:scaleX(.94); opacity:.65; } }
+@keyframes pet-state-in { from { opacity:0; } to { opacity:1; } }
+@keyframes pet-state-out { from { opacity:1; } to { opacity:0; } }
+@keyframes state-enter { from { opacity:.25; } to { opacity:1; } }
+@keyframes key-glint { 0%,100% { opacity:.25; transform:translateY(0); } 50% { opacity:1; transform:translateY(-3px); } }
+@keyframes thought-drift { 0%,100% { opacity:.35; transform:translateY(1px); } 50% { opacity:1; transform:translateY(-5px); } }
+@keyframes wait-bob { 0%,100% { opacity:.45; transform:translateY(2px) rotate(-8deg); } 50% { opacity:1; transform:translateY(-4px) rotate(8deg); } }
+@keyframes success-spark { 0% { opacity:0; transform:scale(.5) rotate(-15deg); } 45% { opacity:1; transform:scale(1.15) rotate(8deg); } 100% { opacity:.85; transform:scale(1) rotate(0); } }
+@keyframes sweat { 0%,100% { opacity:.35; transform:translateY(-2px) rotate(35deg); } 50% { opacity:1; transform:translateY(5px) rotate(35deg); } }
+@keyframes breath-puff { 0%,70%,100% { opacity:0; transform:translate(0,0) scale(.6); } 82% { opacity:.55; transform:translate(7px,-3px) scale(1); } }
+@keyframes sleep-drift { 0%,100% { opacity:.25; transform:translate(0,3px) rotate(-8deg); } 50% { opacity:1; transform:translate(5px,-7px) rotate(8deg); } }
+@keyframes heart-pop { 0% { opacity:0; transform:translateY(5px) scale(.6); } 55% { opacity:1; transform:translateY(-4px) scale(1.15); } 100% { opacity:0; transform:translateY(-10px) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation:none !important; transition:none !important; }
+  .pet-fx::before,.pet-fx::after { opacity:0 !important; }
+}

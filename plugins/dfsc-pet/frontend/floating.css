@@ -1,0 +1,8 @@
+html,body { margin:0; min-width:0; background:transparent; overflow:hidden; }
+#petStage { width:min(252px,100vw); height:min(336px,100vh); background:none; }
+#petStage .pet-shadow { bottom:24px; }
+#petStage .pet.dragging::before { animation-play-state:paused !important; }
+#petStage .pet.dragging .pet-frame-b { animation-play-state:paused !important; }
+#petStage .pet.dragging .pet-fx::before,
+#petStage .pet.dragging .pet-fx::after { animation-play-state:paused !important; }
+#petStage:has(.pet.dragging) .pet-shadow { opacity:.35; animation-play-state:paused; }

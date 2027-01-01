@@ -1102,6 +1102,274 @@
       ]
     },
     {
+      "id": "dfsc-pet",
+      "source": {
+        "repository": "7oMB2006/dfsc-pets",
+        "commit": "c77b5751ee152ad2375deacf49d4b59536dcd04d",
+        "path": "plugins/dfsc-pet"
+      },
+      "files": [
+        {
+          "path": "LICENSE.md",
+          "gitBlobSha": "56f9faa4f8a717f2c399613cdbb17c4a90bb340a",
+          "sha256": "275971f7a4f64cec1891b37bd4a9f23320d36bcac4fe898fc18070f6400e349c",
+          "size": 2148
+        },
+        {
+          "path": "README.md",
+          "gitBlobSha": "08e56247a0e5eb101a90734e6ad5b1c757c1a409",
+          "sha256": "c88a4c02f6cde5c66bac19a2244d8089187edd841fc8a880bf303f5b3e04afa7",
+          "size": 2427
+        },
+        {
+          "path": "dfsc.plugin.json",
+          "gitBlobSha": "9d35e6819df377ec154a6da44302f5eee4168433",
+          "sha256": "fee161dbda002b52413e872bbc8a3e327b23a19401180842cd658b03f3c9360a",
+          "size": 1088
+        },
+        {
+          "path": "frontend/app.js",
+          "gitBlobSha": "9d7509e1d38634dcc63c14dadc67f33787f7a1bc",
+          "sha256": "ff8ce626f9ee0496406fdefba890ab5c52ea18e145ec9e56254a2ec93dd3a998",
+          "size": 10524
+        },
+        {
+          "path": "frontend/floating.css",
+          "gitBlobSha": "123fc8a7e10c596ea6ea493795d3c90a7a851a6b",
+          "sha256": "216f5a0048ce0e8e825f823f0ffad79c24550ed9841b2156de08230070b9be57",
+          "size": 565
+        },
+        {
+          "path": "frontend/floating.html",
+          "gitBlobSha": "130a7e298a70c7a9ffc3d8fe96358e95d6010aa0",
+          "sha256": "964c1be16f73dabb7669e3a6150b8f54bac35985770b7a28714f6d15f5a309cf",
+          "size": 1924
+        },
+        {
+          "path": "frontend/floating.js",
+          "gitBlobSha": "3b78f4b89611623b97324800468bd255540b1bcc",
+          "sha256": "de0508ede1e991b1bfa1f4bf7b2ae532f442f9e41f02de2d2c918d62272247a6",
+          "size": 5303
+        },
+        {
+          "path": "frontend/icon.png",
+          "gitBlobSha": "1ab32642a235c7987a4e0d010f7786edf94d9bbe",
+          "sha256": "eb11ef20fcb15f60a93c005309f70131c02099c78e26111cb94f2be0dff52ad3",
+          "size": 18498
+        },
+        {
+          "path": "frontend/index.html",
+          "gitBlobSha": "23739236ac6e3e7ddcb5af021b98c1ad56866cac",
+          "sha256": "3d8febd6f6fdc8d0033e129ec397357defc021bb302e7cc5a5abfaa4e52e2bcd",
+          "size": 4375
+        },
+        {
+          "path": "frontend/orbit/dial.css",
+          "gitBlobSha": "a3408c5d71153fd88760cb6452447963de4e7f60",
+          "sha256": "29ebef59f5573a7cac19fca26309874fd4f523bc49221672abccef4d89d308ca",
+          "size": 7816
+        },
+        {
+          "path": "frontend/orbit/dial.js",
+          "gitBlobSha": "cca75f37d4ae10c3bc36afe335f14968fb5d196e",
+          "sha256": "d611c728f3a40c47686b2cdf7c953dadd7f54d002f2e48e3f801984e8fe4cfb9",
+          "size": 16470
+        },
+        {
+          "path": "frontend/orbit/floating.css",
+          "gitBlobSha": "58e787ce643e2beabea67b363d1ddeb663ab55a7",
+          "sha256": "0ec43ce11ad5fb9aed39473c660f8d68d638e5634ea9cfcd92cd3b1b5693680f",
+          "size": 3266
+        },
+        {
+          "path": "frontend/orbit/floating.js",
+          "gitBlobSha": "7a80088eeb5b9015c95647c79cfb7347d0fbc93f",
+          "sha256": "72009142a77bb67f82fb2bf4a33c82a41d6653c4bad5982a078becbd724507e8",
+          "size": 13889
+        },
+        {
+          "path": "frontend/orbit/icons.js",
+          "gitBlobSha": "382ad45435a0d213f669160f732000811cfae46a",
+          "sha256": "834f03d4a1db477a26d6e313f8ed1175dbda0095530acc276b5cafbd769ee780",
+          "size": 16957
+        },
+        {
+          "path": "frontend/packs/default/manifest.json",
+          "gitBlobSha": "9cc3f899f9d478961b47b915aacbaeff5eabdccd",
+          "sha256": "aea091b7032d860c5931476b50780485066b9856cc823e75de5a787de964a0b6",
+          "size": 6926
+        },
+        {
+          "path": "frontend/packs/default/motion.png",
+          "gitBlobSha": "d0fe8e044571bd664671d20f559036e0ccf2f179",
+          "sha256": "03be8fa77e5c1e9cca4d88391475114721898bbeceb8b9d1bebc24102b2a8901",
+          "size": 1387433
+        },
+        {
+          "path": "frontend/packs/miso/manifest.json",
+          "gitBlobSha": "329dbfcb508398cc4c73be803ae89401c50036c7",
+          "sha256": "4b78658fed43b3909e7846eeab02cdda3367e070771e512785f3bde1cb227ab7",
+          "size": 6934
+        },
+        {
+          "path": "frontend/packs/miso/motion.png",
+          "gitBlobSha": "8034e3accf33cf6e8c8e8afce5caaccc58330e9e",
+          "sha256": "4efadb8b5a0f9f81a28ff2f72fdb9bb277f1d30b43cebebbe066ea03ef8334d7",
+          "size": 1772310
+        },
+        {
+          "path": "frontend/packs/tiangong/manifest.json",
+          "gitBlobSha": "02f3858bb7ac5a1b7ce0691887b5f3e16d1d5693",
+          "sha256": "5ad57e28c521a17c6594011ecec72f9e84b68f28527d77d89e0527707d3fb9fb",
+          "size": 6242
+        },
+        {
+          "path": "frontend/packs/tiangong/motion.png",
+          "gitBlobSha": "6edf68ba7b8fc745f02a44e21d820de9860c63fb",
+          "sha256": "6742d7bb3fde6f24c554b650730d0e426f49f0fb24c9391f60921258af8d8d1c",
+          "size": 7644788
+        },
+        {
+          "path": "frontend/preview.css",
+          "gitBlobSha": "a2d1123da7d945a5f114de8cff8ae7d355aad324",
+          "sha256": "f6a4a6a8ce91b7a6a6ba721938c9eece56070407036f00eb83af7a6b4ad7e76b",
+          "size": 4978
+        },
+        {
+          "path": "frontend/ring.css",
+          "gitBlobSha": "37abb6ecb4d09682ecdbf1905d167cfb6b16f84d",
+          "sha256": "7eb4ecc4f320b2a7249564356053ecb6fe12ee2b5442487d36760f6324b8f23f",
+          "size": 5448
+        },
+        {
+          "path": "frontend/src/activity.js",
+          "gitBlobSha": "1e5b3af42ba483e79b65866df90b54f5a5a3ce43",
+          "sha256": "b38fd460bf331e4ab59a5fcee080185ba19006c518859c99ea24f6d32816e33d",
+          "size": 7153
+        },
+        {
+          "path": "frontend/src/bounded.js",
+          "gitBlobSha": "cd13008bf9b9b58890d22eb82888a070cd944e60",
+          "sha256": "1214ba8818752f0938b087291c766c0b34f0c53831c35c5b26d80a67bab2ae4b",
+          "size": 778
+        },
+        {
+          "path": "frontend/src/drag-window.js",
+          "gitBlobSha": "ad1ac0f7dd4da18bfc3282d4f50455c8c1fed71d",
+          "sha256": "043c8f3cff843ed4b12aabc3de8fb65dcefdad6ad194a951bd3c12a748de956a",
+          "size": 5055
+        },
+        {
+          "path": "frontend/src/floating-shape.js",
+          "gitBlobSha": "3fefdc7865e6ccb084c7ee950f88542548ff8523",
+          "sha256": "d8b7d6bf39bdc023e07c615c6fe73fe7af5a8ae161bf3cae38647cd4602bebd8",
+          "size": 1942
+        },
+        {
+          "path": "frontend/src/frontend-open.js",
+          "gitBlobSha": "40dfb11f4d5d8293f5b4918775cb183e56461cc2",
+          "sha256": "7089b0fa54da6891b241757642d14ea349b378ef2e42085c05336c6c93e18d1f",
+          "size": 731
+        },
+        {
+          "path": "frontend/src/host-capabilities.js",
+          "gitBlobSha": "81e24dc42de9158b8162775e14aa6f5b06b08d24",
+          "sha256": "d2b3b790eb7ab0c92993cf47bb7763721ec3e7960953d8fe179c1aea24adadb1",
+          "size": 1016
+        },
+        {
+          "path": "frontend/src/host-instructions.js",
+          "gitBlobSha": "2b7869941e64d197e7bcebec4a47710709847c84",
+          "sha256": "014715f4b32d6dc643ae7d1e2c41c34ca4f320d4c4666a3bcc18ec3f8d96b9cc",
+          "size": 1931
+        },
+        {
+          "path": "frontend/src/interaction.js",
+          "gitBlobSha": "ecf5e5f855fa07c2f9155df7b8a48d5bcdd677b1",
+          "sha256": "a8694f81f97b72d28a1a25702ed8cb6238fe95eb8e5971210bb9cbf4c8910506",
+          "size": 2511
+        },
+        {
+          "path": "frontend/src/pet-pack.js",
+          "gitBlobSha": "0b0a0110e8252f42656023a9863fd492d2cd8f3b",
+          "sha256": "0d185d543faebca863834f6405164d8b77a8ff7c037d3b4800e6c7a03660cff7",
+          "size": 2963
+        },
+        {
+          "path": "frontend/src/pet-ring.js",
+          "gitBlobSha": "e90084365bf4e90ee7145cb89865cea36cd98487",
+          "sha256": "970e339e06ca0f3b5c2bab02502e478a74f4bbd3fdd30f2fc0ab2d65ee10682e",
+          "size": 13524
+        },
+        {
+          "path": "frontend/src/pet-runtime.js",
+          "gitBlobSha": "db8eb78afa693d9f46095e8c3f046ade14d2bb0e",
+          "sha256": "01d7497d3352b1fedbe2dc39bbebf0942697fb8e51b3ce38079cfae71bae7fe2",
+          "size": 4422
+        },
+        {
+          "path": "frontend/src/pet-view.js",
+          "gitBlobSha": "0d042f2f5a64d6d1cb2416193ba88ce147b13b46",
+          "sha256": "c6b5b5d2df4b8b9624de6acfef78f4db83d5fab394f621f02fa0e3bded4b23d8",
+          "size": 8970
+        },
+        {
+          "path": "frontend/src/session-aggregator.js",
+          "gitBlobSha": "508ccf5f978c8eeba3b6b6aacb424603bd853e92",
+          "sha256": "fe972c780590b164d3229722150838f1b13e124c0e94d93a7eead11201033962",
+          "size": 1867
+        },
+        {
+          "path": "frontend/src/session-attention.js",
+          "gitBlobSha": "41036f403d02eb1bfac36c21605946ab6bbd8af9",
+          "sha256": "31dfd0f7d45d845a8e9071f5efaa15992bfcf9d918e9602d780296a3c06c52a2",
+          "size": 2067
+        },
+        {
+          "path": "frontend/src/settings-store.js",
+          "gitBlobSha": "8c8a0402752f986a8fd2824ec09a2b634b75beca",
+          "sha256": "618cd718c198646e9934780807609f06314aed876b386522d960f33bfef8e809",
+          "size": 915
+        },
+        {
+          "path": "frontend/src/tiangong-curation.js",
+          "gitBlobSha": "de2c5df0566dceeebd3fd08e041cbc34b13af839",
+          "sha256": "f824e9cc3159401219f9dbd950c4aa9e1b9585ea100337fe6978dab724fce448",
+          "size": 1810
+        },
+        {
+          "path": "frontend/src/visibility.js",
+          "gitBlobSha": "020f6229672793970bd19e22d17bcb0c8aa2e630",
+          "sha256": "7d3514992ddb24087543c074d13e680f281fdf7be9c684457dc2b0524b6c2ba8",
+          "size": 610
+        },
+        {
+          "path": "frontend/src/window-controller.js",
+          "gitBlobSha": "8ba1661357a1d6e110e68915ee9686865a3e506b",
+          "sha256": "e974f3da7b66e4c302fc9ec6a820f7b1dd1c3e80a877cfb4fe69be5fc6868c60",
+          "size": 1750
+        },
+        {
+          "path": "frontend/styles.css",
+          "gitBlobSha": "053ee7b878a3578ac0ea2e9d14ddf7546c71c279",
+          "sha256": "d4212b19c213c08f3dbde2e87898b14d153cb434c7dffe0a21d5da0fe4fdbf44",
+          "size": 12463
+        },
+        {
+          "path": "lucide-notice.md",
+          "gitBlobSha": "718bb3f0e44153809972abed31839375804bf652",
+          "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+          "size": 3208
+        },
+        {
+          "path": "step.plugin.json",
+          "gitBlobSha": "dc5891308151a172d70995acba17baf8e8210a8c",
+          "sha256": "34b1c1c59cc327f9ade04e1f03755cf5148476635922fc7bf5070410a432a610",
+          "size": 295
+        }
+      ]
+    },
+    {
       "id": "dfsc-stepaudio",
       "source": {
         "repository": "7oMB2006/dfsc-stepaudio",

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DFSC Pet · 桌宠预览</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="preview.css">
+  <link rel="stylesheet" href="ring.css">
+</head>
+<body>
+<main class="content">
+  <header class="topbar"><h1><img src="icon.png" width="32" height="32" alt="">DFSC Pet</h1><span id="connection">本地预览 · 未连接宿主</span></header>
+  <div class="content-grid">
+    <section class="hero-card card" aria-label="桌宠预览">
+      <div class="hero-copy">
+        <div class="status-kicker" id="petName">Astrid · 星夜兔</div>
+        <h2 id="statusLabel" aria-live="polite">待机</h2>
+        <p id="statusSub">点击打招呼，拖动换位置，右键打开环菜单。</p>
+        <div class="hero-actions"><button class="primary-btn" id="simulateBtn">演示任务</button><button class="text-btn" id="activityBtn" hidden>跟随当前会话</button><button class="text-btn" id="openPetBtn" hidden>打开桌面伙伴</button><button class="text-btn" id="hideBtn">隐藏桌宠</button></div>
+      </div>
+      <div class="pet-stage" id="petStage">
+        <svg class="sparkles" aria-hidden="true" viewBox="0 0 320 300" fill="currentColor">
+          <path d="M46 58Q48 74 58 75Q48 76 46 92Q44 76 34 75Q44 74 46 58M68 47Q69 55 75 56Q69 57 68 65Q67 57 61 56Q67 55 68 47M274 98Q276 112 286 113Q276 115 274 128Q272 115 262 113Q272 112 274 98M41 203Q42 212 50 214Q42 215 41 225Q40 215 32 214Q40 212 41 203"/>
+          <circle cx="24" cy="120" r="3"/><circle cx="279" cy="196" r="4"/><circle cx="296" cy="82" r="2"/>
+        </svg>
+        <div id="anchor">
+          <div class="pet-shadow"></div>
+          <button type="button" class="pet is-idle" id="pet" aria-label="摸摸桌宠" aria-haspopup="menu" aria-controls="wheel" aria-expanded="false"><span class="pet-frame-b" aria-hidden="true"></span><span class="pet-fx" aria-hidden="true"></span></button>
+          <div class="bubble" id="bubble" hidden></div>
+          <div id="controls" role="group" aria-label="桌宠快捷操作" hidden>
+            <div class="ring-hud">
+              <strong id="ringTitle"></strong><span id="ringDetail"></span>
+              <input type="range" id="scaleRange" min="60" max="120" step="5" value="100" aria-label="桌宠大小" aria-valuetext="100%" hidden>
+            </div>
+            <div id="wheel" role="menu" aria-label="桌宠环菜单" tabindex="-1">
+              <div id="ringActions" class="ring-sectors" role="none"></div>
+              <div id="sizeActions" class="ring-sectors" role="none" hidden></div>
+              <button type="button" id="back" role="menuitem" tabindex="-1" aria-label="收起菜单">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+              </button>
+            </div>
+            <div id="ringHint" role="status"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="settings-card card">
+      <h2>偏好设置</h2>
+      <label class="setting-row">角色<select id="packSelect"></select></label>
+      <label class="setting-row">状态气泡<input type="checkbox" id="bubbleToggle"></label>
+      <label class="setting-row">待机动画<input type="checkbox" id="animationToggle"></label>
+      <button class="outline-btn" id="resetBtn">桌宠位置复原</button>
+    </section>
+    <section class="states-card card"><h2>动作预览</h2><div class="state-grid" id="states"></div></section>
+    <section class="status-card card"><h2>最近活动</h2>
+      <ol id="activityList"></ol>
+      <button class="outline-btn" id="detailsBtn" aria-controls="eventDrawer" aria-expanded="false">查看事件流</button>
+      <div class="event-drawer" id="eventDrawer" hidden>
+        <button id="closeDrawer" class="drawer-close">收起</button>
+        <div class="session-summary" id="sessionSummary">无活动会话</div>
+        <pre id="eventLog" tabindex="0">等待事件…</pre>
+      </div>
+    </section>
+  </div>
+  <footer>快捷键：D 演示 · S 显隐 · P 切换角色 · 1–8 切换状态</footer>
+  <div role="status" id="toast"></div>
+</main>
+<script type="module" src="app.js"></script>
+</body></html>
