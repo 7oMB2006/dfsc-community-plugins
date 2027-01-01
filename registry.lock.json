@@ -1105,21 +1105,21 @@
       "id": "dfsc-pet",
       "source": {
         "repository": "7oMB2006/dfsc-pets",
-        "commit": "491324bf5a304ae90a8b505b41b072862518c62c",
+        "commit": "ef8a9ffa52fb8c53a504810c2d4ee228e9a3defe",
         "path": "plugins/dfsc-pet"
       },
       "files": [
         {
           "path": "LICENSE.md",
-          "gitBlobSha": "56f9faa4f8a717f2c399613cdbb17c4a90bb340a",
-          "sha256": "275971f7a4f64cec1891b37bd4a9f23320d36bcac4fe898fc18070f6400e349c",
-          "size": 2148
+          "gitBlobSha": "90c24f7d8bcf89b75c26c3f053ab145829b55dd5",
+          "sha256": "bd50b7a484030576dd67534c09c6dc36646021c0841c4f4e699a27ce90933a07",
+          "size": 2298
         },
         {
           "path": "README.md",
-          "gitBlobSha": "1d4f93f2ed6639302b51023c9a09a56c653b6c3e",
-          "sha256": "37d6189f2b8b3cd52b2bda720f5af75f39eeb25352d55dc582462d7e4b724395",
-          "size": 2734
+          "gitBlobSha": "148fcc1c747bcf475bfe735c3b70940db96899a6",
+          "sha256": "d4f59931e9f8c23733d6320f1a97244fe610cde8a9ce0f0dd41e0c0d519120d0",
+          "size": 2903
         },
         {
           "path": "dfsc.plugin.json",
@@ -1129,9 +1129,9 @@
         },
         {
           "path": "frontend/app.js",
-          "gitBlobSha": "9d7509e1d38634dcc63c14dadc67f33787f7a1bc",
-          "sha256": "ff8ce626f9ee0496406fdefba890ab5c52ea18e145ec9e56254a2ec93dd3a998",
-          "size": 10524
+          "gitBlobSha": "8e8ac5efa5a64ab19dbe9b391c2bb8f46d1dde8a",
+          "sha256": "8725b8dd26e597ad094596621ef40231061af6de11322424a494beae001d90b4",
+          "size": 10529
         },
         {
           "path": "frontend/floating.css",
@@ -1147,9 +1147,9 @@
         },
         {
           "path": "frontend/floating.js",
-          "gitBlobSha": "3b78f4b89611623b97324800468bd255540b1bcc",
-          "sha256": "de0508ede1e991b1bfa1f4bf7b2ae532f442f9e41f02de2d2c918d62272247a6",
-          "size": 5303
+          "gitBlobSha": "d3710e18e5e56cb70857ce019cdde5abdbb08c9f",
+          "sha256": "c37135efb39163be30a1d9d6fcc0e638ca04e600a7df464ceb34817292ba40a1",
+          "size": 5308
         },
         {
           "path": "frontend/icon.png",
@@ -1159,9 +1159,9 @@
         },
         {
           "path": "frontend/index.html",
-          "gitBlobSha": "23739236ac6e3e7ddcb5af021b98c1ad56866cac",
-          "sha256": "3d8febd6f6fdc8d0033e129ec397357defc021bb302e7cc5a5abfaa4e52e2bcd",
-          "size": 4375
+          "gitBlobSha": "379ffbf9d501ba0299fa499a1127e6500bcf307a",
+          "sha256": "f7610dfa5530acc254ea45189ef1a1085f4ae84d782ebaf8b8a7ff51340c54c7",
+          "size": 4356
         },
         {
           "path": "frontend/orbit/dial.css",
@@ -1183,9 +1183,9 @@
         },
         {
           "path": "frontend/orbit/floating.js",
-          "gitBlobSha": "7a80088eeb5b9015c95647c79cfb7347d0fbc93f",
-          "sha256": "72009142a77bb67f82fb2bf4a33c82a41d6653c4bad5982a078becbd724507e8",
-          "size": 13889
+          "gitBlobSha": "40073910006ff22e28b4f64bb7cab6794135cd65",
+          "sha256": "84c93c2d3e0b12c6a699abc3d73d2fad9124ae1f860f51afd341183e78ccc2a4",
+          "size": 13894
         },
         {
           "path": "frontend/orbit/icons.js",
@@ -1201,9 +1201,33 @@
         },
         {
           "path": "frontend/packs/default/motion.png",
-          "gitBlobSha": "d0fe8e044571bd664671d20f559036e0ccf2f179",
-          "sha256": "03be8fa77e5c1e9cca4d88391475114721898bbeceb8b9d1bebc24102b2a8901",
-          "size": 1387433
+          "gitBlobSha": "3947cb020af23e058f0157dbfdf3c1b89faa9de8",
+          "sha256": "e3d95e6250f8570eadaa037031eb3927685cda747e50f3732be6c3d1da4c64cc",
+          "size": 1049135
+        },
+        {
+          "path": "frontend/packs/default/parts.png",
+          "gitBlobSha": "aa2dc7674cc14c57919bf5e8e3e1d31ca9904efe",
+          "sha256": "b551bcec6dff9f290467ba2290e8c54a8487d2e4709a5d4f4aad1e68d7412390",
+          "size": 65082
+        },
+        {
+          "path": "frontend/packs/echo/manifest.json",
+          "gitBlobSha": "b13713ec924e4948336b53c92d1cfc0501cee9f6",
+          "sha256": "cf80ab77c492cf01c0a231a3b26ce474b4130f3b359a9f3141fb8a51cbd4fab0",
+          "size": 8071
+        },
+        {
+          "path": "frontend/packs/echo/motion.png",
+          "gitBlobSha": "0c6eb0674d0c2455219a8b4809f8645647e54fe1",
+          "sha256": "00d08d5a8f0a138e024a45c670d1fb00ffd41dc6c5f121919f2d689b5842a57e",
+          "size": 1009251
+        },
+        {
+          "path": "frontend/packs/echo/parts.png",
+          "gitBlobSha": "38fb7ae099aa9f420b243562ab6c1e979c9db4e1",
+          "sha256": "376387a5bad76c723c86b8349cdecf8d0fe9ba3317423c3133777594ab6c7713",
+          "size": 59814
         },
         {
           "path": "frontend/packs/miso/manifest.json",
@@ -1213,9 +1237,33 @@
         },
         {
           "path": "frontend/packs/miso/motion.png",
-          "gitBlobSha": "8034e3accf33cf6e8c8e8afce5caaccc58330e9e",
-          "sha256": "4efadb8b5a0f9f81a28ff2f72fdb9bb277f1d30b43cebebbe066ea03ef8334d7",
-          "size": 1772310
+          "gitBlobSha": "73e58406bab80c5cfb9336985216787034a10d91",
+          "sha256": "d6c3e196c8c8cc75cd3de3fce161221fd3a0de9df975fa37f0d78ad129821140",
+          "size": 592895
+        },
+        {
+          "path": "frontend/packs/miso/parts.png",
+          "gitBlobSha": "8ffcac134d453261fc3f9ed7f5e28251afc1c254",
+          "sha256": "71f216b72fcca1b9fce92f0491fcba2a46c0ab43e79132d9234aecfdf7a41935",
+          "size": 45451
+        },
+        {
+          "path": "frontend/packs/pip/manifest.json",
+          "gitBlobSha": "1204f300a26a15ebda6bf8bbcdf9a232bfd16a04",
+          "sha256": "334061dd2e27c04415d3c1d1fdb7f2b752e80db4cbfaddf9a5f411869bd85005",
+          "size": 8201
+        },
+        {
+          "path": "frontend/packs/pip/motion.png",
+          "gitBlobSha": "32ae2c98bec2b6603de1e260da38ad684d88f2de",
+          "sha256": "673d4d13573419ddffe46e15ee4f1974f3ee4f590ab28f03f109f5d3ef39ea00",
+          "size": 735409
+        },
+        {
+          "path": "frontend/packs/pip/parts.png",
+          "gitBlobSha": "6fd0e629d0c312178ad663fc59a5b0cfdc87b294",
+          "sha256": "6de4803d42e9e4e67690428b101140b1f08459d3cef5b008bc6f355516c775b0",
+          "size": 48614
         },
         {
           "path": "frontend/packs/tiangong/manifest.json",
@@ -1231,9 +1279,15 @@
         },
         {
           "path": "frontend/preview.css",
-          "gitBlobSha": "a2d1123da7d945a5f114de8cff8ae7d355aad324",
-          "sha256": "f6a4a6a8ce91b7a6a6ba721938c9eece56070407036f00eb83af7a6b4ad7e76b",
-          "size": 4978
+          "gitBlobSha": "6aba20629634d70d103fbe2ff0b73d0117aae01b",
+          "sha256": "e4215f6f4cbbec9bf2f8d1ae41973c344cae40184970b6ef1c94f38e6cd4fa94",
+          "size": 5113
+        },
+        {
+          "path": "frontend/rig.css",
+          "gitBlobSha": "942b05c8a7b65c46710a2345066b7ee4bfc92422",
+          "sha256": "d7a9abb8d51157ec4b0c621c3d5ffe08e648e3ad9434b34e0facc2c00585141a",
+          "size": 8104
         },
         {
           "path": "frontend/ring.css",
@@ -1291,9 +1345,9 @@
         },
         {
           "path": "frontend/src/pet-pack.js",
-          "gitBlobSha": "0b0a0110e8252f42656023a9863fd492d2cd8f3b",
-          "sha256": "0d185d543faebca863834f6405164d8b77a8ff7c037d3b4800e6c7a03660cff7",
-          "size": 2963
+          "gitBlobSha": "a4e70999c74b9400f48a0a429bc09b6bce59d897",
+          "sha256": "518d422442b34812de1ed56d289b1c99983b82220d08a936c8f9ac5bd358bb86",
+          "size": 3137
         },
         {
           "path": "frontend/src/pet-ring.js",
@@ -1309,9 +1363,9 @@
         },
         {
           "path": "frontend/src/pet-view.js",
-          "gitBlobSha": "0d042f2f5a64d6d1cb2416193ba88ce147b13b46",
-          "sha256": "c6b5b5d2df4b8b9624de6acfef78f4db83d5fab394f621f02fa0e3bded4b23d8",
-          "size": 8970
+          "gitBlobSha": "bb433d1d449f0025842142b4c4945d3d3e9165f8",
+          "sha256": "3c09e4ad344106bb7e08321458b319ffa78acd0ec74b3111199a4a945dc84858",
+          "size": 10004
         },
         {
           "path": "frontend/src/session-aggregator.js",
@@ -1327,9 +1381,9 @@
         },
         {
           "path": "frontend/src/settings-store.js",
-          "gitBlobSha": "8c8a0402752f986a8fd2824ec09a2b634b75beca",
-          "sha256": "618cd718c198646e9934780807609f06314aed876b386522d960f33bfef8e809",
-          "size": 915
+          "gitBlobSha": "ffd1ab9ddd33aebc67745da0f79343d89861eee3",
+          "sha256": "39a7df493516d038643010e2e930a5b57e5aa68a17600da461f11c1050c53aa4",
+          "size": 976
         },
         {
           "path": "frontend/src/tiangong-curation.js",
@@ -1351,9 +1405,9 @@
         },
         {
           "path": "frontend/styles.css",
-          "gitBlobSha": "053ee7b878a3578ac0ea2e9d14ddf7546c71c279",
-          "sha256": "d4212b19c213c08f3dbde2e87898b14d153cb434c7dffe0a21d5da0fe4fdbf44",
-          "size": 12463
+          "gitBlobSha": "c3f037900c94c75884df5d86ed0885e7248bcccd",
+          "sha256": "d1afa96a7c2375fef3323348491386e7d103a7dcddbb57336c643ff558ed018c",
+          "size": 13188
         },
         {
           "path": "lucide-notice.md",
@@ -1363,9 +1417,9 @@
         },
         {
           "path": "step.plugin.json",
-          "gitBlobSha": "ee7cbd4bb96d8ce350a94d247c0e0040dd5f7dfb",
-          "sha256": "a4ff44da71312a84b87bd504960b462e3be219df8e7dfadeefa676f89c76b346",
-          "size": 295
+          "gitBlobSha": "16484dc2864ca4ca2eda882df1a6829e301325d7",
+          "sha256": "4d3ec027357a1491243565a5371f4cf52cf4c4404bd6041fb2f0d32f182d83ad",
+          "size": 308
         }
       ]
     },

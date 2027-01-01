@@ -1,0 +1,157 @@
+/* parts.png: 5 columns x 4 rows. Each cell keeps the same local origin. */
+.pet-rig { display:none; }
+body[data-pack="pip"] { --parts:url('./packs/pip/parts.png'); --eye-line:49%; }
+body[data-pack="echo"] { --parts:url('./packs/echo/parts.png'); --eye-line:54%; }
+body:is([data-pack="astrid"],[data-pack="default"]) { --parts:url('./packs/default/parts.png'); --eye-line:57%; }
+body[data-pack="miso"] { --parts:url('./packs/miso/parts.png'); --eye-line:54%; }
+
+@media (prefers-reduced-motion:no-preference) {
+  body:is([data-pack="pip"],[data-pack="echo"],[data-pack="astrid"],[data-pack="default"],[data-pack="miso"]) .original-motion:has(.pet-rig) {
+    &::before, & .pet-frame-b { display:none; animation:none !important; }
+    & .pet-rig { display:block; }
+  }
+}
+.pet-rig, .pet-rig span {
+  position:absolute; inset:0; pointer-events:none;
+}
+.pet-rig .layer { background:var(--parts) no-repeat 0 0 / 500% 400%; }
+.pet-rig .foot-l { background-position:0 33.333333%; }
+.pet-rig .foot-r { background-position:25% 33.333333%; }
+.pet-rig .part-a { background-position:50% 33.333333%; }
+.pet-rig .part-b { background-position:75% 33.333333%; }
+.pet-rig .part-c { background-position:100% 33.333333%; }
+.pet-rig .eyes { background-position:25% 0; transform-origin:50% var(--eye-line); animation:rig-blink 6.8s ease-in-out infinite; }
+.pet-rig .signal-mark { display:none; }
+.pet-rig .rig-body { transform-origin:50% 81%; }
+.rig-pose, .rig-gaze {
+  transform-origin:50% 56%;
+  transition:transform 310ms cubic-bezier(.22,1,.36,1);
+}
+.pet[data-state="idle"] .rig-body { animation:rig-idle 3.8s ease-in-out infinite; }
+.pet[data-state="thinking"] {
+  & .rig-body { animation:rig-think 2.4s ease-in-out infinite; }
+  & .rig-pose { transform:rotate(4deg); }
+  & .rig-gaze { transform:translate(3%,-3%); }
+  & .signal-mark { display:block; background-position:0 66.666667%; animation:rig-drift 1.6s ease-in-out infinite; }
+}
+.pet[data-state="working"] {
+  & .rig-body { animation:rig-run 600ms ease-in-out infinite; }
+  & .rig-pose { transform:rotate(6deg); }
+  & .rig-gaze { transform:translate(2%,3%); }
+  & .foot-l, & .foot-r { animation:rig-step 600ms ease-in-out infinite; }
+  & .foot-r { animation-delay:-300ms; }
+  & .signal-mark { display:block; background-position:25% 66.666667%; animation:rig-speed 300ms linear infinite; }
+}
+.pet[data-state="waiting"] {
+  & .rig-body { animation:rig-wait 3.6s ease-in-out infinite; }
+  & .rig-pose { transform:rotate(-11deg); }
+  & .rig-gaze { transform:translateX(-2%); }
+  & .signal-mark { display:block; background-position:50% 66.666667%; animation:rig-attention 1.8s ease-in-out infinite; }
+}
+.pet[data-state="success"] {
+  & .rig-body { animation:rig-jump 900ms ease-in-out both; }
+  & .rig-pose { transform:rotate(7deg); }
+  & .signal-mark { display:block; background-position:75% 66.666667%; transform-origin:12% 31%; animation:rig-spark 850ms ease-out both; }
+}
+.pet[data-state="error"] {
+  & .rig-body { animation:rig-shake 900ms ease-in-out both; }
+  & .rig-pose { transform:translateY(3%) rotate(-6deg); }
+  & .eyes { background-position:100% 0; animation:none; }
+  & .signal-mark { display:block; background-position:100% 66.666667%; animation:rig-drift 1.8s ease-in-out infinite; }
+}
+.pet[data-state="sleep"] {
+  & .rig-body { animation:rig-doze 4.8s ease-in-out infinite; }
+  & .rig-pose { transform:translateY(2%) rotate(4deg); transition-duration:650ms; }
+  & .rig-gaze { transform:translateY(2%); transition-duration:650ms; }
+  & .eyes { background-position:50% 0; animation:none; }
+  & .signal-mark { display:block; background-position:0 100%; animation:rig-drift 2.6s ease-in-out infinite; }
+}
+.pet:is([data-state="touch"],.touched) {
+  & .rig-body { animation:rig-nuzzle 650ms ease-in-out both; }
+  & .rig-pose { transform:translateY(3%) rotate(-5deg) scale(1.04,.91); }
+  & .signal-mark { display:block; background-position:25% 100%; transform-origin:17% 16%; animation:rig-spark 560ms ease-out both; }
+}
+.pet:is([data-state="success"],[data-state="touch"],.touched) .eyes { animation:none; background-position:75% 0; }
+
+/* Distinct joints, with overlapping timing rather than one rigid sprite. */
+[data-pack="pip"] {
+  & .pet-rig :is(.foot-l,.foot-r) { display:none; }
+  & .pet-rig :is(.part-a,.part-b,.part-c) { animation:pip-lift 2.8s ease-in-out infinite; }
+  & .pet:is([data-state="thinking"],[data-state="working"]) :is(.part-a,.part-b,.part-c) { animation-duration:1.2s; }
+  & .pet-rig .part-b { animation-delay:-.24s; }
+  & .pet-rig .part-c { animation-delay:-.48s; }
+}
+[data-pack="echo"] {
+  & .pet-rig :is(.part-a,.part-b,.part-c) { animation:echo-trail 2.6s ease-in-out infinite; }
+  & .pet-rig .part-b { animation-delay:-.35s; }
+  & .pet-rig .part-c { animation-delay:-.7s; }
+}
+:is([data-pack="astrid"],[data-pack="default"]) {
+  & .part-a { transform-origin:35% 46%; animation:ear-flick 4.3s ease-in-out infinite; }
+  & .part-b { transform-origin:56% 43%; animation:ear-fold 4.3s -.22s ease-in-out infinite; }
+  & .part-c { animation:echo-trail 3s ease-in-out infinite; }
+}
+[data-pack="miso"] {
+  & .part-a { transform-origin:61% 70%; animation:tail-sway 3.2s ease-in-out infinite; }
+  & .pet-rig :is(.part-b,.part-c) { display:none; }
+}
+.pet[data-state="working"] .pet-rig :is(.part-a,.part-b,.part-c) { animation-duration:900ms; }
+.pet[data-state="sleep"] .pet-rig :is(.part-a,.part-b,.part-c) {
+  animation:doze-drift 4.8s ease-in-out infinite;
+  transition:rotate 650ms ease-out;
+}
+:is([data-pack="astrid"],[data-pack="default"]) .pet[data-state="sleep"] {
+  & .part-a { rotate:-9deg; }
+  & .part-b { rotate:12deg; }
+}
+[data-pack="miso"] .pet[data-state="sleep"] .part-a {
+  rotate:9deg;
+  animation-name:doze-tail;
+}
+.pet.quiet[data-state="idle"]:not(.touched) .pet-rig * { animation:none !important; }
+.is-inactive .pet-rig *, .pet.dragging .pet-rig * { animation-play-state:paused !important; }
+
+@keyframes rig-blink {
+  0%,27%,30%,86%,89%,100% { transform:scaleY(1); }
+  28.5%,87.5% { transform:scaleY(.09); }
+}
+@keyframes rig-idle { 50% { transform:translateY(-2.2%) rotate(-1.6deg) scale(.988,1.014); } }
+@keyframes rig-think { 50% { transform:translateY(-2.4%) rotate(-3deg); } }
+@keyframes rig-wait { 50% { transform:translateY(1.6%) rotate(3deg); } }
+@keyframes rig-run {
+  25% { transform:translateY(-3.6%) rotate(2deg) scale(.985,1.012); }
+  50% { transform:scale(1.025,.975); }
+  75% { transform:translateY(-3.6%) rotate(-2deg) scale(.985,1.012); }
+}
+@keyframes rig-step {
+  0%,100% { transform:translate(-4%,1%); }
+  25% { transform:translate(0,-4%); }
+  50% { transform:translate(4%,1%); }
+  75% { transform:translate(0,3%); }
+}
+@keyframes rig-jump {
+  17% { transform:scale(1.055,.91); }
+  47% { transform:translateY(-6%) scale(.99,1.01); }
+  76% { transform:scale(1.04,.95); }
+}
+@keyframes rig-shake {
+  13% { transform:translateX(-2.6%); } 29% { transform:translateX(2.6%); }
+  46% { transform:translateX(-1.7%); } 62% { transform:translateX(1%); }
+}
+@keyframes rig-nuzzle { 30% { transform:scale(1.05,.91); } 64% { transform:scale(.985,1.025); } }
+@keyframes rig-doze { 42% { transform:translateY(-.9%) rotate(-.7deg); } }
+@keyframes doze-drift { 46% { transform:translateY(-.7%); } }
+@keyframes doze-tail { 52% { transform:rotate(-4deg); } }
+@keyframes rig-drift { 50% { transform:translate(-1%,2%); opacity:.65; } }
+@keyframes rig-attention { 50% { transform:translate(1%,1%); opacity:.55; } }
+@keyframes rig-speed { from { transform:translateX(1%); } to { transform:translateX(-2%); opacity:.25; } }
+@keyframes rig-spark { 0% { transform:scale(.45); opacity:0; } 50% { transform:scale(1.15) rotate(8deg); } }
+@keyframes pip-lift { 36% { transform:translateY(-3.8%); } 74% { transform:translateY(.9%); } }
+@keyframes echo-trail { 50% { transform:translate(-1.2%,-3.7%); } }
+@keyframes ear-flick {
+  40% { transform:rotate(5deg); } 51% { transform:rotate(-12deg); } 59% { transform:rotate(2deg); }
+}
+@keyframes ear-fold { 44% { transform:rotate(-9deg); } 58% { transform:rotate(13deg); } }
+@keyframes tail-sway {
+  38% { transform:rotate(-15deg) scaleY(1.05); } 74% { transform:rotate(3deg) scaleY(.9); }
+}

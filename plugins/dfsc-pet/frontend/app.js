@@ -1,7 +1,7 @@
 import { PetRuntime, DfscEventAdapter, PET_STATES, LOCAL_STATES } from './src/pet-runtime.js';
 import { loadSettings, saveSettings } from './src/settings-store.js';
 import { SessionAggregator } from './src/session-aggregator.js';
-import { loadPetPack, petDialogue } from './src/pet-pack.js';
+import { PACK_DIRECTORIES, loadPetPack, petDialogue } from './src/pet-pack.js';
 import { attachPet } from './src/interaction.js';
 import { bindPetInstructions } from './src/host-instructions.js';
 import { bindActivity } from './src/activity.js';
@@ -42,7 +42,7 @@ function showToast(message) {
   $('toast').textContent = message;
   notice = setTimeout(() => $('toast').textContent = '', 1600);
 }
-const results = await Promise.allSettled(['default','miso','tiangong'].map(dir => loadPetPack(`./packs/${dir}/manifest.json`)));
+const results = await Promise.allSettled(PACK_DIRECTORIES.map(dir => loadPetPack(`./packs/${dir}/manifest.json`)));
 const packs = results.filter(r => r.status === 'fulfilled').map(r => r.value);
 if (!packs.length) {
   $('statusLabel').textContent = '无法加载角色';

@@ -1,5 +1,23 @@
 import { TIANGONG_POOLS } from './tiangong-curation.js';
 
+// Keep the same joints mounted across state changes so CSS can retarget a pose.
+function attachRig(pet) {
+  const rig = pet.ownerDocument.createElement('span');
+  rig.className = 'pet-rig';
+  rig.setAttribute('aria-hidden', 'true');
+  rig.innerHTML = `
+    <span class="rig-body">
+      <span class="layer foot-l"></span><span class="layer foot-r"></span>
+      <span class="rig-pose">
+        <span class="layer part-a"></span><span class="layer part-b"></span><span class="layer part-c"></span>
+        <span class="layer torso"></span>
+        <span class="rig-gaze"><span class="layer eyes"></span></span>
+      </span>
+    </span>
+    <span class="layer signal-mark"></span>`;
+  pet.append(rig);
+}
+
 export function stateTransitionDuration(random = Math.random) {
   const value = Number(random());
   const normalized = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
@@ -37,6 +55,7 @@ function clearTransition(pet) {
   pet.classList.remove('state-transition');
   pet.style.removeProperty('--previous-position');
   pet.style.removeProperty('--previous-sheet');
+  pet.style.removeProperty('--previous-transform');
   pet.style.removeProperty('--state-transition-duration');
   delete pet.dataset.previousState;
 }
@@ -54,7 +73,8 @@ export function setPetState(pet, state, { random = Math.random, durationMs } = {
   const duration = durationMs === undefined
     ? stateTransitionDuration(random)
     : Number.isFinite(requestedDuration) ? Math.max(0, requestedDuration) : 0;
-  const shouldTransition = Boolean(previous && !changedRole && duration > 0 && !reducedMotion && !view.document?.hidden);
+  const articulated = !curated && pet.querySelector('.pet-rig');
+  const shouldTransition = Boolean(!articulated && previous && !changedRole && duration > 0 && !reducedMotion && !view.document?.hidden);
   const currentStyle = shouldTransition ? view.getComputedStyle?.(pet, '::before') : undefined;
   const nextFrame = shouldTransition && pet.querySelector ? pet.querySelector('.pet-frame-b') : null;
   const nextFrameStyle = nextFrame ? view.getComputedStyle?.(nextFrame) : undefined;
@@ -63,6 +83,7 @@ export function setPetState(pet, state, { random = Math.random, durationMs } = {
     : currentStyle;
   const previousPosition = visibleStyle?.backgroundPosition || '0 0';
   const previousSheet = visibleStyle?.backgroundImage || 'var(--sheet)';
+  const previousTransform = visibleStyle?.transform || 'none';
 
   const pose = curated ? pickPose(state, Number(pet.dataset.pose), random) : null;
   clearTransition(pet);
@@ -88,6 +109,7 @@ export function setPetState(pet, state, { random = Math.random, durationMs } = {
   pet.dataset.previousState = previous;
   pet.style.setProperty('--previous-position', previousPosition);
   pet.style.setProperty('--previous-sheet', previousSheet);
+  pet.style.setProperty('--previous-transform', previousTransform);
   pet.style.setProperty('--state-transition-duration', `${duration}ms`);
   pet.classList.add('state-transition');
   void pet.offsetWidth;
@@ -100,6 +122,7 @@ export function createPetView(pet, {
 } = {}) {
   const secondary = pet.querySelector('.pet-frame-b');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  attachRig(pet);
   let packId, state, pose = null, beforeTouch = null;
   let timer, fadeTimer, nextAt = 0, disposed = false;
   const pool = () => TIANGONG_POOLS[state];
@@ -218,6 +241,7 @@ export function createPetView(pet, {
     dispose() {
       disposed = true;
       observer.disconnect();
+      pet.querySelector('.pet-rig')?.remove();
       reduced.removeEventListener('change', motionChanged);
       clearDwell();
       clearTimeout(fadeTimer);

@@ -26,12 +26,12 @@ SOFTWARE.
 
 ## 角色美术：仅随 DFSC 插件分发
 
-- `frontend/packs/default`（Astrid）和 `frontend/packs/miso`（Miso）：DFSC Team 项目绘制，素材标识 `DFSC-Pet-Assets-1.0`。
+- `frontend/packs/pip`（Pip）、`frontend/packs/echo`（Echo）、`frontend/packs/default`（Astrid）和 `frontend/packs/miso`（Miso）：DFSC Team 项目绘制，素材标识 `DFSC-Pet-Assets-1.0`。Pip 的爪垫使用下列第三方图标路径，其原有许可不变。
 - `frontend/packs/tiangong`（阶跃娘）：由 DFSC Pet 根据项目提供的原图加工，素材标识 `User-Provided-Assets`。
 
-以上三套角色美术的版权归各自权利人所有。经投稿作者确认，允许在保留本声明与原署名的前提下，将包内角色图集作为 DFSC Pet 插件的一部分公开托管、复制、分发、安装和展示，包括插件发行仓库及 DFSC 社区市场的同步副本。
+角色美术的版权归各自权利人所有。仅在投稿作者确认授权并保留本声明与原署名的前提下，允许将包内角色图集作为 DFSC Pet 插件的一部分公开托管、复制、分发、安装和展示，包括插件发行仓库及 DFSC 社区市场的同步副本。
 此授权不包括将美术素材单独分发、用于其他产品或按 MIT 许可再授权。其余权利保留。
 
 ## 第三方图标
 
-插件图标改自 Lucide PawPrint，轮盘使用 Lucide 图标。Lucide（ISC）和 Feather（MIT）的原许可与署名见随包的 `lucide-notice.md`。
+插件图标和 Pip 的爪垫改自 Lucide PawPrint，轮盘使用 Lucide 图标。Lucide（ISC）和 Feather（MIT）的原许可与署名见随包的 `lucide-notice.md`。

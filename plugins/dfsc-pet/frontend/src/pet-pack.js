@@ -1,6 +1,9 @@
 const REQUIRED_STATES = ['idle', 'thinking', 'working', 'waiting', 'success', 'error'];
 const SAFE_ID = /^[a-z0-9][a-z0-9-_]{1,63}$/;
 
+// Directory order is the wheel order. Astrid retains her original directory.
+export const PACK_DIRECTORIES = Object.freeze(['pip', 'echo', 'default', 'miso', 'tiangong']);
+
 export function createDialoguePicker(random = Math.random) {
   const history = new WeakMap();
   const valid = list => Array.isArray(list)

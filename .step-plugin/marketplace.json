@@ -14,7 +14,7 @@
     {
       "name": "dfsc-pet",
       "source": "./plugins/dfsc-pet",
-      "description": "DFSC Pet 桌面伙伴：切换 Astrid、Miso 或阶跃娘，授权后跟随本地会话状态。Windows Preview 7 支持状态订阅，列表和跳转另需客户端支持。"
+      "description": "DFSC Pet 桌面伙伴：切换 Pip、Echo、Astrid、Miso 或阶跃娘，授权后跟随本地会话状态。Windows Preview 7 支持状态订阅，列表和跳转另需客户端支持。"
     },
     {
       "name": "dfsc-stepaudio",

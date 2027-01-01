@@ -1,6 +1,6 @@
 const KEY = 'dfsc-pet:settings:v1';
 export const DEFAULT_SETTINGS = Object.freeze({
-  alwaysOnTop: true, bubbles: true, idleAnimations: true, packId: 'astrid', petScale: 100
+  alwaysOnTop: true, bubbles: true, idleAnimations: true, packId: 'pip', petScale: 100
 });
 
 export function normalizePetScale(value) {
@@ -11,6 +11,7 @@ export function normalizePetScale(value) {
 export function loadSettings(storage = globalThis.localStorage) {
   try {
     const parsed = JSON.parse(storage.getItem(KEY) || '{}');
+    if (parsed?.packId === 'default') parsed.packId = 'astrid';
     return { ...DEFAULT_SETTINGS, ...parsed, petScale: normalizePetScale(parsed?.petScale) };
   } catch { return { ...DEFAULT_SETTINGS }; }
 }

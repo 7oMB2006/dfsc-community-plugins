@@ -27,6 +27,9 @@ h2 { font-size: 1.12rem; }
 .content #petStage { --base-size: 240px; }
 .content .bubble { max-width:clamp(148px,calc(200cqi - var(--size) - 24px),96%); }
 .content .pet-shadow { background: #64549c38; filter: none; }
+body:not([data-pack="tiangong"]) .content .pet-shadow {
+  left: 30%; width: 40%; height: 3%; bottom: calc(24px + var(--size) * .10);
+}
 [data-pack="miso"] .content .pet-shadow { background: #c9703f38; }
 .settings-card, .status-card { display: flex; flex-direction: column; }
 .settings-card h2 { margin-bottom: 12px; }
