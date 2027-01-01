@@ -1,4 +1,5 @@
 @import url('./rig.css');
+@import url('./packs/duck/ride.css');
 :root {
   color-scheme: dark;
   --ink: #302844;
@@ -36,6 +37,7 @@ body[data-pack="tiangong"] {
   --sky: #d9f6fa;
   --accent: #78dce8;
 }
+body[data-pack="duck"] { --sheet: url('./packs/duck/motion.png'); }
 * { box-sizing: border-box; }
 body { margin: 0; background: #191923; }
 button, select, input { color: inherit; font: inherit; cursor: pointer; }

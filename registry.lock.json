@@ -1105,21 +1105,21 @@
       "id": "dfsc-pet",
       "source": {
         "repository": "7oMB2006/dfsc-pets",
-        "commit": "ef8a9ffa52fb8c53a504810c2d4ee228e9a3defe",
+        "commit": "4109d81723e665c49b7743cc6cf7956589d8c27d",
         "path": "plugins/dfsc-pet"
       },
       "files": [
         {
           "path": "LICENSE.md",
-          "gitBlobSha": "90c24f7d8bcf89b75c26c3f053ab145829b55dd5",
-          "sha256": "bd50b7a484030576dd67534c09c6dc36646021c0841c4f4e699a27ce90933a07",
-          "size": 2298
+          "gitBlobSha": "1d71c2afd3e27cf07e7b55734de88f60fa83aa32",
+          "sha256": "b120e54d2697f1f03d2ae6af3e7f16d0af701c8b533e61bea7434d69f147dff9",
+          "size": 3795
         },
         {
           "path": "README.md",
-          "gitBlobSha": "148fcc1c747bcf475bfe735c3b70940db96899a6",
-          "sha256": "d4f59931e9f8c23733d6320f1a97244fe610cde8a9ce0f0dd41e0c0d519120d0",
-          "size": 2903
+          "gitBlobSha": "9a71ac906a27613f7d2b10150ecd2ffee4a377ca",
+          "sha256": "6a1b96da0dd59598c392f35934f113b768f166fb4f0831cf3fc408ac0484da90",
+          "size": 3120
         },
         {
           "path": "dfsc.plugin.json",
@@ -1183,9 +1183,9 @@
         },
         {
           "path": "frontend/orbit/floating.js",
-          "gitBlobSha": "40073910006ff22e28b4f64bb7cab6794135cd65",
-          "sha256": "84c93c2d3e0b12c6a699abc3d73d2fad9124ae1f860f51afd341183e78ccc2a4",
-          "size": 13894
+          "gitBlobSha": "761f84f90ec46b227da4792dda278d2e8b8ecd59",
+          "sha256": "1e048ec1ef6359ae323f0c9e6f3512052a3c57dbad9a2ec6e420ec3661940331",
+          "size": 14119
         },
         {
           "path": "frontend/orbit/icons.js",
@@ -1210,6 +1210,36 @@
           "gitBlobSha": "aa2dc7674cc14c57919bf5e8e3e1d31ca9904efe",
           "sha256": "b551bcec6dff9f290467ba2290e8c54a8487d2e4709a5d4f4aad1e68d7412390",
           "size": 65082
+        },
+        {
+          "path": "frontend/packs/duck/art.js",
+          "gitBlobSha": "4be471a5bde312fc9aaecf4a911ec594499fdd24",
+          "sha256": "3ba1b02aacb431a32d688013ec7e12d84f3f60a29fd791a0263b3dd75087947e",
+          "size": 3591
+        },
+        {
+          "path": "frontend/packs/duck/manifest.json",
+          "gitBlobSha": "aae5b651a60e8708a94cddc27c23d42298745e48",
+          "sha256": "9a00bcf4d31b06bbdb2e38c71c2b9d7cdcd2d740269b5e087027a4a0efc52cf3",
+          "size": 1022
+        },
+        {
+          "path": "frontend/packs/duck/motion.png",
+          "gitBlobSha": "61cf63bafdf4aa3568a87332a5e739c80a0e349e",
+          "sha256": "44ff7a83bc0c4f86eb8825bb2c7fe0d0ac2e9fcd8bb8d944a1d8e0e780460e7a",
+          "size": 189127
+        },
+        {
+          "path": "frontend/packs/duck/ride.css",
+          "gitBlobSha": "34322fe88cccbc3f768268f23eadc48d3acacf95",
+          "sha256": "1653439cd1ad22d266def5415895830902f33f539ab9ae59c6d97d00243276e0",
+          "size": 4699
+        },
+        {
+          "path": "frontend/packs/duck/ride.js",
+          "gitBlobSha": "3e8f09ccc85a28c5e89c4fdea2b123b327051b53",
+          "sha256": "1e675f58aaacabb385fcf6c714182565f9118d223a16269401321864e3db71af",
+          "size": 2557
         },
         {
           "path": "frontend/packs/echo/manifest.json",
@@ -1315,9 +1345,9 @@
         },
         {
           "path": "frontend/src/floating-shape.js",
-          "gitBlobSha": "3fefdc7865e6ccb084c7ee950f88542548ff8523",
-          "sha256": "d8b7d6bf39bdc023e07c615c6fe73fe7af5a8ae161bf3cae38647cd4602bebd8",
-          "size": 1942
+          "gitBlobSha": "b1a1e82f378dd2ab55704b96e89202e1d2b39f8c",
+          "sha256": "70081ee69e92f341a1ade60f4929d4a839ec330fdf2565a4951dc92903a80793",
+          "size": 2054
         },
         {
           "path": "frontend/src/frontend-open.js",
@@ -1345,9 +1375,9 @@
         },
         {
           "path": "frontend/src/pet-pack.js",
-          "gitBlobSha": "a4e70999c74b9400f48a0a429bc09b6bce59d897",
-          "sha256": "518d422442b34812de1ed56d289b1c99983b82220d08a936c8f9ac5bd358bb86",
-          "size": 3137
+          "gitBlobSha": "569c9ac37caf683cf5d090f7183899589a9d7f0a",
+          "sha256": "707f22edf6cb7efba9d0c72324b990a685dfeb61131ecb06539fed737968f325",
+          "size": 3145
         },
         {
           "path": "frontend/src/pet-ring.js",
@@ -1363,9 +1393,9 @@
         },
         {
           "path": "frontend/src/pet-view.js",
-          "gitBlobSha": "bb433d1d449f0025842142b4c4945d3d3e9165f8",
-          "sha256": "3c09e4ad344106bb7e08321458b319ffa78acd0ec74b3111199a4a945dc84858",
-          "size": 10004
+          "gitBlobSha": "731f54acbc76a510a96c886f73322bd1ada6cdcf",
+          "sha256": "e0f836e6e628b1223910d16e9fd0fb72749d8c7a17c7736d0157be5244486a40",
+          "size": 10247
         },
         {
           "path": "frontend/src/session-aggregator.js",
@@ -1405,9 +1435,9 @@
         },
         {
           "path": "frontend/styles.css",
-          "gitBlobSha": "c3f037900c94c75884df5d86ed0885e7248bcccd",
-          "sha256": "d1afa96a7c2375fef3323348491386e7d103a7dcddbb57336c643ff558ed018c",
-          "size": 13188
+          "gitBlobSha": "e0e9f4d051994b1bc4b65c171f0f722a367a1a2a",
+          "sha256": "ef4a2f1422e6fa8cfff647b58b0ccb66582f578b8b1533993a0d356d97d909b8",
+          "size": 13296
         },
         {
           "path": "lucide-notice.md",
@@ -1417,9 +1447,9 @@
         },
         {
           "path": "step.plugin.json",
-          "gitBlobSha": "16484dc2864ca4ca2eda882df1a6829e301325d7",
-          "sha256": "4d3ec027357a1491243565a5371f4cf52cf4c4404bd6041fb2f0d32f182d83ad",
-          "size": 308
+          "gitBlobSha": "8097a32522ceb2ea074cdb9f0d84f6bcce9ddd97",
+          "sha256": "d151790733052e0434f9ac39ee46807049a8b83df7ab3040b49fe2ca5da9d4e4",
+          "size": 319
         }
       ]
     },

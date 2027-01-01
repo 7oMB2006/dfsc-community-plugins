@@ -48,13 +48,13 @@
     },
     {
       "id": "dfsc-pet",
-      "description": "DFSC Pet 桌面伙伴：切换 Pip、Echo、Astrid、Miso 或阶跃娘，授权后跟随本地会话状态。Windows Preview 7 支持状态订阅，列表和跳转另需客户端支持。",
+      "description": "DFSC Pet 桌面伙伴：切换 Pip、Echo、Astrid、Miso、阶跃娘或快蹬鸭，授权后跟随本地会话状态。Windows Preview 7 支持状态订阅，列表和跳转另需客户端支持。",
       "source": {
         "repository": "7oMB2006/dfsc-pets",
-        "commit": "ef8a9ffa52fb8c53a504810c2d4ee228e9a3defe",
+        "commit": "4109d81723e665c49b7743cc6cf7956589d8c27d",
         "path": "plugins/dfsc-pet"
       },
-      "license": "原创代码 MIT；角色美术仅授权随 DFSC Pet 插件分发；Lucide / Feather 图标保留 ISC / MIT 许可，详见随包声明",
+      "license": "原创代码 MIT；项目角色美术仅授权随 DFSC Pet 插件分发；保留 Step Code MIT 与 Lucide / Feather ISC / MIT 许可，详见随包声明",
       "readme": "docs/plugins/dfsc-pet.md"
     }
   ]

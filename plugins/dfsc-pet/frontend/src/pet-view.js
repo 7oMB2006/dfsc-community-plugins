@@ -1,4 +1,5 @@
 import { TIANGONG_POOLS } from './tiangong-curation.js';
+import { mountDuck } from '../packs/duck/ride.js';
 
 // Keep the same joints mounted across state changes so CSS can retarget a pose.
 function attachRig(pet) {
@@ -123,7 +124,7 @@ export function createPetView(pet, {
   const secondary = pet.querySelector('.pet-frame-b');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   attachRig(pet);
-  let packId, state, pose = null, beforeTouch = null;
+  let packId, state, duck, pose = null, beforeTouch = null;
   let timer, fadeTimer, nextAt = 0, disposed = false;
   const pool = () => TIANGONG_POOLS[state];
   const paused = () => document.hidden || pet.closest('[hidden], .is-inactive, .dragging, .touched')
@@ -181,6 +182,10 @@ export function createPetView(pet, {
     clearTimeout(fadeTimer);
     fadeTimer = beforeTouch = null;
     const switched = packId && packId !== nextPack;
+    if (packId !== nextPack) {
+      duck?.dispose();
+      duck = nextPack === 'duck' ? mountDuck(pet) : null;
+    }
     packId = nextPack;
     state = nextState;
     document.body.dataset.pack = packId;
@@ -194,6 +199,7 @@ export function createPetView(pet, {
 
   // Visibility, quiet mode, dragging and a temporary tap all use the same pause boundary.
   function sync() {
+    duck?.sync(reduced.matches || paused());
     if (disposed || !pose || pet.stateTransition) return;
     const touching = state === 'idle' && pet.classList.contains('touched');
     if (touching && !beforeTouch) {
@@ -241,6 +247,7 @@ export function createPetView(pet, {
     dispose() {
       disposed = true;
       observer.disconnect();
+      duck?.dispose();
       pet.querySelector('.pet-rig')?.remove();
       reduced.removeEventListener('change', motionChanged);
       clearDwell();
