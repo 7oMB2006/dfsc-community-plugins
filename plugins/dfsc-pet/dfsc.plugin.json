@@ -22,11 +22,10 @@
   "frontends": [
     {
       "id": "workbench",
-      "title": "桌宠预览",
+      "title": "桌宠设置",
       "entry": "frontend/index.html",
       "surfaces": [
-        "sidebar",
-        "window"
+        "sidebar"
       ],
       "host": {
         "version": 1,

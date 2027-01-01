@@ -1,7 +1,7 @@
 {
   "id": "dfsc-pet",
   "name": "DFSC Pet",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "让 Astrid、Miso 或阶跃娘陪在桌面上。授权后，桌宠会跟随会话状态，提醒你哪些任务需要确认。",
   "icon": "frontend/icon.png",
   "commands": [],

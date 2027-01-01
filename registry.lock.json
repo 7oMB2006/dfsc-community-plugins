@@ -1105,7 +1105,7 @@
       "id": "dfsc-pet",
       "source": {
         "repository": "7oMB2006/dfsc-pets",
-        "commit": "c77b5751ee152ad2375deacf49d4b59536dcd04d",
+        "commit": "491324bf5a304ae90a8b505b41b072862518c62c",
         "path": "plugins/dfsc-pet"
       },
       "files": [
@@ -1117,15 +1117,15 @@
         },
         {
           "path": "README.md",
-          "gitBlobSha": "08e56247a0e5eb101a90734e6ad5b1c757c1a409",
-          "sha256": "c88a4c02f6cde5c66bac19a2244d8089187edd841fc8a880bf303f5b3e04afa7",
-          "size": 2427
+          "gitBlobSha": "1d4f93f2ed6639302b51023c9a09a56c653b6c3e",
+          "sha256": "37d6189f2b8b3cd52b2bda720f5af75f39eeb25352d55dc582462d7e4b724395",
+          "size": 2734
         },
         {
           "path": "dfsc.plugin.json",
-          "gitBlobSha": "9d35e6819df377ec154a6da44302f5eee4168433",
-          "sha256": "fee161dbda002b52413e872bbc8a3e327b23a19401180842cd658b03f3c9360a",
-          "size": 1088
+          "gitBlobSha": "800d81da4e0ecfc57ab8d9d1a9bd0750d8d177e5",
+          "sha256": "b20952e6297724bc917b36c04fbda39cd0940e10e282007d1a75d1896ab89d63",
+          "size": 1070
         },
         {
           "path": "frontend/app.js",
@@ -1363,8 +1363,8 @@
         },
         {
           "path": "step.plugin.json",
-          "gitBlobSha": "dc5891308151a172d70995acba17baf8e8210a8c",
-          "sha256": "34b1c1c59cc327f9ade04e1f03755cf5148476635922fc7bf5070410a432a610",
+          "gitBlobSha": "ee7cbd4bb96d8ce350a94d247c0e0040dd5f7dfb",
+          "sha256": "a4ff44da71312a84b87bd504960b462e3be219df8e7dfadeefa676f89c76b346",
           "size": 295
         }
       ]
