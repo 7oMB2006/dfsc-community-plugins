@@ -3,7 +3,7 @@
 export const RING_SIZE = 204;
 
 export function floatingShape({
-  state, menu, bubble, ring = false, labels = [], controls = [], size = 192, viewport = {width:214, height:290},
+  state, menu, bubble, ring = false, sprint = false, labels = [], controls = [], size = 192, viewport = {width:214, height:290},
   cx = viewport.width / 2, cy = viewport.height / 2 + 21
 }) {
   const rects = [];
@@ -34,6 +34,7 @@ export function floatingShape({
   add(cx - radius * .8, state === 'success' ? top - radius * .36 : top, cx + radius * .8, shoulder);
   add(cx - radius, shoulder, cx + radius, hem);
   add(cx - radius * .9, hem, cx + radius * .9, bottom + radius * .16);
+  if (sprint) add(cx - radius * 1.42, cy + radius * .23, cx - radius * .75, cy + radius * .84);
   const panel = menu ?? bubble;
   if (panel) add(panel.left-4,panel.top-6,panel.right+4,panel.bottom+10);
   return rects;

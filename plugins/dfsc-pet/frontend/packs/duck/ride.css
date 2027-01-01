@@ -1,0 +1,72 @@
+[data-pack=duck] #pet::before, [data-pack=duck] #pet::after,
+[data-pack=duck] .pet-shadow, [data-pack=duck] .pet-frame-b,
+[data-pack=duck] #pet[data-state=idle] .pet-fx::after { display: none; }
+[data-pack=duck] #pet:not([data-state=working]) .pet-fx { display: block; }
+[data-pack=duck] #pet svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; stroke-width: 1;
+  overflow: visible; pointer-events: none;
+}
+[data-pack=duck] #pet:not([aria-expanded=true]) { filter: none; }
+[data-pack=duck] #pet:is(.touched,[data-state=touch]) .pet-fx::before { left: 81%; top: 14%; }
+[data-pack=duck] #pet[aria-expanded=false]::after {
+  display: block; inset: 93% 13% auto; width: 74%; height: 4%;
+  border-radius: 50%; background: #24173f; opacity: .1; z-index: -1;
+}
+:root[data-dark] [data-pack=duck] #pet[aria-expanded=false]::after { background: #000; opacity: .32; }
+#cycle circle, .rider .eye { transform-box: fill-box; transform-origin: center; }
+.rider { transform-origin: 94px 107px; }
+#pet:is([data-state=idle]:not(.touched),[data-state=sleep],[data-state=error]) .stance { transform: rotate(-3deg); }
+#pet:is([data-state=idle]:not(.touched),[data-state=sleep],[data-state=error]) .feather { transform: translate(-6px,2px) rotate(-9deg); }
+#pet[data-state=working] .stance { transform: rotate(6deg); }
+#pet[data-state=working] .crest { transform: rotate(-32deg); }
+#pet[data-state=working] .feather { transform: rotate(17deg); }
+.rider .beak { transform-box: fill-box; transform-origin: left center; }
+#pet:is(.touched,[data-state=touch],[data-state=success],[data-state=sleep]) .rider .eye { display: none; }
+#pet:is(.touched,[data-state=touch],[data-state=success],[data-state=sleep]) .lid { display: block; }
+#pet:is(.touched,[data-state=touch],[data-state=success]) .beak { rotate: -6deg; }
+#pet[data-state=sleep] .lid { transform: scaleY(-1); }
+#pet[data-state=sleep] .rider { rotate: 7deg; }
+#pet[data-state=waiting] .rider { rotate: -8deg; }
+#pet[data-state=error] .rider { rotate: 9deg; }
+@media (prefers-reduced-motion:no-preference) {
+  #pet[aria-expanded=false] [data-sprinting] .wheel-wake { display: block; }
+  .wheel-wake .wake-prompt { animation: duck-trace .94s linear infinite; }
+  .wheel-wake .wake-bits { animation: duck-trace .66s -.22s linear infinite; }
+  .wheel-wake .wake-late { animation-delay: -.55s; }
+  #pet[data-state=working] .wheel-wake { --drift: -40px; }
+  .rider { animation: duck-ride 1s ease-in-out infinite; transition: rotate .35s ease; }
+  .rider .eye { animation: duck-blink 4.7s infinite; }
+  .rider :is(.stance,.feather,.crest) { transition: transform .28s ease-in-out; }
+  .rider .crest { animation: duck-tuft 1s -.84s ease-in-out infinite; }
+  .rider .beak { transition: rotate .22s ease; }
+  .rider .feather { animation: duck-flap 2s ease-in-out infinite; }
+  #pet[data-state=working] :is(.rider,.feather,.crest) { animation-duration: .46s; }
+  #pet[data-state=thinking] .rider { animation: duck-ponder 2.6s ease-in-out infinite; }
+  #pet[data-state=waiting] .rider { animation: none; }
+  #pet[data-state=error] .rider { animation: duck-brake .48s ease-out; }
+  #pet[data-state=sleep] .rider { animation: duck-doze 4s ease-in-out infinite; }
+  #pet[data-state=sleep] :is(.feather,.crest) { animation: none; }
+  #pet:is(.touched,[data-state=touch],[data-state=success]) .rider { animation: duck-hop .62s ease-out; }
+  #pet:is(.touched,[data-state=touch],[data-state=success]) .feather { animation: duck-wave .36s ease-in-out 3; }
+  #pet:is(.touched,[data-state=touch],[data-state=success]) .crest { animation: duck-spring .7s .09s ease-out; }
+  .is-inactive #pet svg *, #pet.dragging svg *,
+  #pet.quiet[data-state=idle]:not(.touched) svg * { animation-play-state: paused; }
+}
+@keyframes duck-trace {
+  0% { translate: 0 0; opacity: 0; }
+  16%, 45% { opacity: .95; }
+  100% { translate: var(--drift,-32px) 0; opacity: 0; }
+}
+@keyframes duck-ride {
+  0%, 100% { translate: 0 1px; rotate: .7deg; }
+  50% { translate: 0 -2px; rotate: -.9deg; }
+}
+@keyframes duck-flap { 50% { rotate: 11deg; } }
+@keyframes duck-tuft { 50% { rotate: -12deg; } }
+@keyframes duck-spring { 24% { rotate: -29deg; } 49% { rotate: 14deg; } 75% { rotate: -7deg; } }
+@keyframes duck-wave { 50% { rotate: 32deg; } }
+@keyframes duck-blink { 0%, 41%, 45%, 91%, 95%, 100% { scale: 1; } 43%, 93% { scale: 1 .12; } }
+@keyframes duck-ponder { 35%, 65% { rotate: -10deg; translate: -2px -2px; } }
+@keyframes duck-brake { 0% { rotate: 0deg; } 35% { rotate: 15deg; } 72% { rotate: 6deg; } 100% { rotate: 9deg; } }
+@keyframes duck-doze { 50% { rotate: 12deg; translate: 0 4px; } }
+@keyframes duck-hop { 35% { translate: 0 -11px; rotate: -9deg; } 72% { translate: 0 2px; rotate: 3deg; } }

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "duck",
+  "name": "快蹬鸭",
+  "author": "DFSC Team",
+  "license": "DFSC-Pet-Assets-1.0",
+  "description": "两轮小骑手",
+  "states": {
+    "idle": { "label": "待机", "animation": "duck-ride" },
+    "thinking": { "label": "思考中", "animation": "duck-ponder" },
+    "working": { "label": "执行中", "animation": "duck-sprint" },
+    "waiting": { "label": "等你确认", "animation": "duck-stop" },
+    "success": { "label": "已完成", "animation": "duck-hop" },
+    "error": { "label": "遇到问题", "animation": "duck-brake" },
+    "sleep": { "label": "打盹", "animation": "duck-doze" },
+    "touch": { "label": "摸摸", "animation": "duck-wave" }
+  },
+  "dialogue": {
+    "idle": [],
+    "thinking": ["让我绕一圈想想。"],
+    "working": ["快蹬鸭，正在快蹬！", "蹬蹬蹬蹬蹬。"],
+    "waiting": ["鸭？"],
+    "success": ["到了哦。"],
+    "error": ["……蹬不动了。"],
+    "sleep": ["歇一脚。"],
+    "touch": ["再摸摸。"]
+  }
+}

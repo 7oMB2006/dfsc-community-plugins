@@ -24,6 +24,7 @@ let status = 'loading', state = 'idle', reportedState, lastShape, disposed = fal
 let feedbackTimer, touchTimer, terminalTimer, activity;
 const attention = createSessionAttention();
 const view = createPetView(pet);
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
 let offsetX = 0, offsetY = 0, scalePercent = prefs.petScale;
 let workAreas = [], windowOrigin;
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
@@ -94,6 +95,7 @@ function shape() {
   const controls = [strip,feedback].filter(node => !node.hidden).map(node => node.getBoundingClientRect());
   const next = floatingShape({
     state, ring:rings, controls,
+    sprint:pack.id === 'duck' && state === 'working' && !motion.matches,
     viewport:{ width:stage.clientWidth,height:stage.clientHeight },
     cx:stage.clientWidth / 2 + (rings ? 0 : offsetX),
     cy:stage.clientHeight / 2 + 21 + (rings ? 0 : offsetY),
@@ -307,6 +309,7 @@ anchor.hidden = false;
 updateAttention();
 const visibility = bindVisibility(document.body, () => false, paint);
 const observer = new ResizeObserver(shape);
+motion.addEventListener('change', shape);
 for (const node of [stage, pet, bubble, feedback]) observer.observe(node);
 window.addEventListener('pagehide', () => {
   disposed = true;
@@ -314,6 +317,7 @@ window.addEventListener('pagehide', () => {
   attention.reset();
   visibility.dispose();
   observer.disconnect();
+  motion.removeEventListener('change', shape);
   expanded.disconnect();
   view.dispose();
   drag.dispose();
