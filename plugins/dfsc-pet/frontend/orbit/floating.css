@@ -1,0 +1,65 @@
+html, body { margin: 0; background: transparent; overflow: hidden; }
+:root {
+  --paper: #eef0ee;
+  --type: #202426;
+  --rule: #20282b30;
+  --black: #1d2022;
+  --ease: cubic-bezier(.22,1,.36,1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dial-primary: #8699c0;
+    --dial-ink: #101820;
+    --paper: #262a2b;
+    --type: #f3f4ef;
+    --rule: #ebf2f53d;
+  }
+  :root #controls { --face: #292d2ff5; --detail: #dee6e9; --plate: #414649; }
+}
+#petStage { width: min(252px,100vw); height: min(336px,100vh); background: none; }
+#anchor {
+  width: min(212px,100%); height: auto; aspect-ratio: 1;
+  top: calc(50% + 21px); container: dial / inline-size;
+}
+#pet {
+  --display: calc(var(--size) * var(--factor,1));
+  left: 50%; top: 50%; transform: translate(-50%,-50%);
+  width: var(--display); height: var(--display); border-radius: 50%; z-index: 2;
+}
+#pet.dragging::before, #pet.dragging .pet-frame-b,
+#pet.dragging .pet-fx::before, #pet.dragging .pet-fx::after { animation-play-state: paused !important; }
+#bubble { bottom: calc(50% + var(--size) * var(--factor,1) / 2 + var(--gap, 8px)); }
+#bubble.below { bottom: auto; top: calc(50% + var(--size) * var(--factor,1) / 2 + var(--gap, 8px)); }
+#bubble.below::after { bottom: auto; top: -5px; border-radius: 3px 0 0; }
+#anchor #feedback {
+  position: absolute; top: calc(50% - 185px); left: 50%; transform: translateX(-50%);
+  z-index: 3; white-space: nowrap; pointer-events: none;
+  color: white; background: #232725; border-radius: 4px;
+  padding: 3px 8px; font: 12px/15px 'Segoe UI', 'Microsoft YaHei', sans-serif;
+}
+#sessions {
+  position: absolute; left: 50%; transform: translateX(-50%); z-index: 3;
+  top: min(calc(100% - 29px), calc(50% + 21px + 96px * var(--factor, 1)));
+  display: flex; justify-content: center; align-items: center; gap: 8px;
+  height: 25px; min-width: 34px; padding: 0 7px;
+  border: 1px solid var(--pet-border, #ffffff45); border-radius: 14px;
+  color: var(--pet-ink, #fff); background: var(--pet-bg, #1d2022ed); box-shadow: 0 1px 3px #0002;
+  font: 600 11px/1 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums;
+}
+#sessions:is(:hover,:focus-visible) { background: var(--pet-surface, #101214); }
+#sessions:focus-visible { outline: 2px solid var(--pet-primary, var(--dial-primary)); outline-offset: 2px; }
+:root[style*='--pet-bg'] #sessions { box-shadow: 0 2px 5px #17284021; }
+:root[data-dfsc-picker-open] #sessions { border-color: transparent; box-shadow: none; background: transparent; outline: none; }
+#sessionsIcon { order: 1; color: var(--pet-ink, #ebeeef); }
+#sessionsIcon svg { display: block; width: 14px; height: 14px; }
+:root[data-dfsc-picker-open] #sessionsIcon { transform: rotate(180deg); }
+@media (prefers-reduced-motion:no-preference) {
+  #sessionsIcon { transition: transform 180ms var(--ease); }
+}
+#sessionsAttention, #sessionsRunning { display: flex; align-items: center; gap: 4px; }
+#sessionsAttention::before, #sessionsRunning::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%; background: #ffcf63;
+}
+#sessionsRunning::before { background: #86cbff; }
+:root:not([data-night])[style*='--pet-bg'] #sessionsAttention::before { background: #bd7e00; }
+:root:not([data-night])[style*='--pet-bg'] #sessionsRunning::before { background: #347cb8; }

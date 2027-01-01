@@ -1,0 +1,75 @@
+.content { max-width: 1120px; margin: auto; padding: 36px 30px; }
+h1,h2,p { margin: 0; }
+h1 { display: flex; align-items: center; gap: 9px; font-size: 1.52rem; letter-spacing: 0; }
+h2 { font-size: 1.12rem; }
+.topbar, .setting-row, .hero-actions { display: flex; align-items: center; gap: 12px; }
+.topbar, .setting-row { justify-content: space-between; }
+.topbar { margin-bottom: 24px; flex-wrap: wrap; }
+#connection, footer { font-size: .89rem; color: var(--muted); }
+.content-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(306px, 1fr); gap: 20px; }
+.card { min-width: 0; padding: 24px; border-radius: 20px; background: var(--panel); }
+.hero-card {
+  padding: 0; color: var(--ink); background: var(--sky); overflow: hidden;
+  display: grid; grid-template-columns: 43% 57%; min-height: 365px;
+}
+.hero-copy { padding: 28px 0 28px 30px; align-self: center; }
+.status-kicker { font-weight: 650; }
+#statusLabel { font-size: 2.3rem; margin: 4px 0 12px; letter-spacing: -.025em; }
+#statusSub { max-width: 15em; font-size: .96rem; line-height: 1.7; text-wrap: pretty; }
+.hero-actions { flex-wrap: wrap; margin-top: 28px; gap: 8px; }
+.hero-actions button, .outline-btn, .drawer-close { font-size: .94rem; min-height: 42px; border-radius: 12px; }
+.hero-actions button { padding: 8px 16px; font-weight: 600; }
+.hero-actions button:focus-visible { outline-color: var(--ink); }
+.primary-btn { background: var(--ink); color: white; }
+.primary-btn:hover { filter: brightness(1.25); }
+.text-btn:hover { background: #20153412; }
+.sparkles { position: absolute; color: #fffdf1; width: 100%; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.content #petStage { --base-size: 240px; }
+.content .bubble { max-width:clamp(148px,calc(200cqi - var(--size) - 24px),96%); }
+.content .pet-shadow { background: #64549c38; filter: none; }
+[data-pack="miso"] .content .pet-shadow { background: #c9703f38; }
+.settings-card, .status-card { display: flex; flex-direction: column; }
+.settings-card h2 { margin-bottom: 12px; }
+.setting-row { border-bottom: 1px solid var(--line); min-height: 64px; cursor: pointer; flex-wrap: wrap; padding: 8px 0; }
+.setting-row:last-of-type { border: none; margin-bottom: 14px; }
+select { border-radius: 9px; color: inherit; background: #343345; padding: 8px 10px; max-width: 100%; border: 1px solid #504f62; }
+input { width: 21px; height: 21px; margin: 0; accent-color: var(--accent); }
+.outline-btn { width: 100%; border: 1px solid #575469; margin-top: auto; }
+.outline-btn:hover { background: #353347; }
+.state-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; margin-top: 22px; }
+.state-chip { display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; gap: 10px; font-size: .9rem; min-height: 116px; border: 1px solid transparent; border-radius: 14px; padding: 12px 2px; }
+.state-chip::before { width: min(100%,68px); height: auto; aspect-ratio: 1; }
+[data-pack="tiangong"] .state-chip::before { background-position:var(--chip-position); }
+.state-chip:hover { background: #383649; }
+.state-chip.selected { color: var(--accent); background: #ffffff09; border-color: var(--accent); }
+#activityList { padding: 0; margin: 14px 0; list-style: none; color: var(--muted); font-size: .92rem; font-variant-numeric: tabular-nums; }
+#activityList:empty::before { content: '试试演示任务，状态变化会记录在这里。'; }
+#activityList li:first-child { color: var(--accent); }
+.event-drawer { margin-top: 16px; font-size: .9rem; }
+.session-summary { color: var(--accent); }
+.drawer-close { float: right; min-height: 28px; }
+#eventLog { clear: both; overflow: auto; max-height: 155px; font-size: .85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+footer { margin-top: 18px; text-align: center; }
+#toast:not(:empty) { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #261e34; padding: 10px 16px; border-radius: 12px; pointer-events: none; }
+@media(max-width: 965px) {
+  .content { padding: 18px; }
+  .content-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .states-card { grid-row: 2; }
+}
+@media(max-width: 610px) {
+  .content { padding: 14px; }
+  .topbar { margin-bottom: 16px; gap: 4px 14px; }
+  .hero-card { grid-template-columns: 1fr; }
+  .hero-copy { padding: 0 16px 22px; text-align: center; }
+  #statusSub { display: none; }
+  #statusLabel { font-size: 1.55rem; margin: 2px 0; }
+  .hero-actions { margin-top: 12px; justify-content: center; }
+  .pet-stage { grid-row: 1; height: 336px; }
+  .content #petStage { --base-size: min(192px, 75vw); }
+  .state-grid { grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 12px; }
+  .state-chip { min-height: 90px; padding: 7px 0; gap: 4px; }
+  .state-chip::before { width: min(100%,56px); }
+  .card:not(.hero-card) { padding: 16px; }
+  .setting-row { min-height: 54px; }
+}
+@media(max-width: 320px) { .state-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }

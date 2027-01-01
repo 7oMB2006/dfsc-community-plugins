@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>DFSC Pet · 桌面伙伴</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="orbit/dial.css">
+<link rel="stylesheet" href="orbit/floating.css"></head>
+<body><main id="petStage" class="pet-stage" aria-label="桌面伙伴"><div id="anchor" hidden>
+      <section id="controls" aria-label="桌宠快捷操作" hidden>
+        <div id="wheel" role="menu" aria-label="桌宠轮盘" tabindex="-1">
+          <svg class="instrument" aria-hidden="true" viewBox="-250 -250 500 500"></svg>
+          <div id="ringActions" role="none"></div>
+          <div id="sizeActions" role="none" hidden></div>
+          <div class="hub" aria-hidden="true"></div>
+          <div class="readout">
+            <strong id="ringTitle"></strong>
+            <input type="range" id="scaleRange" min="60" max="120" step="5" value="100" aria-label="桌宠大小" hidden>
+          </div>
+          <button type="button" id="back" data-icon="X" role="menuitem" aria-label="收起菜单" tabindex="-1"></button>
+        </div>
+      </section>
+      <button type="button" class="pet" id="pet" aria-haspopup="menu" aria-controls="wheel" aria-expanded="false" aria-keyshortcuts="F10 Shift+F10">
+        <span class="pet-frame-b" aria-hidden="true"></span>
+        <span class="pet-fx" aria-hidden="true"></span>
+      </button>
+      <div id="bubble" class="bubble" hidden></div>
+      <div id="feedback" role="status" hidden></div>
+    </div>
+<button type="button" id="sessions" aria-label="打开 DFSC 会话列表" hidden>
+  <span id="sessionsIcon" aria-hidden="true"></span>
+  <span id="sessionsAttention" aria-hidden="true" hidden></span>
+  <span id="sessionsRunning" aria-hidden="true" hidden></span>
+</button>
+</main><script type="module" src="orbit/floating.js"></script></body></html>
