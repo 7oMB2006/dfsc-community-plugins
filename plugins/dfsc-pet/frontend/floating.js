@@ -1,5 +1,5 @@
 import {loadSettings, saveSettings} from './src/settings-store.js';
-import {loadPetPack, petDialogue} from './src/pet-pack.js';
+import {PACK_DIRECTORIES, loadPetPack, petDialogue} from './src/pet-pack.js';
 import {attachWindowDrag} from './src/drag-window.js';
 import {createPetView} from './src/pet-view.js';
 import {bindVisibility} from './src/visibility.js';
@@ -60,7 +60,7 @@ window.addEventListener('pagehide', () => {
   visibility.dispose();
   windowDrag.dispose();
 }, {once:true});
-const packs = await Promise.all(['default','miso','tiangong'].map(dir => loadPetPack(`./packs/${dir}/manifest.json`)));
+const packs = await Promise.all(PACK_DIRECTORIES.map(dir => loadPetPack(`./packs/${dir}/manifest.json`)));
 const prefs = loadSettings();
 let pack = packs.find(p => p.id === prefs.packId) ?? packs[0];
 const ring = createPetRing({ stage, scale: prefs.petScale, onLayout: layout, onAction(id) {

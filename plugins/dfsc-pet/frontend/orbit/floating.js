@@ -1,5 +1,5 @@
 import { loadSettings, saveSettings } from '../src/settings-store.js';
-import { loadPetPack, petDialogue } from '../src/pet-pack.js';
+import { PACK_DIRECTORIES, loadPetPack, petDialogue } from '../src/pet-pack.js';
 import { attachWindowDrag } from '../src/drag-window.js';
 import { createPetView } from '../src/pet-view.js';
 import { bindVisibility } from '../src/visibility.js';
@@ -18,7 +18,7 @@ const api = window.dfscFrontend, host = window.dfscHost;
 const stage = $('petStage'), anchor = $('anchor'), pet = $('pet'), bubble = $('bubble');
 const feedback = $('feedback'), strip = $('sessions');
 const prefs = loadSettings();
-const packs = await Promise.all(['default','miso','tiangong'].map(dir => loadPetPack(`./packs/${dir}/manifest.json`)));
+const packs = await Promise.all(PACK_DIRECTORIES.map(dir => loadPetPack(`./packs/${dir}/manifest.json`)));
 let pack = packs.find(p => p.id === prefs.packId) ?? packs[0];
 let status = 'loading', state = 'idle', reportedState, lastShape, disposed = false, opening = false;
 let feedbackTimer, touchTimer, terminalTimer, activity;

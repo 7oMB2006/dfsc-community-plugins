@@ -1,3 +1,4 @@
+@import url('./rig.css');
 :root {
   color-scheme: dark;
   --ink: #302844;
@@ -6,9 +7,22 @@
   --line: #403e50;
   --accent: #c8baff;
   --sky: #ded9fb;
-  --sheet: url('./packs/default/motion.png');
+  --sheet: none;
   font: 15px/1.5 'Segoe UI', 'Microsoft YaHei', sans-serif;
   color: #faf9ff;
+}
+body[data-pack="pip"] {
+  --sheet: url('./packs/pip/motion.png');
+  --sky: #ffe5ed;
+  --accent: #ffafc5;
+}
+body[data-pack="echo"] {
+  --sheet: url('./packs/echo/motion.png');
+  --sky: #dcdefe;
+  --accent: #c3b6ff;
+}
+body:is([data-pack="astrid"],[data-pack="default"]) {
+  --sheet: url('./packs/default/motion.png');
 }
 body[data-pack="miso"] {
   --sheet: url('./packs/miso/motion.png');
@@ -72,6 +86,7 @@ button:disabled { color: var(--muted); cursor: default; }
 }
 .pet::after {
   content:''; position:absolute; inset:0; z-index:3; pointer-events:none;
+  transform-origin: 50% 92%; transform:var(--previous-transform,none);
   background-image:var(--previous-sheet,none);
   background-repeat:no-repeat;
   background-position:var(--previous-position,0 0);
@@ -133,6 +148,8 @@ button:disabled { color: var(--muted); cursor: default; }
 .is-inactive .pet-fx,
 .is-inactive .pet-shadow { animation-play-state:paused !important; }
 .original-motion .pet-frame-b { opacity:0; }
+/* The four drawn packs carry their own state marks, including in reduced motion. */
+.pet.original-motion .pet-fx { display:none; }
 .pet.random-pose[data-state]::before, .pet.random-pose .pet-frame-b {
   animation:none; background-position:var(--pose-position,0% 40%);
 }
@@ -140,7 +157,10 @@ button:disabled { color: var(--muted); cursor: default; }
 .pet.random-pose.is-crossfading::before { animation:random-pose-out var(--pose-fade,600ms) ease-in-out both !important; }
 .pet.random-pose.is-crossfading .pet-frame-b { animation:random-pose-in var(--pose-fade,600ms) ease-in-out both !important; }
 @media (prefers-reduced-motion: no-preference) {
-  .pet.original-motion[data-state="idle"]::before { animation:original-idle 8s steps(1,end) infinite; }
+  .pet.original-motion[data-state="idle"]::before {
+    animation:original-idle 8s steps(1,end) infinite, mark-breathe 4s ease-in-out infinite;
+  }
+  .pet.original-motion[data-state="sleep"]::before { animation:mark-doze 4.8s ease-in-out infinite; }
   .pet.original-motion[data-state="thinking"]::before { animation:original-think 2.4s steps(1,end) infinite; }
   .pet.original-motion[data-state="working"]::before { animation:original-work 600ms steps(1,end) infinite; }
   .pet.original-motion[data-state="waiting"]::before { animation:original-wait 3.6s steps(1,end) infinite; }
@@ -168,10 +188,16 @@ button:disabled { color: var(--muted); cursor: default; }
 .pet.touched .pet-frame-b { opacity:0; }
 .pet.state-transition[data-state]::before { animation:pet-state-in var(--state-transition-duration,1400ms) ease-in-out both !important; }
 @keyframes original-idle {
-  0%,11% { background-position:0 0; } 12%,23% { background-position:20% 0; }
-  24%,35% { background-position:40% 0; } 36%,49% { background-position:0 0; }
-  50%,53% { background-position:60% 0; } 54%,70% { background-position:0 0; }
-  71%,79% { background-position:80% 0; } 80%,100% { background-position:0 0; }
+  0%,22%,46%,76%,100% { background-position:0 0; }
+  20%,74% { background-position:60% 0; }
+  37%,44% { background-position:20% 0; }
+  40% { background-position:40% 0; }
+}
+@keyframes mark-breathe {
+  50% { transform:translateY(-2%) rotate(-1.7deg) scale(.988,1.015); }
+}
+@keyframes mark-doze {
+  42% { transform:translateY(-.9%) rotate(-.7deg); }
 }
 @keyframes original-think {
   0% { background-position:0 20%; } 16.666% { background-position:20% 20%; }
